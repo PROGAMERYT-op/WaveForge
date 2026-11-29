@@ -1,27 +1,102 @@
 /**
- * WaveForge Music Visualizer Studio v11.0
+ * WaveForge Music Visualizer Studio v12.0
  * Features:
- *  - 9 Curated Visualization Modes (including Mode 12: Hardtekk / Phonk Liquid Ring + AirPods Intro)
- *  - 1-Click Trending Templates Hub (6 viral presets + 3-step guided workflow bar)
+ *  - 12 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
+ *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
  *  - 3-Band Hardware Equalizer, On-Canvas Typography, Post-FX & 4 Aspect Ratios
  *  - Zero-Suspend Radix-2 FFT Turbo MP4 Export Engine (with automatic mobile codec/resolution negotiation & neon glow preservation)
- *  - 8-Second Ad-Timer + Instant Sponsor Unlock Download Gate
+ *  - Instant, watermark-free download (no ad timer)
  */
 (function () {
     'use strict';
 
     // ============================================
-    // TRENDING TEMPLATES REGISTRY (v11.0 — 12 Curated Genre Presets)
+    // TRENDING TEMPLATES REGISTRY (v12.0 — 15 Emotion & Genre Presets)
     // ============================================
     const TRENDING_TEMPLATES = [
         {
-            id: 'midnight-vinyl-lofi',
+            id: 'rainy-sad-piano',
+            genre: 'lofi',
+            styleKey: 'sad-lofi',
+            name: 'Rainy Window Sad Piano',
+            tag: 'SAD & MELANCHOLY',
+            fontLabel: 'Font: Cinzel (Emotional)',
+            desc: '16:9 Widescreen • Rain on Night Glass, Blurred Streetlamps & Soft Water Ripples • Zero Shake for Sad Piano & Late-Night Beats',
+            color: '#60a5fa',
+            speed: 1,
+            settings: {
+                mode: 4,
+                aspectRatio: '16:9',
+                waveColor: '#60a5fa',
+                palette: 'melancholy',
+                overlayFont: 'Cinzel',
+                atmosphere: 'off',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'off',
+                logoShakeIntensity: 0,
+                beatEnabled: false,
+                smoothing: 0.92,
+                eqBass: 0,
+                eqMid: 1,
+                eqTreble: -1,
+                sensitivity: 1.3,
+                bloomIntensity: 50,
+                predictiveIntensity: 0,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 0,
+                fxGlitch: 0,
+                fxVhs: 14,
+                fxZoomBlur: 0
+            }
+        },
+        {
+            id: 'cozy-cassette-lofi',
             genre: 'lofi',
             styleKey: 'lofi',
+            name: 'Cozy Cassette Lo-Fi',
+            tag: 'COZY LO-FI TAPE',
+            fontLabel: 'Font: Syne (Warm)',
+            desc: '16:9 Widescreen • Retro Analog Cassette Deck with Spinning Reels, Dual Backlit VU Meters & Warm Dust • Zero Screen Shake',
+            color: '#f59e0b',
+            speed: 1,
+            settings: {
+                mode: 5,
+                aspectRatio: '16:9',
+                waveColor: '#f59e0b',
+                palette: 'sunset',
+                overlayFont: 'Syne',
+                atmosphere: 'dust',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'off',
+                logoShakeIntensity: 0,
+                beatEnabled: false,
+                smoothing: 0.90,
+                eqBass: 2,
+                eqMid: 1,
+                eqTreble: -1,
+                sensitivity: 1.35,
+                bloomIntensity: 48,
+                predictiveIntensity: 0,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 0,
+                fxGlitch: 0,
+                fxVhs: 22,
+                fxZoomBlur: 0
+            }
+        },
+        {
+            id: 'midnight-vinyl-lofi',
+            genre: 'lofi',
             name: 'Midnight Vinyl Lo-Fi',
             tag: 'VINYL & LO-FI',
             fontLabel: 'Font: Cinzel (Warm)',
-            desc: '1:1 Square • Spinning 12" Vinyl Record with Cover-Art Label & Tonearm • Zero Screen Shake & Warm Sunset Glow',
+            desc: '1:1 Square • Spinning 12" Vinyl Record with Cover-Art Label & Tonearm • Warm Lo-Fi Dust & Zero Screen Shake',
             color: '#f59e0b',
             speed: 1,
             settings: {
@@ -30,6 +105,7 @@
                 waveColor: '#f59e0b',
                 palette: 'sunset',
                 overlayFont: 'Cinzel',
+                atmosphere: 'dust',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'off',
@@ -54,11 +130,10 @@
         {
             id: 'sad-lofi-piano',
             genre: 'lofi',
-            styleKey: 'sad-lofi',
-            name: 'Sad Lo-Fi & Piano',
-            tag: 'SAD LO-FI',
+            name: 'Sad Lo-Fi Waveform',
+            tag: 'SAD WAVEFORM',
             fontLabel: 'Font: Cinzel (Emotional)',
-            desc: '16:9 Widescreen • Melancholic Rain-Blue Waveform • Zero Screen Shake • Silky Piano Smoothing & Soft Nostalgic VHS Grain',
+            desc: '16:9 Widescreen • Melancholic Rain-Blue Oscilloscope + Falling Rain Overlay • Zero Shake & Soft Nostalgic VHS Grain',
             color: '#60a5fa',
             speed: 1,
             settings: {
@@ -67,6 +142,7 @@
                 waveColor: '#60a5fa',
                 palette: 'melancholy',
                 overlayFont: 'Cinzel',
+                atmosphere: 'rain',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'off',
@@ -84,7 +160,7 @@
                 mirror: false,
                 fxChromatic: 0,
                 fxGlitch: 0,
-                fxVhs: 22,
+                fxVhs: 20,
                 fxZoomBlur: 0
             }
         },
@@ -95,7 +171,7 @@
             name: 'Aurora Dream Pop',
             tag: 'DREAM POP & INDIE',
             fontLabel: 'Font: Syne (Ethereal)',
-            desc: '16:9 Widescreen • Flowing Northern Lights Silk Ribbons & Soft Bokeh Orbs • Zero Shake for Vocals, Indie & Dream Pop',
+            desc: '16:9 Widescreen • Flowing Northern Lights Silk Ribbons & Starlight Snow • Zero Shake for Vocals, Indie & Ambient',
             color: '#38bdf8',
             speed: 1,
             settings: {
@@ -104,6 +180,7 @@
                 waveColor: '#38bdf8',
                 palette: 'ocean',
                 overlayFont: 'Syne',
+                atmosphere: 'snow',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'off',
@@ -128,10 +205,10 @@
         {
             id: 'lofi-chill-wave',
             genre: 'lofi',
-            name: 'Lo-Fi Chill Waveform',
+            name: 'Lo-Fi Sunset Waveform',
             tag: 'LO-FI & CHILL',
             fontLabel: 'Font: Syne (Clean Wide)',
-            desc: '16:9 Widescreen • Smooth Oscilloscope Ribbons • Warm Sunset Palette • Subtle Analog VHS Grain & Relaxed EQ',
+            desc: '16:9 Widescreen • Smooth Oscilloscope Ribbons • Warm Sunset Palette • Floating Dust & Subtle Analog VHS Grain',
             color: '#f59e0b',
             speed: 1,
             settings: {
@@ -140,6 +217,7 @@
                 waveColor: '#f59e0b',
                 palette: 'sunset',
                 overlayFont: 'Syne',
+                atmosphere: 'dust',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 eqBass: 2,
@@ -167,7 +245,7 @@
             name: 'Ambient & Indie Stars',
             tag: 'INDIE & AMBIENT',
             fontLabel: 'Font: Space Grotesk',
-            desc: '16:9 Widescreen • Quantum Particle Constellation • Arctic Palette • Gentle Bass Vortex Motion for Acoustic & Indie',
+            desc: '16:9 Widescreen • Quantum Particle Constellation • Arctic Palette & Soft Snowfall for Acoustic & Meditation',
             color: '#38bdf8',
             speed: 1,
             settings: {
@@ -176,6 +254,7 @@
                 waveColor: '#38bdf8',
                 palette: 'arctic',
                 overlayFont: 'Space Grotesk',
+                atmosphere: 'snow',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 eqBass: 1,
@@ -203,7 +282,7 @@
             name: 'Hip-Hop & Type-Beat 16:9',
             tag: 'HIP-HOP & BEATS',
             fontLabel: 'Font: Bebas Neue (Clean)',
-            desc: '16:9 Widescreen • Studio Bar Spectrum Analyzer • Glossy Mirror Floor Reflection • Peak LEDs & Gentle Drop Shake',
+            desc: '16:9 Widescreen • Studio Bar Spectrum Analyzer • Glossy Floor Reflection • Peak LEDs & Gentle Kick Bounce',
             color: '#6366f1',
             speed: 1,
             settings: {
@@ -212,6 +291,7 @@
                 waveColor: '#6366f1',
                 palette: 'cyberpunk',
                 overlayFont: 'Bebas Neue',
+                atmosphere: 'off',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'gentle',
@@ -246,6 +326,7 @@
                 waveColor: '#fbbf24',
                 palette: 'gold',
                 overlayFont: 'Cinzel',
+                atmosphere: 'dust',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'gentle',
@@ -267,6 +348,42 @@
             }
         },
         {
+            id: 'party-club-lasers',
+            genre: 'edm',
+            styleKey: 'party',
+            name: 'High-Bass Party & Club',
+            tag: 'PARTY & FESTIVAL',
+            fontLabel: 'Font: Anton (High Energy)',
+            desc: '16:9 Widescreen • Sweeping Volumetric Club Laser Beams, Beat Strobes, Floor Shockwaves & High-Bass Drop Shake',
+            color: '#00f2ff',
+            speed: 1,
+            settings: {
+                mode: 6,
+                aspectRatio: '16:9',
+                waveColor: '#00f2ff',
+                palette: 'cyberpunk',
+                overlayFont: 'Anton',
+                atmosphere: 'haze',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'extreme',
+                logoShakeIntensity: 18,
+                eqBass: 8,
+                eqMid: 0,
+                eqTreble: 3,
+                sensitivity: 1.75,
+                bloomIntensity: 78,
+                predictiveIntensity: 1.3,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 22,
+                fxGlitch: 8,
+                fxVhs: 0,
+                fxZoomBlur: 28
+            }
+        },
+        {
             id: 'topographic-techno',
             genre: 'edm',
             name: '3D Topographic Techno',
@@ -281,6 +398,7 @@
                 waveColor: '#00f2ff',
                 palette: 'cyberpunk',
                 overlayFont: 'Space Grotesk',
+                atmosphere: 'haze',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'punchy',
@@ -315,6 +433,7 @@
                 waveColor: '#ff0055',
                 palette: 'fire',
                 overlayFont: 'Orbitron',
+                atmosphere: 'off',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'punchy',
@@ -340,7 +459,7 @@
             name: 'Phonk & Hardtekk Ring',
             tag: 'PHONK & HARDTEKK',
             fontLabel: 'Font: New Rocker',
-            desc: '9:16 Vertical • Liquid Neon Plasma Ring • Optional 3.5s AirPods Volume Intro • Precision Drop-Locked Shake',
+            desc: '9:16 Vertical • Liquid Neon Plasma Ring • Optional 3.5s AirPods Volume Intro • Rising Embers & Drop-Locked Shake',
             color: '#a855f7',
             speed: 1,
             settings: {
@@ -349,11 +468,12 @@
                 waveColor: '#a855f7',
                 palette: 'synthwave',
                 overlayFont: 'New Rocker',
+                atmosphere: 'embers',
                 phonkIntroEnabled: true,
                 phonkIntroDuration: 3.5,
                 phonkBgTheme: 'mage',
-                shakeMode: 'punchy',
-                logoShakeIntensity: 16,
+                shakeMode: 'extreme',
+                logoShakeIntensity: 18,
                 logoGlowSize: 42,
                 logoParticles: true,
                 eqBass: 8,
@@ -361,7 +481,7 @@
                 eqTreble: 3,
                 sensitivity: 1.65,
                 bloomIntensity: 68,
-                predictiveIntensity: 1.15,
+                predictiveIntensity: 1.25,
                 fxVignette: true,
                 fxScanlines: false,
                 mirror: false,
@@ -386,6 +506,7 @@
                 waveColor: '#00ff88',
                 palette: 'trapneon',
                 overlayFont: 'Anton',
+                atmosphere: 'embers',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'extreme',
@@ -420,6 +541,7 @@
                 waveColor: '#e4e4e7',
                 palette: 'noir',
                 overlayFont: 'Space Grotesk',
+                atmosphere: 'off',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
                 shakeMode: 'off',
@@ -445,14 +567,15 @@
 
 
     const MUSIC_STYLES = [
-        { id: 'sad-lofi', label: 'Sad Lo-Fi / Piano', templateId: 'sad-lofi-piano' },
-        { id: 'lofi', label: 'Vinyl Lo-Fi', templateId: 'midnight-vinyl-lofi' },
-        { id: 'ambient', label: 'Aurora / Indie', templateId: 'aurora-dream-pop' },
-        { id: 'hiphop', label: 'Hip-Hop / Pop', templateId: 'youtube-type-beat' },
-        { id: 'edm', label: '3D Techno / EDM', templateId: 'topographic-techno' },
-        { id: 'synthwave', label: 'Synthwave', templateId: 'drift-phonk-crimson' },
-        { id: 'phonk', label: 'Phonk / Funk', templateId: 'hardtekk-mage' },
-        { id: 'podcast', label: 'Podcast / Voice', templateId: 'podcast-clean-studio' }
+        { id: 'sad-lofi', label: '🌧️ Sad Piano', templateId: 'rainy-sad-piano' },
+        { id: 'lofi', label: '📼 Cozy Lo-Fi', templateId: 'cozy-cassette-lofi' },
+        { id: 'ambient', label: '🌌 Dream / Indie', templateId: 'aurora-dream-pop' },
+        { id: 'hiphop', label: '📊 Hip-Hop / Pop', templateId: 'youtube-type-beat' },
+        { id: 'party', label: '🎆 Party / Club', templateId: 'party-club-lasers' },
+        { id: 'edm', label: '🏔️ 3D Techno', templateId: 'topographic-techno' },
+        { id: 'synthwave', label: '🌆 Synthwave', templateId: 'drift-phonk-crimson' },
+        { id: 'phonk', label: '😈 Phonk / Funk', templateId: 'hardtekk-mage' },
+        { id: 'podcast', label: '🎙️ Podcast', templateId: 'podcast-clean-studio' }
     ];
 
     // ============================================
@@ -462,7 +585,7 @@
     const APP_STATE = {
         isPlaying: false,
         mode: 12,
-        modesCount: 9,
+        modesCount: 12,
         lastTime: 0,
         fps: 0,
         frames: 0,
@@ -519,6 +642,8 @@
         predDrops: [],
         detectedStyle: null,
         detectedStyleLabel: '',
+        predArousal: 0.5,
+        predValence: 0.5,
         userLockedStyle: false
     };
 
@@ -586,7 +711,8 @@
         autoColorFromArt: true,
         showSafeZones: false,
         lyricStyle: 'karaoke',
-        shakeMode: 'punchy'
+        shakeMode: 'punchy',
+        atmosphere: 'off'
     };
 
     const DEFAULT_CONFIG = JSON.parse(JSON.stringify(CONFIG));
@@ -716,6 +842,60 @@
                 } catch (e) {}
             }
         } catch (e) {}
+
+        sanitizeConfig();
+    }
+
+    // Settings that are driven by a form control: values coming from localStorage, shared
+    // #p= links or imported .json presets are checked against that control's options/range.
+    const CONFIG_CONTROL_IDS = {
+        smoothing: 'set-smoothing', sensitivity: 'set-sensitivity', bloomIntensity: 'set-bloom',
+        beatThreshold: 'set-beat-thresh', palette: 'set-palette', overlayFont: 'set-overlay-font',
+        predictiveIntensity: 'set-pred-intensity', bgOpacity: 'set-bg-opacity', bgVideoSpeed: 'set-bg-speed',
+        fxChromatic: 'set-fx-chromatic', fxGlitch: 'set-fx-glitch', fxVhs: 'set-fx-vhs', fxZoomBlur: 'set-fx-zoomblur',
+        fxReverb: 'set-fx-reverb', fxSaturation: 'set-fx-saturation', audioFadeIn: 'set-audio-fadein',
+        audioFadeOut: 'set-audio-fadeout', lyricStyle: 'set-lyric-style', hueCycleSpeed: 'set-hue-speed',
+        eqBass: 'set-eq-bass', eqMid: 'set-eq-mid', eqTreble: 'set-eq-treble', overlayPosition: 'set-overlay-pos',
+        aspectRatio: 'set-aspect', phonkIntroDuration: 'set-phonk-intro-dur', phonkBgTheme: 'set-phonk-bg',
+        logoShakeIntensity: 'set-shake', logoGlowSize: 'set-glow-size', logoRayCount: 'set-ray-count',
+        logoLineThickness: 'set-line-thick', shakeMode: 'set-shake-mode', atmosphere: 'set-atmosphere'
+    };
+
+    // Repairs invalid or out-of-range values so a bad preset can never stop the audio engine
+    // from starting (e.g. smoothing > 1 throws in AnalyserNode and froze the whole studio).
+    function sanitizeConfig() {
+        Object.keys(DEFAULT_CONFIG).forEach((k) => {
+            const def = DEFAULT_CONFIG[k];
+            let v = CONFIG[k];
+            if (typeof def === 'number') {
+                if (typeof v === 'string' && v.trim() !== '') v = Number(v);
+                if (typeof v !== 'number' || !Number.isFinite(v)) v = def;
+            } else if (typeof def === 'boolean') {
+                if (typeof v !== 'boolean') v = def;
+            } else if (typeof def === 'string') {
+                if (typeof v !== 'string') v = def;
+            }
+            const el = CONFIG_CONTROL_IDS[k] ? document.getElementById(CONFIG_CONTROL_IDS[k]) : null;
+            if (el && el.tagName === 'SELECT') {
+                if (!Array.from(el.options).some((o) => o.value === String(v))) v = def;
+            } else if (el && el.type === 'range' && typeof v === 'number') {
+                const min = parseFloat(el.min), max = parseFloat(el.max);
+                if (!isNaN(min)) v = Math.max(min, v);
+                if (!isNaN(max)) v = Math.min(max, v);
+            }
+            CONFIG[k] = v;
+        });
+        if (!PALETTES[CONFIG.palette]) CONFIG.palette = DEFAULT_CONFIG.palette;
+        if (!['16:9', '9:16', '1:1', '4:5'].includes(CONFIG.aspectRatio)) CONFIG.aspectRatio = DEFAULT_CONFIG.aspectRatio;
+        if (!/^#[0-9a-f]{6}$/i.test(CONFIG.waveColor)) CONFIG.waveColor = DEFAULT_CONFIG.waveColor;
+        if (![32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768].includes(CONFIG.fftSize)) CONFIG.fftSize = DEFAULT_CONFIG.fftSize;
+        CONFIG.smoothing = Math.min(0.99, Math.max(0, CONFIG.smoothing));
+        if (!(CONFIG.minDecibels < CONFIG.maxDecibels) || CONFIG.maxDecibels > 0) {
+            CONFIG.minDecibels = DEFAULT_CONFIG.minDecibels;
+            CONFIG.maxDecibels = DEFAULT_CONFIG.maxDecibels;
+        }
+        CONFIG.overlayTitle = CONFIG.overlayTitle.slice(0, 60);
+        CONFIG.overlayArtist = CONFIG.overlayArtist.slice(0, 60);
     }
 
     function setMode(n) {
@@ -1149,15 +1329,17 @@
             const rawRms = new Float32Array(totalFrames);
             const rawMid = new Float32Array(totalFrames);
 
-            // 2nd-order cascaded low-pass (~135 Hz) for tight sub-bass / kick isolation
+            const rawHigh = new Float32Array(totalFrames);
+
+            // 3-band perceptual filters: Sub-Bass (<135 Hz), Mids (135-1800 Hz), Brightness/Highs (>1800 Hz)
             const lpAlpha = Math.min(0.25, (2 * Math.PI * 135) / sr);
-            const midAlpha = Math.min(0.45, (2 * Math.PI * 1400) / sr);
+            const midAlpha = Math.min(0.48, (2 * Math.PI * 1800) / sr);
             let lp1 = 0, lp2 = 0, mp = 0;
 
             for (let f = 0; f < totalFrames; f++) {
                 const start = f * hop;
                 const end = Math.min(len, start + hop);
-                let sumSq = 0, bassSq = 0, midSq = 0;
+                let sumSq = 0, bassSq = 0, midSq = 0, highSq = 0;
                 const stride = hop > 1024 ? 2 : 1;
                 let count = 0;
                 for (let i = start; i < end; i += stride) {
@@ -1166,14 +1348,17 @@
                     lp2 += lpAlpha * (lp1 - lp2);
                     mp += midAlpha * (s - mp);
                     const midBand = mp - lp2;
+                    const highBand = s - mp;
                     sumSq += s * s;
                     bassSq += lp2 * lp2;
                     midSq += midBand * midBand;
+                    highSq += highBand * highBand;
                     count++;
                 }
                 rawRms[f] = Math.sqrt(sumSq / Math.max(1, count));
                 rawBass[f] = Math.sqrt(bassSq / Math.max(1, count));
                 rawMid[f] = Math.sqrt(midSq / Math.max(1, count));
+                rawHigh[f] = Math.sqrt(highSq / Math.max(1, count));
             }
 
             // 3-frame (~50ms) attack onset flux so real 808 kicks never split across single 16ms frames
@@ -1252,24 +1437,60 @@
             }
             const estBpm = Math.round((fps * 60) / Math.max(1, bestLag));
 
-            // Acoustic Music Style Classification
+            // 2D Arousal x Valence Emotion AI (Spectral Brightness + Dynamic Crest + Bass Punch + Tempo)
+            let sumHigh = 0;
+            for (let f = 0; f < totalFrames; f++) sumHigh += rawHigh[f];
+            const highRatio = sumHigh / Math.max(1e-6, sumRms);
+            const meanRms = sumRms / Math.max(1, totalFrames);
+            const crestFactor = p90Rms / Math.max(1e-5, meanRms); // Higher = dynamic emotional piano/acoustic; lower = loud club master
+
+            // Continuous Arousal (0 = calm/still -> 1 = explosive club/phonk)
+            const tempoNorm = Math.max(0, Math.min(1, (estBpm - 65) / 85));
+            const arousal = Math.max(0, Math.min(1,
+                percussiveFactor * 0.55 + tempoNorm * 0.25 + Math.min(1, p90Rms * 2.2) * 0.20
+            ));
+            // Continuous Valence (0 = sad/dark/melancholic -> 1 = warm/bright/euphoric)
+            const brightnessNorm = Math.max(0, Math.min(1, (highRatio - 0.10) / 0.34));
+            const valence = Math.max(0, Math.min(1,
+                brightnessNorm * 0.55 + (1 - Math.max(0, Math.min(1, (crestFactor - 1.3) / 1.4))) * 0.20 + tempoNorm * 0.25
+            ));
+            APP_STATE.predArousal = arousal;
+            APP_STATE.predValence = valence;
+
+            // Emotion-Aware Auto-Director Style Classification
             let detectedStyle = 'lofi';
-            let detectedStyleLabel = 'Vinyl Lo-Fi';
-            if (bassRatio < 0.34 && transientDensity < 0.032) {
-                detectedStyle = estBpm <= 105 ? 'sad-lofi' : 'ambient';
-                detectedStyleLabel = estBpm <= 105 ? 'Sad Lo-Fi / Piano' : 'Aurora / Indie';
-            } else if (transientDensity < 0.055 && estBpm <= 102) {
+            let detectedStyleLabel = '📼 Cozy Lo-Fi';
+            if (arousal < 0.34 && transientDensity < 0.035) {
+                if (valence < 0.46) {
+                    detectedStyle = 'sad-lofi';
+                    detectedStyleLabel = '🌧️ Sad Piano';
+                } else if (brightnessNorm >= 0.36) {
+                    detectedStyle = 'ambient';
+                    detectedStyleLabel = '🌌 Dream / Indie';
+                } else {
+                    detectedStyle = 'lofi';
+                    detectedStyleLabel = '📼 Cozy Lo-Fi';
+                }
+            } else if ((transientDensity < 0.055 && estBpm <= 104 && arousal < 0.52) || (estBpm <= 96 && arousal < 0.48 && valence < 0.48)) {
                 detectedStyle = 'lofi';
-                detectedStyleLabel = 'Vinyl Lo-Fi';
-            } else if (bassRatio >= 0.45 && transientDensity >= 0.072 && estBpm >= 122) {
-                detectedStyle = 'phonk';
-                detectedStyleLabel = 'Phonk / Hardtekk';
-            } else if (transientDensity >= 0.058 && estBpm >= 115) {
-                detectedStyle = 'edm';
-                detectedStyleLabel = '3D Techno / EDM';
+                detectedStyleLabel = '📼 Cozy Lo-Fi';
+            } else if (arousal >= 0.60 && bassRatio >= 0.44 && transientDensity >= 0.065) {
+                if (brightnessNorm >= 0.30 && estBpm >= 116 && estBpm <= 138) {
+                    detectedStyle = 'party';
+                    detectedStyleLabel = '🎆 Party / Club';
+                } else if (estBpm >= 122) {
+                    detectedStyle = 'phonk';
+                    detectedStyleLabel = '😈 Phonk / Hardtekk';
+                } else {
+                    detectedStyle = 'party';
+                    detectedStyleLabel = '🎆 High-Bass Party';
+                }
+            } else if (transientDensity >= 0.055 && estBpm >= 115) {
+                detectedStyle = brightnessNorm >= 0.36 ? 'party' : 'edm';
+                detectedStyleLabel = brightnessNorm >= 0.36 ? '🎆 Party / EDM' : '🏔️ 3D Techno';
             } else {
                 detectedStyle = 'hiphop';
-                detectedStyleLabel = 'Hip-Hop / Pop';
+                detectedStyleLabel = '📊 Hip-Hop / Pop';
             }
             APP_STATE.detectedStyle = detectedStyle;
             APP_STATE.detectedStyleLabel = detectedStyleLabel;
@@ -1428,7 +1649,7 @@
 
             const bpmEl = document.getElementById('bpm-badge');
             if (bpmEl) {
-                bpmEl.textContent = `${estBpm} BPM${this.dropTimes.length ? ' · ' + this.dropTimes.length + (this.dropTimes.length === 1 ? ' Drop' : ' Drops') : ''}`;
+                bpmEl.textContent = `${detectedStyleLabel} · ${estBpm} BPM${this.dropTimes.length ? ' · ' + this.dropTimes.length + (this.dropTimes.length === 1 ? ' Drop' : ' Drops') : ''}`;
                 bpmEl.classList.remove('hidden');
             }
             const markersEl = document.getElementById('seek-markers');
@@ -1474,6 +1695,9 @@
             APP_STATE.predEnergy = lerp(this.energy);
         }
     };
+
+    window.__wfPredictive = PredictiveChoreographer;
+    window.__wfState = APP_STATE;
 
     // ============================================
     // BEAT DETECTOR
@@ -1602,7 +1826,7 @@
             if (muteTestBtn) {
                 muteTestBtn.onclick = () => {
                     APP_STATE.isMuted = !APP_STATE.isMuted;
-                    audio.updateSettings();
+                    if (audio) audio.updateSettings();
                     UI.syncMuteUI();
                     muteTestBtn.textContent = APP_STATE.isMuted ? '🔊 Unmute Preview' : '🔇 Test Muted';
                     UI.showToast(APP_STATE.isMuted ? '🔇 Muted Preview active (Spotify Canvas check)' : '🔊 Preview unmuted', 'info');
@@ -2883,6 +3107,124 @@
         }
     };
 
+
+    // ============================================
+    // STACKABLE MOOD ATMOSPHERE ENGINE (v12.0)
+    // Works across ALL 12 visualizers in both live preview & 4K offline export
+    // ============================================
+    const AtmosphereEngine = {
+        render(ctx, w, h, engine, isBeat) {
+            const type = CONFIG.atmosphere || 'off';
+            if (type === 'off') return;
+            // Avoid double-drawing rain on Rainy Window mode (which renders its own hero glass rain)
+            if (type === 'rain' && APP_STATE.mode === 4) return;
+
+            const t = nowSec();
+            const dt = APP_STATE.lastAtmoT ? Math.min(0.1, Math.abs(t - APP_STATE.lastAtmoT)) : 0.016;
+            APP_STATE.lastAtmoT = t;
+            const resScale = Math.max(0.6, Math.min(w, h) / 500);
+            const isActive = APP_STATE.isPlaying || APP_STATE.exportTime !== null;
+            const energy = APP_STATE.hasPredictiveMap && isActive ? (APP_STATE.predEnergy || 0.3) : (isActive ? 0.45 : 0.15);
+
+            if (!APP_STATE.atmoCache || APP_STATE.atmoType !== type) {
+                APP_STATE.atmoType = type;
+                APP_STATE.atmoCache = [];
+                const count = type === 'haze' ? 4 : (type === 'rain' ? 65 : 44);
+                for (let i = 0; i < count; i++) {
+                    APP_STATE.atmoCache.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        r: 1.2 + Math.random() * 2.8,
+                        sp: 0.08 + Math.random() * 0.25,
+                        ph: Math.random() * Math.PI * 2,
+                        a: 0.2 + Math.random() * 0.55
+                    });
+                }
+            }
+
+            const pts = APP_STATE.atmoCache;
+            ctx.save();
+
+            if (type === 'rain') {
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+                ctx.lineCap = 'round';
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    p.y += (0.45 + p.sp * 1.4) * dt;
+                    p.x -= 0.04 * dt;
+                    if (p.y > 1.06) { p.y = -0.05; p.x = Math.random(); }
+                    if (p.x < -0.05) p.x = 1.05;
+                    const px = p.x * w, py = p.y * h;
+                    const len = (14 + p.r * 5) * resScale;
+                    ctx.globalAlpha = p.a * 0.42;
+                    ctx.lineWidth = Math.max(0.8, 1.05 * resScale);
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(px - len * 0.12, py + len);
+                    ctx.stroke();
+                }
+            } else if (type === 'dust') {
+                ctx.fillStyle = '#fde68a';
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    p.y -= p.sp * 0.06 * dt;
+                    p.x += Math.sin(t * 0.6 + p.ph) * 0.008 * dt;
+                    if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
+                    ctx.globalAlpha = p.a * (0.22 + 0.18 * Math.sin(t * 1.3 + p.ph));
+                    ctx.beginPath();
+                    ctx.arc(p.x * w, p.y * h, p.r * 0.85 * resScale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (type === 'embers') {
+                ctx.globalCompositeOperation = 'lighter';
+                const col = engine.getColor(0);
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    p.y -= (0.09 + p.sp * (0.55 + energy * 1.1)) * dt;
+                    p.x += Math.sin(t * 2.1 + p.ph) * 0.025 * dt;
+                    if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+                    ctx.fillStyle = i % 3 === 0 ? '#ffffff' : col;
+                    ctx.globalAlpha = p.a * (0.45 + energy * 0.4);
+                    ctx.beginPath();
+                    ctx.arc(p.x * w, p.y * h, p.r * 0.9 * resScale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (type === 'snow') {
+                ctx.fillStyle = '#e0f2fe';
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    p.y += (0.04 + p.sp * 0.16) * dt;
+                    p.x += Math.sin(t * 0.8 + p.ph) * 0.018 * dt;
+                    if (p.y > 1.04) { p.y = -0.04; p.x = Math.random(); }
+                    ctx.globalAlpha = p.a * 0.45;
+                    ctx.beginPath();
+                    ctx.arc(p.x * w, p.y * h, p.r * 0.95 * resScale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (type === 'haze') {
+                ctx.globalCompositeOperation = 'screen';
+                const c0 = engine.getColor(0);
+                const c1 = engine.getColor(1);
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    const bx = (0.15 + (i / pts.length) * 0.7 + Math.sin(t * 0.4 + p.ph) * 0.12) * w;
+                    const by = (0.35 + Math.cos(t * 0.3 + p.ph) * 0.2) * h;
+                    const br = Math.min(w, h) * (0.34 + energy * 0.12);
+                    const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+                    const col = i % 2 === 0 ? c0 : c1;
+                    g.addColorStop(0, col + (isBeat && isActive ? '26' : '16'));
+                    g.addColorStop(1, 'transparent');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            ctx.restore();
+        }
+    };
+
     // ============================================
     // VISUALIZER ENGINE
     // ============================================
@@ -3029,6 +3371,7 @@
         }
 
         renderPostOverlays(ctx, w, h, isBeat, progressRatio, isExport) {
+            AtmosphereEngine.render(ctx, w, h, this, isBeat);
             // WebGL2 GPU Beat-Synced Post-FX Shader Pass (Chromatic Aberration, Glitch, VHS, Radial Kick Zoom-Blur)
             if (window.WaveForgeFX && window.WaveForgeFX.supported && (CONFIG.fxChromatic > 0 || CONFIG.fxGlitch > 0 || CONFIG.fxVhs > 0 || CONFIG.fxZoomBlur > 0)) {
                 const srcCanvas = isExport ? APP_STATE.exportCanvas : this.canvas;
@@ -3327,6 +3670,7 @@
 
             // Skip redundant live canvas rendering while Zero-Suspend Fast Export is monopolizing the encoder
             if (APP_STATE.isFastExporting) return;
+            if (!audio) return;
 
             const data = audio.getAnalysis();
             const isBeat = BeatDetector.update(data.freq);
@@ -3410,8 +3754,8 @@
     // ============================================
 
     const MODE_CATEGORIES = {
-        12: 'viral', 2: 'viral', 10: 'viral',
-        8: '3d', 9: '3d', 11: '3d',
+        4: 'lofi', 5: 'lofi', 2: 'lofi', 10: 'lofi',
+        6: 'viral', 12: 'viral', 9: '3d', 8: '3d', 11: '3d',
         0: 'classic', 1: 'classic', 3: 'classic'
     };
 
@@ -3703,7 +4047,7 @@
             const grid = document.getElementById('mode-grid');
             if (!grid) return;
             grid.innerHTML = '';
-            const order = [12, 8, 10, 9, 11, 0, 1, 2, 3].filter(k => VIS_MODS[k]);
+            const order = [4, 5, 2, 6, 12, 8, 10, 9, 11, 0, 1, 3].filter(k => VIS_MODS[k]);
 
             order.forEach(key => {
                 const mod = VIS_MODS[key];
@@ -4714,6 +5058,14 @@
             });
 
             document.getElementById('set-shake').oninput = (e) => { CONFIG.logoShakeIntensity = parseFloat(e.target.value); this.syncRangeTrack(e.target); persistConfig(); };
+            const atmoEl = document.getElementById('set-atmosphere');
+            if (atmoEl) {
+                atmoEl.onchange = (e) => {
+                    CONFIG.atmosphere = e.target.value;
+                    APP_STATE.atmoCache = null;
+                    persistConfig();
+                };
+            }
             const shakeModeEl = document.getElementById('set-shake-mode');
             if (shakeModeEl) {
                 shakeModeEl.onchange = (e) => {
@@ -4752,6 +5104,7 @@
             setVal('set-wave-color', CONFIG.waveColor);
             setVal('set-shake', CONFIG.logoShakeIntensity);
             setVal('set-shake-mode', CONFIG.shakeMode || 'punchy');
+            setVal('set-atmosphere', CONFIG.atmosphere || 'off');
             setVal('set-ray-count', CONFIG.logoRayCount);
             setVal('set-line-thick', CONFIG.logoLineThickness);
             setVal('set-glow-size', CONFIG.logoGlowSize);
@@ -4818,10 +5171,11 @@
                         Object.keys(CONFIG).forEach((k) => {
                             if (preset[k] !== undefined) CONFIG[k] = preset[k];
                         });
+                        sanitizeConfig();
                         if (preset.mode !== undefined && VIS_MODS[preset.mode]) {
                             APP_STATE.mode = preset.mode;
                         }
-                        audio.updateSettings();
+                        if (audio) audio.updateSettings();
                         this.applyConfigToUI();
                         this.updateModeDisplay();
                         this.updateModeCards();
@@ -4999,7 +5353,7 @@
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v10.5.0 — Synced Lyrics, Slowed+Reverb & Creator Suite', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.0.1 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

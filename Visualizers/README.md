@@ -1,23 +1,31 @@
-# WaveForge Visualizers — Mode Registry (v7.1)
+# WaveForge Visualizers — Mode Registry (v12.0.1)
 
 Each file in this folder implements **one** visualization mode and registers it
 into the shared `window.WaveForgeVisualizers` registry, keyed by mode number.
 
-| Mode # | File             | Mode Name         |
-|--------|------------------|-------------------|
-| 0      | `bars.js`        | Bar Spectrum      |
-| 1      | `wave.js`        | Waveform          |
-| 2      | `radial.js`      | Radial EQ         |
-| 3      | `particles.js`   | Particles         |
-| 4      | `spectrogram.js` | Spectrogram       |
-| 5      | `3dbars.js`      | 3D Bars           |
-| 6      | `dna.js`         | DNA Helix         |
-| 7      | `galaxy.js`      | Galaxy            |
-| 8      | `logo.js`        | Logo Visualizer   |
-| 9      | `tunnel.js`      | Cyber Tunnel      |
-| 10     | `trapnation.js`  | Bass Nation       |
-| 11     | `synthwave.js`   | Synthwave Grid    |
-| 12     | `phonk.js`       | Hardtekk Phonk    |
+| Mode # | File            | Mode Name        | Paints own background |
+|--------|-----------------|------------------|:---------------------:|
+| 0      | `bars.js`       | Bar Spectrum     |                       |
+| 1      | `wave.js`       | Waveform         |                       |
+| 2      | `vinyl.js`      | Vinyl Showcase   | ✅                    |
+| 3      | `particles.js`  | Particles        |                       |
+| 4      | `rainy.js`      | Rainy Window     | ✅                    |
+| 5      | `cassette.js`   | Retro Cassette   | ✅                    |
+| 6      | `lasers.js`     | Club Laser Stage | ✅                    |
+| 7      | —               | *(unused)*       |                       |
+| 8      | `terrain.js`    | 3D Audio Terrain |                       |
+| 9      | `tunnel.js`     | Cyber Tunnel     |                       |
+| 10     | `aurora.js`     | Aurora Silk      |                       |
+| 11     | `synthwave.js`  | Synthwave Grid   | ✅                    |
+| 12     | `phonk.js`      | Hardtekk Phonk   | ✅                    |
+
+## Adding a new mode
+
+1. Create `Visualizers/<name>.js` using the contract below and a free mode number.
+2. Add a `<script src="Visualizers/<name>.js?v=…">` tag in `visualizer.html` **before** `assets/js/app.js`.
+3. Add the file to the `PRECACHE` list in `sw.js` so it works offline.
+4. Add the mode to the `order` array in `UI.buildModeGrid()` and to `MODE_CATEGORIES` in `assets/js/app.js`.
+5. Add it to the `REQUIRED` list in `deploy.sh`.
 
 ## Registry Contract
 
@@ -27,7 +35,7 @@ window.WaveForgeVisualizers[MODE_NUMBER] = {
     name: 'Mode Name',          // shown in the UI + export dropdown
     icon: '🔊',                 // emoji shown on the mode card
     desc: 'Short description.', // shown on the mode card
-    newBadge: false,            // optional — shows the "HOT" pill
+    newBadge: false,            // optional — shows the "NEW" pill
     ownBackground: false,       // optional — true if the mode paints its own background
     render(engine, ctx, w, h, cx, cy, data, isBeat) { ... },
     renderExport(engine, ctx, w, h, cx, cy, data, isBeat) { ... } // optional, falls back to render()

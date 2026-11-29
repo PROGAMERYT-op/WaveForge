@@ -1,42 +1,59 @@
 #!/usr/bin/env bash
 # ============================================================================
-# WaveForge Studio v7.1 PhonkTemplates — 1-Command Codespaces Auto-Deploy
-# Usage inside GitHub Codespaces terminal:
-#   unzip -o WaveForge-v7.1-Fixed.zip && bash deploy.sh
+# WaveForge Studio v12.0.1 Emotion Studio — 1-Command GitHub Pages Deploy
+# Usage (inside your cloned WaveForge repo, e.g. GitHub Codespaces):
+#   unzip -o WaveForge-v12.0.1-EmotionStudio.zip && bash deploy.sh
 # ============================================================================
-set -e
+set -euo pipefail
 
-echo "🎵 Starting WaveForge Studio v7.1 Automated Deployment..."
+VERSION="v12.0.1"
+echo "🎵 Starting WaveForge Studio $VERSION deployment..."
 
+# If the ZIP was extracted into a sub-folder of the repo, copy files up to the repo root
 if [ ! -d ".git" ] && [ -d "../.git" ]; then
-    echo "📂 Copying upgraded files into repository root..."
+    echo "📂 Copying files into repository root..."
     cp -Rf ./* ../
     cp -Rf ./.gitignore ./.nojekyll ./.github ../ 2>/dev/null || true
     cd ..
 fi
 
-echo "🧹 Cleaning up temporary ZIP archives..."
-rm -f ./*.zip WaveForge*.zip
+if [ ! -d ".git" ]; then
+    echo "❌ Not inside a git repository. Clone your WaveForge repo first, then run this script from its root."
+    exit 1
+fi
 
-echo "✅ Verifying WaveForge Studio v7.1 files..."
-for req in index.html visualizer.html sw.js sitemap.xml assets/js/app.js assets/js/ads.js assets/css/landing.css assets/css/app.css Visualizers/phonk.js Visualizers/bars.js Visualizers/spectrogram.js; do
+echo "🧹 Removing ZIP archives from the repo root..."
+rm -f ./*.zip
+
+echo "✅ Verifying required files..."
+REQUIRED=(
+    index.html visualizer.html privacy.html terms.html sw.js sitemap.xml robots.txt
+    assets/manifest.json
+    assets/css/app.css assets/css/landing.css assets/css/legal.css
+    assets/js/app.js assets/js/ads.js assets/js/lyrics.js assets/js/webgl-fx.js assets/js/landing.js assets/js/legal.js
+    Visualizers/bars.js Visualizers/wave.js Visualizers/vinyl.js Visualizers/particles.js
+    Visualizers/rainy.js Visualizers/cassette.js Visualizers/lasers.js Visualizers/terrain.js
+    Visualizers/tunnel.js Visualizers/aurora.js Visualizers/synthwave.js Visualizers/phonk.js
+    assets/audio/demo-track.wav
+)
+for req in "${REQUIRED[@]}"; do
     if [ ! -f "$req" ]; then
         echo "❌ Missing expected file: $req"
         exit 1
     fi
 done
 
-echo "📦 Staging all updated v7.1 files..."
+echo "📦 Staging changes..."
 git add -A
 
 if git diff --cached --quiet; then
     echo "ℹ️ No file changes detected to commit."
 else
-    COMMIT_MSG="fix(v7.1): fix Phonk intro timing, 4K export scaling & glow, mobile H.264 negotiation, mic release & SW caching"
-    echo "📝 Committing changes: $COMMIT_MSG"
+    COMMIT_MSG="fix($VERSION): validate presets/share links, SW error handling, deploy script & docs"
+    echo "📝 Committing: $COMMIT_MSG"
     git commit -m "$COMMIT_MSG"
     BRANCH=$(git rev-parse --abbrev-ref HEAD)
     echo "🚀 Pushing to origin/$BRANCH..."
     git push origin "$BRANCH"
-    echo "🎉 SUCCESS! WaveForge Studio v7.1 is now live and pushed to GitHub ($BRANCH)!"
+    echo "🎉 SUCCESS! WaveForge Studio $VERSION is pushed to GitHub ($BRANCH)."
 fi

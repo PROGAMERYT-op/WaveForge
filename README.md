@@ -1,83 +1,159 @@
-# WaveForge Studio v11.0
+# WaveForge Studio v12.0.1 — Emotion Studio
 
-**Free, browser-based 4K music visualizer & video exporter for every genre — zero watermarks, zero sign-up, 100% client-side.**
+**Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io/WaveForge/)**
 
 ---
 
-## What's New in v11.0
+## What's New in v12.0.1 (Bug-Fix Release)
 
-- **3 Brand-New Visualizer Engines** (replacing redundant ring clones):
-  - **Vinyl Showcase (`mode 2`)** — Spinning 12-inch vinyl record with realistic micro-grooves, specular light sheen, custom cover-art center label, animated tonearm, and reactive groove halo.
-  - **3D Audio Terrain (`mode 8`)** — Perspective 3D scrolling topographic sound mountains driven by rolling spectrum history with depth occlusion and neon crest highlights.
-  - **Aurora Silk (`mode 10`)** — Organic Northern Lights fluid silk ribbons and soft bokeh orbs designed for Lo-Fi, Dream Pop, Indie, and Ambient.
-- **Precision Beat-Drop & Shake AI Overhaul (`PredictiveChoreographer`):**
-  - 2nd-order sub-bass lowpass + 3-frame (~50 ms) attack-window onset flux so 808 kicks never split across frames.
-  - Local-window adaptive mean + standard-deviation peak-picking with ~160 ms refractory cooldown — completely eliminates random shake on quiet, melodic, or sustained-bass passages.
-  - Drop markers automatically snap to the exact kick peak within ±400 ms so drop shake and flash land on the exact beat.
-  - New **Camera Shake Preset** selector in Settings (`Off`, `Gentle`, `Punchy`, `Extreme`).
-- **Bar Spectrum Center-Bars Fix:** Skips DC / sub-20 Hz rumble bins (`0..2`), applies perceptual log-hybrid bin mapping with gentle low-end tapering, and decays cleanly to a flat baseline when paused or silent.
-- **Hardtekk Phonk Overhaul:** Eliminated idle/sustained-bass shake misfires, removed the permanent 12-o'clock DC spike on the plasma ring, and wired full Shake Mode support.
-- **12 Genre-Matched Templates:** Expanded from 9 to 12 one-click presets covering Lo-Fi Vinyl, Sad Lo-Fi & Piano, Aurora Dream Pop, Chill Waveform, Ambient Stars, Hip-Hop Type-Beat, Pop & R&B Vinyl, 3D Topographic Techno, Synthwave Outrun 80s, Phonk & Hardtekk, Brazilian Funk Tunnel, and Podcast Studio.
+- **Fixed: studio could freeze permanently from a bad setting.** A shared `#p=` link, an imported `.json` / `.wfpreset` file, or a corrupted saved config with an out-of-range value (for example `smoothing: 5`) stopped the audio engine from starting. The render loop then threw an error on every frame. Because the bad value was saved to `localStorage`, the studio stayed broken until browser storage was cleared. All loaded settings are now validated against their controls (allowed options, slider min/max, types, hex colors, FFT size), and invalid values fall back to defaults.
+- **Fixed: render loop crash when audio is unavailable.** If the Web Audio engine can't start, the loop now skips analysis instead of throwing every frame. The "Test Muted" button and preset import no longer crash in that state.
+- **Fixed: uncaught promise error on page load.** The version-check script in `index.html` and `visualizer.html` called `navigator.serviceWorker.getRegistrations()` without a `.catch`. That produced an uncaught error wherever service workers are unavailable (e.g. `file://`, private windows, insecure origins).
+- **Fixed: `deploy.sh` always failed.** It checked for `Visualizers/spectrogram.js`, which was removed in an earlier version, so every deploy stopped with "Missing expected file". It now checks the current file set and exits cleanly when it isn't run inside a git repository.
+- **Fixed: Google Search Console verification file was empty.** `google03211852ec5dc6cc.html` now contains the required `google-site-verification` line.
+- **Fixed: wrong mode numbers on the landing page.** The "MODE NN" labels on the visualizer cards didn't match the modes they opened (e.g. Rainy Window said MODE 10 but opened mode 4). Each label now shows its real mode number.
+- **Fixed: outdated counts and versions.** Meta/OG/Twitter descriptions, the JSON-LD schema, the PWA manifest, the nav links and the landing filter still said "9 visualizers / 8 genre presets / 6 templates". They now say 12 visualizers and 15 templates. `privacy.html` and `terms.html` still loaded assets with `?v=10.1.0`, which didn't match the service worker's precache list. The console banner still said v10.5.0.
+- **Cache refresh:** all asset query strings, the in-page version check, and the service worker cache name moved to `12.0.1`, so returning visitors get the fixed code right away.
+- **Docs:** `Visualizers/README.md` now lists the real v12 mode registry and has a checklist for adding a new mode.
+
+## v12.0 Highlights
+
+- **2D Arousal × Valence Emotion AI Auto-Director**
+  - Analyzes each uploaded track in under a second: **3-band energy** (Sub-Bass <135 Hz, Mids 135–1800 Hz, Brightness >1800 Hz), **attack onset density**, **dynamic crest factor**, and **BPM**.
+  - Sorts songs into **7 emotional profiles** (*Sad Piano*, *Cozy Lo-Fi*, *Dreamy / Indie*, *Hip-Hop / Pop*, *High-Bass Party / Club*, *3D Techno / EDM*, *Phonk / Hardtekk*). It then sets the matching visualizer, color palette, atmosphere layer and camera-shake settings.
+  - Shows the detected mood, BPM and drop count in the top bar.
+- **3 emotional visualizers:** Rainy Window, Retro Cassette and Club Laser Stage.
+- **Stackable Mood Atmosphere layer:** add Rain & Glass Droplets, Warm Lo-Fi Dust, Rising Embers, Club Haze or Snowfall / Starlight on top of *any* visualizer. It appears in both the live preview and the exported video.
+- **15 one-click emotion and genre templates** (see below).
 
 ---
 
-## 9 Distinct Visualization Engines
+## 12 Visualization Engines
 
 | Mode | Name | Best For |
 | :--- | :--- | :--- |
 | `0` | **Bar Spectrum** | Hip-Hop, Type-Beats, Podcasts, Studio RTA |
-| `1` | **Neon Waveform** | Sad Lo-Fi, Piano, Chill Oscilloscope |
-| `2` | **Vinyl Showcase** *(New v11)* | Lo-Fi, Pop, R&B, Album / Single Releases |
+| `1` | **Waveform** (neon ribbon) | Sad Lo-Fi, Piano, Chill Oscilloscope |
+| `2` | **Vinyl Showcase** | Lo-Fi, Pop, R&B, Album / Single Releases |
 | `3` | **Particles** | Indie, Acoustic, Ambient Constellations |
-| `8` | **3D Audio Terrain** *(New v11)* | EDM, Melodic Techno, Electronic |
+| `4` | **Rainy Window** *(v12)* | Sad Piano, Rainy Lo-Fi, Late-Night Melancholy |
+| `5` | **Retro Cassette** *(v12)* | Cozy Lo-Fi, Chillhop, Study Beats, Vaporwave |
+| `6` | **Club Laser Stage** *(v12)* | High-Bass Party, Festival EDM, Club Dance |
+| `8` | **3D Audio Terrain** | Melodic Techno, EDM, Electronic |
 | `9` | **Cyber Tunnel** | Brazilian Funk, Club, High-Energy Drops |
-| `10` | **Aurora Silk** *(New v11)* | Dream Pop, Ambient, Lo-Fi, Vocals |
+| `10` | **Aurora Silk** | Dream Pop, Ambient, Vocals, Chill |
 | `11` | **Synthwave Grid** | 80s Outrun, Retrowave, Vaporwave |
 | `12` | **Hardtekk Phonk** | Phonk, Hardtekk, TikTok Viral Edits |
+
+Mode `7` is intentionally unused. Open any mode directly with `visualizer.html?mode=<number>`.
+
+## 15 Templates
+
+| Template ID | Name | Mode |
+| :--- | :--- | :---: |
+| `rainy-sad-piano` | Rainy Window Sad Piano | 4 |
+| `cozy-cassette-lofi` | Cozy Cassette Lo-Fi | 5 |
+| `midnight-vinyl-lofi` | Midnight Vinyl Lo-Fi | 2 |
+| `sad-lofi-piano` | Sad Lo-Fi Waveform | 1 |
+| `aurora-dream-pop` | Aurora Dream Pop | 10 |
+| `lofi-chill-wave` | Lo-Fi Sunset Waveform | 1 |
+| `ambient-constellation` | Ambient & Indie Stars | 3 |
+| `youtube-type-beat` | Hip-Hop & Type-Beat 16:9 | 0 |
+| `vinyl-pop-single` | Pop & R&B Vinyl Release | 2 |
+| `party-club-lasers` | High-Bass Party & Club | 6 |
+| `topographic-techno` | 3D Topographic Techno | 8 |
+| `drift-phonk-crimson` | Synthwave Outrun 80s | 11 |
+| `hardtekk-mage` | Phonk & Hardtekk Ring | 12 |
+| `brazilian-funk` | Brazilian Funk Tunnel | 9 |
+| `podcast-clean-studio` | Podcast & Spoken Studio | 0 |
+
+Open a template directly with `visualizer.html?template=<template-id>`.
 
 ---
 
 ## Key Studio Features
 
-- **Adaptive Music Style Detection:** Automatically classifies uploaded tracks (Sad Lo-Fi/Piano, Vinyl Lo-Fi, Aurora/Indie, Hip-Hop/Pop, 3D Techno/EDM, Phonk/Hardtekk) and tunes smoothing, shake, and palette — or pick any of the **12 genre templates** manually.
-- **Frame-Accurate 4K MP4 / WebM Export:** Hardware-accelerated WebCodecs (`mp4-muxer` / `webm-muxer`) with deterministic offline Radix-2 FFT rendering, real-time MediaRecorder fallback, and 1-click **Spotify Canvas (8s Silent 9:16)** preset.
-- **Exportable Audio Mastering FX:** 3-Band EQ, 1-click **Slowed + Hall Reverb** (`ConvolverNode`), Bass Saturation (`WaveShaperNode`), and Export Audio Fade-In / Fade-Out.
-- **Synced & AI Auto-Lyrics:** On-demand Whisper Tiny in-browser auto-transcription (`@huggingface/transformers`), `.LRC` / `.SRT` import, live Tap-to-Stamp timing, and 3 lyric styles (Karaoke Glow, Minimal Subtitle, Kinetic Center Stage).
-- **Creator Polish:** Custom MP4/WebM video loop or image backgrounds, Auto-Color extraction from cover art, Glassmorphism Player Card overlay, preview-only 9:16 TikTok/Reels Safe-Zone Guide, and 4 WebGL2 GPU shaders (Chromatic Aberration, Glitch, VHS Tape, Radial Zoom-Blur).
-- **Offline-Ready PWA:** Service Worker caches the studio, visualizers, and muxer libraries for fast repeat loads and offline use.
+- **Beat-drop and shake control:** Local-adaptive onset peak-picking with a ~160 ms cooldown, drop-to-kick snapping, and a **Camera Shake Preset** (`Off`, `Gentle`, `Punchy`, `Extreme`).
+- **Frame-accurate 4K MP4 / WebM export:** Hardware-accelerated WebCodecs (`mp4-muxer` / `webm-muxer`) with deterministic offline FFT rendering. Falls back to realtime MediaRecorder when WebCodecs isn't available. Includes a 1-click **Spotify Canvas (8 s, silent, 9:16)** preset. Output is 720p–4K in 16:9, 9:16, 1:1 or 4:5, at 30 or 60 FPS.
+- **Audio mastering FX in the export:** 3-band EQ, 1-click **Slowed + Hall Reverb**, bass saturation, and audio fade-in / fade-out.
+- **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
+- **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
+- **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.0.1`) caches the studio, all 12 visualizers and the muxer libraries for offline use.
+
+## Keyboard Shortcuts
+
+| Key | Action | Key | Action |
+| :---: | :--- | :---: | :--- |
+| `Space` | Play / Pause | `H` | Zen mode (hide UI) |
+| `S` | Stop | `C` | Save PNG screenshot |
+| `T` | Templates | `F` | Fullscreen |
+| `M` | Choose mode | `←` / `→` | Seek ±5 s |
+| `R` | Randomize mode & palette | `↑` / `↓` | Volume ±10% |
+| `L` | Toggle loop | `?` / `Esc` | Shortcuts guide / close dialogs |
+
+## URL Parameters
+
+| Parameter | Example | Effect |
+| :--- | :--- | :--- |
+| `template` | `?template=hardtekk-mage` | Apply a template |
+| `mode` | `?mode=4` | Start in a visualizer mode |
+| `palette` | `?palette=vaporwave` | Color palette |
+| `aspect` | `?aspect=9:16` | `16:9`, `9:16`, `1:1`, `4:5` |
+| `sens` | `?sens=2.0` | Sensitivity (0.5–5.0) |
+| `title` / `artist` | `?title=Midnight&artist=Me` | Overlay text (max 60 chars) |
 
 ---
 
 ## Project Structure
 
-```text
-├── index.html                  # Landing page & mode showcase
-├── visualizer.html             # Studio workspace & modals
-├── sw.js                       # PWA Service Worker (v11.0.0)
-├── assets/
-│   ├── manifest.json           # PWA manifest
-│   ├── css/                    # app.css, landing.css, legal.css
-│   ├── js/                     # app.js, webgl-fx.js, lyrics.js, ads.js, landing.js
-│   └── audio/demo-track.wav    # Built-in demo track
-└── Visualizers/
-    ├── bars.js                 # Mode 0: Bar Spectrum
-    ├── wave.js                 # Mode 1: Neon Waveform
-    ├── vinyl.js                # Mode 2: Vinyl Showcase (New v11)
-    ├── particles.js            # Mode 3: Particles
-    ├── terrain.js              # Mode 8: 3D Audio Terrain (New v11)
-    ├── tunnel.js               # Mode 9: Cyber Tunnel
-    ├── aurora.js               # Mode 10: Aurora Silk (New v11)
-    ├── synthwave.js            # Mode 11: Synthwave Grid
-    └── phonk.js                # Mode 12: Hardtekk Phonk
 ```
-
----
+index.html            Landing page
+visualizer.html       The studio app
+privacy.html, terms.html
+sw.js                 Service worker (offline cache)
+assets/
+  js/app.js           Studio engine: audio, emotion AI, beat detection, export, UI
+  js/lyrics.js        Synced lyrics + Whisper auto-lyrics
+  js/webgl-fx.js      WebGL2 post-FX shaders
+  js/landing.js, legal.js, ads.js
+  css/                app.css, landing.css, legal.css
+  manifest.json       PWA manifest
+  audio/demo-track.wav
+  img/                Icons, logo, social cards
+Visualizers/          One file per visualization mode (see Visualizers/README.md)
+deploy.sh             1-command commit & push to GitHub Pages
+```
 
 ## Local Development & Deployment
 
-WaveForge is a 100% static HTML/CSS/JS site with zero build step required:
+WaveForge is a static HTML/CSS/JS site with no build step:
 
-1. Serve the root folder with any static server (e.g., `python3 -m http.server 8080` or VS Code Live Server), or upload directly to **GitHub Pages**.
-2. Open `index.html` or `visualizer.html` in Chrome, Edge, Brave, or Safari.
+1. Serve the root folder with any static server, for example:
+   ```bash
+   python3 -m http.server 8080
+   ```
+   Then open `http://localhost:8080/` in Chrome, Edge, Brave or Safari. The service worker and fast export need `http://localhost` or HTTPS, not `file://`.
+2. To publish, push the folder to a GitHub repo with **GitHub Pages** enabled, or run `deploy.sh` from inside your cloned repo:
+   ```bash
+   bash deploy.sh
+   ```
+
+### Browser notes
+
+- **Fast WebCodecs export** needs Chrome / Edge 94+ (or another browser with `VideoEncoder`). Other browsers automatically use realtime MediaRecorder recording.
+- MP4 (H.264) output depends on the browser's codecs. When H.264 isn't available, the exporter produces WebM (VP9/VP8 + Opus).
+- The muxer libraries, Google Fonts and Whisper model load from CDNs on first use. After that, the PWA cache keeps export working offline.
+
+### Troubleshooting
+
+- **Studio looks stuck after an update:** hard-reload (`Ctrl/Cmd + Shift + R`). The in-page version check clears old caches automatically when the version changes.
+- **Settings look wrong:** *Settings → System → Reset* restores defaults. Invalid saved values are also repaired automatically on load.
+
+---
+
+## License
+
+Copyright © 2024–2026 WaveForge (PROGAMERYT-op). All rights reserved. See [`LICENSE`](LICENSE), [`terms.html`](terms.html) and [`privacy.html`](privacy.html).

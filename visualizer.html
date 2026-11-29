@@ -3,7 +3,7 @@
 <head>
     <script>
         (function () {
-            var VER = '11.0.0';
+            var VER = '12.0.1';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -15,7 +15,7 @@
                     if ('serviceWorker' in navigator) {
                         navigator.serviceWorker.getRegistrations().then(function (regs) {
                             regs.forEach(function (r) { r.update(); });
-                        });
+                        }).catch(function () {});
                     }
                 }
             } catch (e) {}
@@ -34,8 +34,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <title>WaveForge Studio 11.0 | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
-    <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 9 audio-reactive visualizers, 8 genre presets, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
+    <title>WaveForge Studio 12.0 | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
+    <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 12 audio-reactive visualizers, 15 emotion &amp; genre templates, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
     <meta name="keywords" content="phonk visualizer, hardtekk visualizer, brazilian funk video maker, tiktok music visualizer, 9:16 audio visualizer, free music visualizer, logo visualizer, predictive beat drop visualizer">
     <meta name="author" content="WaveForge">
     <meta name="theme-color" content="#09090b">
@@ -48,8 +48,8 @@
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://progameryt-op.github.io/WaveForge/visualizer.html">
-    <meta property="og:title" content="WaveForge Studio 11.0 — Free 4K Online Music Visualizer">
-    <meta property="og:description" content="Pre-analyzes your music to predict drops, shakes &amp; flashes automatically. 6 unique templates, trending fonts &amp; 4K MP4 export.">
+    <meta property="og:title" content="WaveForge Studio 12.0 — Free 4K Online Music Visualizer">
+    <meta property="og:description" content="Pre-analyzes your music to predict drops, shakes &amp; flashes automatically. 15 emotion &amp; genre templates, trending fonts &amp; 4K MP4 export.">
     <meta property="og:image" content="https://progameryt-op.github.io/WaveForge/assets/img/og-image.png">
 
     <link rel="manifest" href="assets/manifest.json">
@@ -58,7 +58,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=11.0.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.0.1">
 
     <!-- Fast WebCodecs export: mp4-muxer -->
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js" crossorigin="anonymous"></script>
@@ -73,8 +73,8 @@
 
     <main class="visually-hidden" role="main">
         <article>
-            <h2>WaveForge Studio 11.0 — Free Online Music Visualizer for Every Genre</h2>
-            <p>Browser-based music visualizer with offline song pre-analysis, predictive beat-drop choreography, 6 unique viral templates, trending edit fonts, 9 pro visualizers, 3-band EQ, and 4K MP4 exports.</p>
+            <h2>WaveForge Studio 12.0 — Free Online Music Visualizer for Every Genre</h2>
+            <p>Browser-based music visualizer with offline song pre-analysis, predictive beat-drop choreography, 15 emotion &amp; genre templates, trending edit fonts, 12 pro visualizers, 3-band EQ, and 4K MP4 exports.</p>
         </article>
     </main>
 
@@ -125,6 +125,7 @@
             <button type="button" class="style-pill" data-style="lofi">Vinyl Lo-Fi</button>
             <button type="button" class="style-pill" data-style="ambient">Aurora / Indie</button>
             <button type="button" class="style-pill" data-style="hiphop">Hip-Hop / Pop</button>
+            <button type="button" class="style-pill" data-style="party">Party / Club</button>
             <button type="button" class="style-pill" data-style="edm">3D Techno / EDM</button>
             <button type="button" class="style-pill" data-style="phonk">Phonk / Funk</button>
         </div>
@@ -149,7 +150,7 @@
             <div class="sheet-handle" aria-hidden="true"></div>
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">12 GENRE-MATCHED VISUALIZER PRESETS</span>
+                    <span class="modal-eyebrow">15 EMOTION & GENRE VISUALIZER PRESETS</span>
                     <h2 id="templates-title">Music Genre Presets</h2>
                 </div>
                 <button type="button" id="btn-close-templates" class="close-icon-btn" aria-label="Close templates">✕</button>
@@ -158,7 +159,7 @@
                 Choose a preset tailored to your music style — automatically sets the matching visualizer, color palette, typography, aspect ratio, and EQ.
             </p>
             <div class="mode-filter-row" id="tpl-filter-row" role="group" aria-label="Filter presets by music genre">
-                <button type="button" class="mode-filter-pill tpl-filter-pill active" data-genre="all">All Genres (12)</button>
+                <button type="button" class="mode-filter-pill tpl-filter-pill active" data-genre="all">All Genres (15)</button>
                 <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="lofi">Lo-Fi &amp; Indie</button>
                 <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="hiphop">Hip-Hop &amp; Pop</button>
                 <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="edm">EDM &amp; Bass</button>
@@ -176,13 +177,14 @@
             <div class="sheet-handle" aria-hidden="true"></div>
             <div class="mode-selector-header">
                 <div>
-                    <span class="modal-eyebrow">9 PRO VISUAL ENGINES</span>
+                    <span class="modal-eyebrow">12 EMOTION & PRO VISUAL ENGINES</span>
                     <h2 id="mode-selector-title">Visualization Mode</h2>
                 </div>
                 <button type="button" id="btn-close-mode-selector" class="close-icon-btn" aria-label="Close mode selector">✕</button>
             </div>
             <div class="mode-filter-row" id="mode-filter-row" role="group" aria-label="Filter visualization modes">
-                <button type="button" class="mode-filter-pill active" data-cat="all">All (9)</button>
+                <button type="button" class="mode-filter-pill active" data-cat="all">All (12)</button>
+                <button type="button" class="mode-filter-pill" data-cat="lofi">🌧️ Lo-Fi &amp; Mood</button>
                 <button type="button" class="mode-filter-pill" data-cat="viral">✨ Featured &amp; Viral</button>
                 <button type="button" class="mode-filter-pill" data-cat="3d">🌀 3D &amp; Retro</button>
                 <button type="button" class="mode-filter-pill" data-cat="classic">📊 Studio &amp; Ambient</button>
@@ -314,7 +316,7 @@
                     </div>
 
                     <div class="transport-group right-group">
-                        <button type="button" id="btn-mode" class="dock-btn" aria-label="Change visualization mode" title="All 9 Pro Modes (M)">
+                        <button type="button" id="btn-mode" class="dock-btn" aria-label="Change visualization mode" title="All 12 Pro Modes (M)">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                             <span class="dock-lbl">Modes</span>
                         </button>
@@ -558,7 +560,8 @@
                         <button type="button" class="style-pill" data-style="lofi">Vinyl Lo-Fi</button>
                         <button type="button" class="style-pill" data-style="ambient">Aurora / Indie</button>
                         <button type="button" class="style-pill" data-style="hiphop">Hip-Hop / Pop</button>
-                        <button type="button" class="style-pill" data-style="edm">3D Techno / EDM</button>
+                        <button type="button" class="style-pill" data-style="party">Party / Club</button>
+            <button type="button" class="style-pill" data-style="edm">3D Techno / EDM</button>
                         <button type="button" class="style-pill" data-style="synthwave">Synthwave</button>
                         <button type="button" class="style-pill" data-style="phonk">Phonk / Funk</button>
                     </div>
@@ -580,6 +583,17 @@
                             <option value="gentle">Gentle (Subtle Drop Pulse)</option>
                             <option value="punchy" selected>Punchy (Kick &amp; Drop Locked)</option>
                             <option value="extreme">Extreme (Hardtekk / Club)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-atmosphere">Mood Atmosphere Layer</label>
+                        <select id="set-atmosphere">
+                            <option value="off" selected>Off (Clean)</option>
+                            <option value="rain">🌧️ Rain &amp; Glass Droplets (Sad / Lo-Fi)</option>
+                            <option value="dust">✨ Warm Lo-Fi Dust (Cozy / Vinyl)</option>
+                            <option value="embers">🔥 Rising Embers (Phonk / Dramatic)</option>
+                            <option value="haze">🌫️ Club Haze &amp; Glow (Party / EDM)</option>
+                            <option value="snow">❄️ Snowfall / Starlight (Ambient)</option>
                         </select>
                     </div>
                     <div class="control-row" id="row-pred-intensity">
@@ -799,7 +813,7 @@
             </div>
 
             <div class="version-info">
-                WaveForge Studio v11.0 • Free All-Genre Music Visualizer • 9 Engines • 4K MP4<br>
+                WaveForge Studio v12.0 • Free All-Genre Music Visualizer • 12 Engines • 4K MP4<br>
                 <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
                 <a href="index.html">Back to Home</a>
             </div>
@@ -1015,21 +1029,24 @@
         </div>
     </div>
 
-    <!-- VISUALIZER MODE REGISTRY (9 Curated Pro Modes) -->
-    <script src="Visualizers/bars.js?v=11.0.0"></script>
-    <script src="Visualizers/wave.js?v=11.0.0"></script>
-    <script src="Visualizers/vinyl.js?v=11.0.0"></script>
-    <script src="Visualizers/particles.js?v=11.0.0"></script>
-    <script src="Visualizers/terrain.js?v=11.0.0"></script>
-    <script src="Visualizers/tunnel.js?v=11.0.0"></script>
-    <script src="Visualizers/aurora.js?v=11.0.0"></script>
-    <script src="Visualizers/synthwave.js?v=11.0.0"></script>
-    <script src="Visualizers/phonk.js?v=11.0.0"></script>
+    <!-- VISUALIZER MODE REGISTRY (12 Emotion & Genre Pro Modes) -->
+    <script src="Visualizers/bars.js?v=12.0.1"></script>
+    <script src="Visualizers/wave.js?v=12.0.1"></script>
+    <script src="Visualizers/vinyl.js?v=12.0.1"></script>
+    <script src="Visualizers/particles.js?v=12.0.1"></script>
+    <script src="Visualizers/rainy.js?v=12.0.1"></script>
+    <script src="Visualizers/cassette.js?v=12.0.1"></script>
+    <script src="Visualizers/lasers.js?v=12.0.1"></script>
+    <script src="Visualizers/terrain.js?v=12.0.1"></script>
+    <script src="Visualizers/tunnel.js?v=12.0.1"></script>
+    <script src="Visualizers/aurora.js?v=12.0.1"></script>
+    <script src="Visualizers/synthwave.js?v=12.0.1"></script>
+    <script src="Visualizers/phonk.js?v=12.0.1"></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=11.0.0"></script>
-    <script src="assets/js/webgl-fx.js?v=11.0.0"></script>
-    <script src="assets/js/lyrics.js?v=11.0.0"></script>
-    <script src="assets/js/app.js?v=11.0.0"></script>
+    <script src="assets/js/ads.js?v=12.0.1"></script>
+    <script src="assets/js/webgl-fx.js?v=12.0.1"></script>
+    <script src="assets/js/lyrics.js?v=12.0.1"></script>
+    <script src="assets/js/app.js?v=12.0.1"></script>
 </body>
 </html>
