@@ -1,6 +1,7 @@
 /*
- * WaveForge — Bar Spectrum Pro mode (mode 0)
- * Clean rounded neon capsule spectrum with glossy floor reflection and peak-hold caps.
+ * WaveForge — Bar Spectrum Pro mode (mode 0) — v11.0 Fixed
+ * Clean rounded neon capsule spectrum with glossy floor reflection and peak-hold LEDs.
+ * Fixes v10.5 DC-bin bug where the 2 center bars stayed pinned at the top during playback & silence.
  */
 (function (registry) {
     'use strict';
@@ -12,13 +13,19 @@
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {
             const freqData = data.freq;
-            const sens = engine.config.sensitivity * (isBeat ? 1.08 : 1.0);
+            const isSilent = !engine.state.isPlaying && engine.state.exportTime === null;
+            const sens = engine.config.sensitivity * (isBeat && !isSilent ? 1.07 : 1.0);
             const t = engine.nowSec();
             const resScale = Math.max(0.6, Math.min(w, h) / 500);
 
+            // Compute sub-bass skipping DC bins (0..2) so low-shelf EQ / DC offset never pins center aura
             let bass = 0;
-            for (let i = 0; i < 16; i++) bass += freqData[i];
-            bass = (bass / 16) / 255;
+            if (!isSilent) {
+                const bStart = 3;
+                const bEnd = Math.min(20, freqData.length);
+                for (let i = bStart; i < bEnd; i++) bass += freqData[i];
+                bass = bEnd > bStart ? (bass / (bEnd - bStart)) / 255 : 0;
+            }
 
             const auraR = Math.min(w, h) * (0.35 + bass * 0.22);
             const aura = ctx.createRadialGradient(cx, cy, 10, cx, cy, auraR);
@@ -42,7 +49,7 @@
             if (peaks.barsT === undefined) peaks.barsT = t;
             const dt = Math.min(0.1, Math.max(0.001, Math.abs(t - peaks.barsT)));
             peaks.barsT = t;
-            const fall = h * 0.32 * dt;
+            const fall = h * 0.36 * dt;
 
             const mainGrad = ctx.createLinearGradient(0, baseY, 0, baseY - maxBarH);
             mainGrad.addColorStop(0, engine.getColor(0));
@@ -67,13 +74,33 @@
 
             const capRad = 4 * resScale;
             const capH = Math.max(2.5, 3 * resScale);
+            const restH = 3 * resScale;
+
+            // Start at bin 3 (~65 Hz) to completely skip DC offset & sub-20Hz EQ rumble that pinned the 2 center bars
+            const startBin = 3;
+            const usableBins = Math.max(16, Math.floor(freqData.length * 0.65) - startBin);
 
             for (let i = 0; i < numBars; i++) {
-                const fIdx = Math.floor((i / numBars) * (freqData.length * 0.72));
-                const rawVal = (freqData[fIdx] / 255) * sens;
-                const targetH = Math.min(maxBarH, Math.max(4 * resScale, rawVal * maxBarH));
+                let targetH = restH;
+                if (!isSilent) {
+                    const norm = i / Math.max(1, numBars - 1);
+                    // Perceptual log-hybrid frequency spread with 3-bin local smoothing
+                    const fCenter = Math.floor(startBin + Math.pow(norm, 1.32) * usableBins);
+                    const b0 = freqData[Math.max(startBin, fCenter - 1)] || 0;
+                    const b1 = freqData[Math.min(freqData.length - 1, fCenter)] || 0;
+                    const b2 = freqData[Math.min(freqData.length - 1, fCenter + 1)] || 0;
+                    const avgBin = (b0 * 0.25 + b1 * 0.5 + b2 * 0.25) / 255;
 
-                peaks.smoothBars[i] += (targetH - peaks.smoothBars[i]) * Math.min(1, dt * 22);
+                    // Gentle low-end taper on the innermost 4 bars so bass doesn't pin center bars at 100%
+                    const lowTaper = i < 4 ? (0.64 + i * 0.09) : 1.0;
+                    const rawVal = avgBin * sens * lowTaper;
+                    // Soft-knee compression near top so loud mixes stay dynamic instead of flat-topping
+                    const shaped = rawVal <= 0.78 ? rawVal : 0.78 + Math.tanh((rawVal - 0.78) * 1.4) * 0.22;
+                    targetH = Math.min(maxBarH, Math.max(restH, shaped * maxBarH));
+                }
+
+                const lerpRate = isSilent ? Math.min(1, dt * 14) : Math.min(1, dt * 22);
+                peaks.smoothBars[i] += (targetH - peaks.smoothBars[i]) * lerpRate;
                 const bh = peaks.smoothBars[i];
 
                 const xR = cx + i * step + (step - barW) / 2;
@@ -88,9 +115,11 @@
                 drawCapsule(xR, baseY + 3 * resScale, barW, bh * 0.34, capRad * 0.75);
                 drawCapsule(xL, baseY + 3 * resScale, barW, bh * 0.34, capRad * 0.75);
 
-                const pk = Math.max(bh, peaks.bars[i] - fall);
+                const pk = isSilent
+                    ? Math.max(restH, peaks.bars[i] - fall * 1.8)
+                    : Math.max(bh, peaks.bars[i] - fall);
                 peaks.bars[i] = pk;
-                if (pk > bh + 3 * resScale) {
+                if (pk > bh + 3 * resScale && pk > restH + 4 * resScale) {
                     const capY = baseY - pk - 5 * resScale;
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
                     ctx.fillRect(xR, capY, barW, capH);

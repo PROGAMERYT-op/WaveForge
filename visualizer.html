@@ -3,7 +3,7 @@
 <head>
     <script>
         (function () {
-            var VER = '10.5.0';
+            var VER = '11.0.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -34,7 +34,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <title>WaveForge Studio 10.5 | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
+    <title>WaveForge Studio 11.0 | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
     <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 9 audio-reactive visualizers, 8 genre presets, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
     <meta name="keywords" content="phonk visualizer, hardtekk visualizer, brazilian funk video maker, tiktok music visualizer, 9:16 audio visualizer, free music visualizer, logo visualizer, predictive beat drop visualizer">
     <meta name="author" content="WaveForge">
@@ -48,7 +48,7 @@
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://progameryt-op.github.io/WaveForge/visualizer.html">
-    <meta property="og:title" content="WaveForge Studio 10.5 — Free 4K Online Music Visualizer">
+    <meta property="og:title" content="WaveForge Studio 11.0 — Free 4K Online Music Visualizer">
     <meta property="og:description" content="Pre-analyzes your music to predict drops, shakes &amp; flashes automatically. 6 unique templates, trending fonts &amp; 4K MP4 export.">
     <meta property="og:image" content="https://progameryt-op.github.io/WaveForge/assets/img/og-image.png">
 
@@ -58,7 +58,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=10.5.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=11.0.0">
 
     <!-- Fast WebCodecs export: mp4-muxer -->
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js" crossorigin="anonymous"></script>
@@ -73,7 +73,7 @@
 
     <main class="visually-hidden" role="main">
         <article>
-            <h2>WaveForge Studio 10.5 — Free Online Music Visualizer for Every Genre</h2>
+            <h2>WaveForge Studio 11.0 — Free Online Music Visualizer for Every Genre</h2>
             <p>Browser-based music visualizer with offline song pre-analysis, predictive beat-drop choreography, 6 unique viral templates, trending edit fonts, 9 pro visualizers, 3-band EQ, and 4K MP4 exports.</p>
         </article>
     </main>
@@ -122,10 +122,10 @@
         <p>Auto-detects your track's vibe (Sad Lo-Fi, Piano, Chill, EDM, Hip-Hop, Phonk) — or pick your music style below:</p>
         <div class="style-picker-grid" role="group" aria-label="Choose your music style">
             <button type="button" class="style-pill" data-style="sad-lofi">Sad Lo-Fi</button>
-            <button type="button" class="style-pill" data-style="lofi">Chill Lo-Fi</button>
-            <button type="button" class="style-pill" data-style="ambient">Indie / Ambient</button>
+            <button type="button" class="style-pill" data-style="lofi">Vinyl Lo-Fi</button>
+            <button type="button" class="style-pill" data-style="ambient">Aurora / Indie</button>
             <button type="button" class="style-pill" data-style="hiphop">Hip-Hop / Pop</button>
-            <button type="button" class="style-pill" data-style="edm">EDM / Bass</button>
+            <button type="button" class="style-pill" data-style="edm">3D Techno / EDM</button>
             <button type="button" class="style-pill" data-style="phonk">Phonk / Funk</button>
         </div>
         <div class="onboard-actions onboard-actions-single">
@@ -149,7 +149,7 @@
             <div class="sheet-handle" aria-hidden="true"></div>
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">9 GENRE-MATCHED VISUALIZER PRESETS</span>
+                    <span class="modal-eyebrow">12 GENRE-MATCHED VISUALIZER PRESETS</span>
                     <h2 id="templates-title">Music Genre Presets</h2>
                 </div>
                 <button type="button" id="btn-close-templates" class="close-icon-btn" aria-label="Close templates">✕</button>
@@ -158,12 +158,13 @@
                 Choose a preset tailored to your music style — automatically sets the matching visualizer, color palette, typography, aspect ratio, and EQ.
             </p>
             <div class="mode-filter-row" id="tpl-filter-row" role="group" aria-label="Filter presets by music genre">
-                <button type="button" class="mode-filter-pill tpl-filter-pill active" data-genre="all">All Genres (9)</button>
+                <button type="button" class="mode-filter-pill tpl-filter-pill active" data-genre="all">All Genres (12)</button>
                 <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="lofi">Lo-Fi &amp; Indie</button>
                 <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="hiphop">Hip-Hop &amp; Pop</button>
                 <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="edm">EDM &amp; Bass</button>
                 <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="synthwave">Synthwave</button>
                 <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="phonk">Phonk &amp; Funk</button>
+                <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="podcast">Podcast</button>
             </div>
             <div class="templates-grid" id="templates-grid"></div>
         </div>
@@ -182,9 +183,9 @@
             </div>
             <div class="mode-filter-row" id="mode-filter-row" role="group" aria-label="Filter visualization modes">
                 <button type="button" class="mode-filter-pill active" data-cat="all">All (9)</button>
-                <button type="button" class="mode-filter-pill" data-cat="viral">🔥 Viral &amp; Logo</button>
+                <button type="button" class="mode-filter-pill" data-cat="viral">✨ Featured &amp; Viral</button>
                 <button type="button" class="mode-filter-pill" data-cat="3d">🌀 3D &amp; Retro</button>
-                <button type="button" class="mode-filter-pill" data-cat="classic">📊 Spectrum &amp; FX</button>
+                <button type="button" class="mode-filter-pill" data-cat="classic">📊 Studio &amp; Ambient</button>
             </div>
             <div class="mode-grid" id="mode-grid"></div>
         </div>
@@ -466,12 +467,12 @@
                 </div>
 
                 <div id="logo-mode-notice" class="mode-notice-banner hidden">
-                    <p>Ring, backdrop, and AirPods intro controls apply to <strong>Hardtekk Phonk</strong> and <strong>Logo Visualizer</strong> modes.</p>
+                    <p>Neon ring, backdrop theme, and AirPods intro controls apply to <strong>Hardtekk Phonk</strong> mode. (<strong>Vinyl Showcase</strong> also uses your uploaded Center Logo &amp; Background!)</p>
                     <button type="button" id="btn-switch-phonk-mode" class="btn-studio-primary" style="padding:7px 12px;font-size:0.74rem;">😈 Switch to Hardtekk Phonk</button>
                 </div>
 
                 <div class="settings-group" id="logo-viz-settings">
-                    <h3>Phonk &amp; Logo Ring Controls</h3>
+                    <h3>Hardtekk Phonk Ring Controls</h3>
 
                     <div class="control-row">
                         <label for="set-phonk-bg">Phonk Backdrop Style</label>
@@ -554,10 +555,10 @@
                     </div>
                     <div class="style-picker-grid" style="margin-top:8px;" role="group" aria-label="Switch music style preset">
                         <button type="button" class="style-pill" data-style="sad-lofi">Sad Lo-Fi</button>
-                        <button type="button" class="style-pill" data-style="lofi">Chill Lo-Fi</button>
-                        <button type="button" class="style-pill" data-style="ambient">Indie / Ambient</button>
+                        <button type="button" class="style-pill" data-style="lofi">Vinyl Lo-Fi</button>
+                        <button type="button" class="style-pill" data-style="ambient">Aurora / Indie</button>
                         <button type="button" class="style-pill" data-style="hiphop">Hip-Hop / Pop</button>
-                        <button type="button" class="style-pill" data-style="edm">EDM / Bass</button>
+                        <button type="button" class="style-pill" data-style="edm">3D Techno / EDM</button>
                         <button type="button" class="style-pill" data-style="synthwave">Synthwave</button>
                         <button type="button" class="style-pill" data-style="phonk">Phonk / Funk</button>
                     </div>
@@ -571,6 +572,15 @@
                             <input type="checkbox" id="set-pred-enabled" checked>
                             <span class="toggle-slider"></span>
                         </label>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-shake-mode">Camera Shake Preset</label>
+                        <select id="set-shake-mode">
+                            <option value="off">Off (Zero Screen Shake)</option>
+                            <option value="gentle">Gentle (Subtle Drop Pulse)</option>
+                            <option value="punchy" selected>Punchy (Kick &amp; Drop Locked)</option>
+                            <option value="extreme">Extreme (Hardtekk / Club)</option>
+                        </select>
                     </div>
                     <div class="control-row" id="row-pred-intensity">
                         <label for="set-pred-intensity">Predictive Shake &amp; Drop Intensity</label>
@@ -789,7 +799,7 @@
             </div>
 
             <div class="version-info">
-                WaveForge Studio v10.5 • Free All-Genre Music Visualizer • 9 Engines • 4K MP4<br>
+                WaveForge Studio v11.0 • Free All-Genre Music Visualizer • 9 Engines • 4K MP4<br>
                 <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
                 <a href="index.html">Back to Home</a>
             </div>
@@ -1006,20 +1016,20 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (9 Curated Pro Modes) -->
-    <script src="Visualizers/bars.js?v=10.5.0"></script>
-    <script src="Visualizers/wave.js?v=10.5.0"></script>
-    <script src="Visualizers/radial.js?v=10.5.0"></script>
-    <script src="Visualizers/particles.js?v=10.5.0"></script>
-    <script src="Visualizers/logo.js?v=10.5.0"></script>
-    <script src="Visualizers/tunnel.js?v=10.5.0"></script>
-    <script src="Visualizers/trapnation.js?v=10.5.0"></script>
-    <script src="Visualizers/synthwave.js?v=10.5.0"></script>
-    <script src="Visualizers/phonk.js?v=10.5.0"></script>
+    <script src="Visualizers/bars.js?v=11.0.0"></script>
+    <script src="Visualizers/wave.js?v=11.0.0"></script>
+    <script src="Visualizers/vinyl.js?v=11.0.0"></script>
+    <script src="Visualizers/particles.js?v=11.0.0"></script>
+    <script src="Visualizers/terrain.js?v=11.0.0"></script>
+    <script src="Visualizers/tunnel.js?v=11.0.0"></script>
+    <script src="Visualizers/aurora.js?v=11.0.0"></script>
+    <script src="Visualizers/synthwave.js?v=11.0.0"></script>
+    <script src="Visualizers/phonk.js?v=11.0.0"></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=10.5.0"></script>
-    <script src="assets/js/webgl-fx.js?v=10.5.0"></script>
-    <script src="assets/js/lyrics.js?v=10.5.0"></script>
-    <script src="assets/js/app.js?v=10.5.0"></script>
+    <script src="assets/js/ads.js?v=11.0.0"></script>
+    <script src="assets/js/webgl-fx.js?v=11.0.0"></script>
+    <script src="assets/js/lyrics.js?v=11.0.0"></script>
+    <script src="assets/js/app.js?v=11.0.0"></script>
 </body>
 </html>

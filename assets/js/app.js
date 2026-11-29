@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v10.1
+ * WaveForge Music Visualizer Studio v11.0
  * Features:
  *  - 9 Curated Visualization Modes (including Mode 12: Hardtekk / Phonk Liquid Ring + AirPods Intro)
  *  - 1-Click Trending Templates Hub (6 viral presets + 3-step guided workflow bar)
@@ -11,9 +11,46 @@
     'use strict';
 
     // ============================================
-    // TRENDING TEMPLATES REGISTRY (v7.1)
+    // TRENDING TEMPLATES REGISTRY (v11.0 — 12 Curated Genre Presets)
     // ============================================
     const TRENDING_TEMPLATES = [
+        {
+            id: 'midnight-vinyl-lofi',
+            genre: 'lofi',
+            styleKey: 'lofi',
+            name: 'Midnight Vinyl Lo-Fi',
+            tag: 'VINYL & LO-FI',
+            fontLabel: 'Font: Cinzel (Warm)',
+            desc: '1:1 Square • Spinning 12" Vinyl Record with Cover-Art Label & Tonearm • Zero Screen Shake & Warm Sunset Glow',
+            color: '#f59e0b',
+            speed: 1,
+            settings: {
+                mode: 2,
+                aspectRatio: '1:1',
+                waveColor: '#f59e0b',
+                palette: 'sunset',
+                overlayFont: 'Cinzel',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'off',
+                logoShakeIntensity: 0,
+                beatEnabled: false,
+                smoothing: 0.90,
+                eqBass: 1,
+                eqMid: 1,
+                eqTreble: -1,
+                sensitivity: 1.35,
+                bloomIntensity: 52,
+                predictiveIntensity: 0,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 0,
+                fxGlitch: 0,
+                fxVhs: 18,
+                fxZoomBlur: 0
+            }
+        },
         {
             id: 'sad-lofi-piano',
             genre: 'lofi',
@@ -32,6 +69,7 @@
                 overlayFont: 'Cinzel',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
+                shakeMode: 'off',
                 logoShakeIntensity: 0,
                 beatEnabled: false,
                 smoothing: 0.91,
@@ -51,12 +89,49 @@
             }
         },
         {
+            id: 'aurora-dream-pop',
+            genre: 'lofi',
+            styleKey: 'ambient',
+            name: 'Aurora Dream Pop',
+            tag: 'DREAM POP & INDIE',
+            fontLabel: 'Font: Syne (Ethereal)',
+            desc: '16:9 Widescreen • Flowing Northern Lights Silk Ribbons & Soft Bokeh Orbs • Zero Shake for Vocals, Indie & Dream Pop',
+            color: '#38bdf8',
+            speed: 1,
+            settings: {
+                mode: 10,
+                aspectRatio: '16:9',
+                waveColor: '#38bdf8',
+                palette: 'ocean',
+                overlayFont: 'Syne',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'off',
+                logoShakeIntensity: 0,
+                beatEnabled: false,
+                smoothing: 0.90,
+                eqBass: 1,
+                eqMid: 2,
+                eqTreble: 2,
+                sensitivity: 1.4,
+                bloomIntensity: 62,
+                predictiveIntensity: 0,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 0,
+                fxGlitch: 0,
+                fxVhs: 0,
+                fxZoomBlur: 0
+            }
+        },
+        {
             id: 'lofi-chill-wave',
             genre: 'lofi',
             name: 'Lo-Fi Chill Waveform',
             tag: 'LO-FI & CHILL',
             fontLabel: 'Font: Syne (Clean Wide)',
-            desc: '16:9 Widescreen • Smooth Aurora Oscilloscope Ribbons • Warm Sunset Palette • Subtle Analog VHS Grain & Relaxed EQ',
+            desc: '16:9 Widescreen • Smooth Oscilloscope Ribbons • Warm Sunset Palette • Subtle Analog VHS Grain & Relaxed EQ',
             color: '#f59e0b',
             speed: 1,
             settings: {
@@ -70,6 +145,7 @@
                 eqBass: 2,
                 eqMid: 1,
                 eqTreble: -1,
+                shakeMode: 'off',
                 logoShakeIntensity: 0,
                 beatEnabled: false,
                 smoothing: 0.89,
@@ -79,74 +155,10 @@
                 fxVignette: true,
                 fxScanlines: false,
                 mirror: false,
-                fxChromatic: 10,
+                fxChromatic: 8,
                 fxGlitch: 0,
-                fxVhs: 28,
+                fxVhs: 24,
                 fxZoomBlur: 0
-            }
-        },
-        {
-            id: 'youtube-type-beat',
-            genre: 'hiphop',
-            name: 'Hip-Hop & Type-Beat 16:9',
-            tag: 'HIP-HOP & BEATS',
-            fontLabel: 'Font: Bebas Neue (Clean)',
-            desc: '16:9 Widescreen • Studio Bar Spectrum Analyzer • Glossy Mirror Floor Reflection • Peak LEDs & Lower-Third Title',
-            color: '#6366f1',
-            speed: 1,
-            settings: {
-                mode: 0,
-                aspectRatio: '16:9',
-                waveColor: '#6366f1',
-                palette: 'cyberpunk',
-                overlayFont: 'Bebas Neue',
-                phonkIntroEnabled: false,
-                phonkIntroDuration: 0,
-                eqBass: 5,
-                eqMid: 1,
-                eqTreble: 2,
-                sensitivity: 1.55,
-                bloomIntensity: 62,
-                predictiveIntensity: 0.85,
-                fxVignette: true,
-                fxScanlines: false,
-                mirror: true,
-                fxChromatic: 15,
-                fxGlitch: 0,
-                fxVhs: 0,
-                fxZoomBlur: 15
-            }
-        },
-        {
-            id: 'ultra-slowed-ice',
-            genre: 'edm',
-            name: 'EDM & Bass Shockwave',
-            tag: 'EDM & BASS',
-            fontLabel: 'Font: Syne (Modern)',
-            desc: '9:16 Vertical • Glacier Cyan Triple Harmonic Bass Rings • Deep Sub-Bass Shockwaves • Punchy Club Glow',
-            color: '#00f2ff',
-            speed: 1,
-            settings: {
-                mode: 10,
-                aspectRatio: '9:16',
-                waveColor: '#00f2ff',
-                palette: 'cyberpunk',
-                overlayFont: 'Syne',
-                phonkIntroEnabled: false,
-                phonkIntroDuration: 0,
-                eqBass: 7,
-                eqMid: -1,
-                eqTreble: 3,
-                sensitivity: 1.65,
-                bloomIntensity: 78,
-                predictiveIntensity: 1.05,
-                fxVignette: true,
-                fxScanlines: false,
-                mirror: false,
-                fxChromatic: 20,
-                fxGlitch: 0,
-                fxVhs: 0,
-                fxZoomBlur: 25
             }
         },
         {
@@ -155,7 +167,7 @@
             name: 'Ambient & Indie Stars',
             tag: 'INDIE & AMBIENT',
             fontLabel: 'Font: Space Grotesk',
-            desc: '16:9 Widescreen • Quantum Particle Constellation • Arctic & Ocean Palette • Gentle Bass Vortex Motion for Acoustic & Indie',
+            desc: '16:9 Widescreen • Quantum Particle Constellation • Arctic Palette • Gentle Bass Vortex Motion for Acoustic & Indie',
             color: '#38bdf8',
             speed: 1,
             settings: {
@@ -169,9 +181,10 @@
                 eqBass: 1,
                 eqMid: 2,
                 eqTreble: 2,
+                shakeMode: 'off',
                 logoShakeIntensity: 0,
                 beatEnabled: false,
-                smoothing: 0.9,
+                smoothing: 0.90,
                 sensitivity: 1.4,
                 bloomIntensity: 58,
                 predictiveIntensity: 0,
@@ -185,36 +198,103 @@
             }
         },
         {
-            id: 'golden-royalty',
+            id: 'youtube-type-beat',
             genre: 'hiphop',
-            name: 'Pop & Artist Logo Crest',
-            tag: 'POP & ARTIST LOGO',
-            fontLabel: 'Font: Cinzel (Serif)',
-            desc: '9:16 Vertical • Custom Artist Emblem with 24K Gold Radial Rays • Orbiting Sparks & Cinematic Camera Pan',
+            name: 'Hip-Hop & Type-Beat 16:9',
+            tag: 'HIP-HOP & BEATS',
+            fontLabel: 'Font: Bebas Neue (Clean)',
+            desc: '16:9 Widescreen • Studio Bar Spectrum Analyzer • Glossy Mirror Floor Reflection • Peak LEDs & Gentle Drop Shake',
+            color: '#6366f1',
+            speed: 1,
+            settings: {
+                mode: 0,
+                aspectRatio: '16:9',
+                waveColor: '#6366f1',
+                palette: 'cyberpunk',
+                overlayFont: 'Bebas Neue',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'gentle',
+                logoShakeIntensity: 8,
+                eqBass: 5,
+                eqMid: 1,
+                eqTreble: 2,
+                sensitivity: 1.55,
+                bloomIntensity: 62,
+                predictiveIntensity: 0.85,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 10,
+                fxGlitch: 0,
+                fxVhs: 0,
+                fxZoomBlur: 10
+            }
+        },
+        {
+            id: 'vinyl-pop-single',
+            genre: 'hiphop',
+            name: 'Pop & R&B Vinyl Release',
+            tag: 'POP & R&B SINGLE',
+            fontLabel: 'Font: Cinzel (Luxury)',
+            desc: '9:16 Vertical • 24K Gold Spinning Vinyl Showcase with Cover-Art Center Label & Glassmorphism Player Card',
             color: '#fbbf24',
             speed: 1,
             settings: {
-                mode: 8,
+                mode: 2,
                 aspectRatio: '9:16',
                 waveColor: '#fbbf24',
                 palette: 'gold',
                 overlayFont: 'Cinzel',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
-                logoShakeIntensity: 12,
-                logoGlowSize: 40,
-                logoParticles: true,
-                logoRotateRing: true,
-                eqBass: 5,
-                eqMid: 1,
+                shakeMode: 'gentle',
+                logoShakeIntensity: 6,
+                fxPlayerCard: true,
+                eqBass: 4,
+                eqMid: 2,
                 eqTreble: 2,
-                sensitivity: 1.6,
-                bloomIntensity: 70,
-                predictiveIntensity: 1.0,
+                sensitivity: 1.45,
+                bloomIntensity: 60,
+                predictiveIntensity: 0.6,
                 fxVignette: true,
                 fxScanlines: false,
                 mirror: false,
-                fxChromatic: 15,
+                fxChromatic: 0,
+                fxGlitch: 0,
+                fxVhs: 0,
+                fxZoomBlur: 0
+            }
+        },
+        {
+            id: 'topographic-techno',
+            genre: 'edm',
+            name: '3D Topographic Techno',
+            tag: 'EDM & TECHNO',
+            fontLabel: 'Font: Space Grotesk',
+            desc: '16:9 Widescreen • 3D Scrolling Audio Terrain Mountains • Glacier Cyan Ridge Crests & Precision Drop Shake',
+            color: '#00f2ff',
+            speed: 1,
+            settings: {
+                mode: 8,
+                aspectRatio: '16:9',
+                waveColor: '#00f2ff',
+                palette: 'cyberpunk',
+                overlayFont: 'Space Grotesk',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'punchy',
+                logoShakeIntensity: 14,
+                eqBass: 7,
+                eqMid: 0,
+                eqTreble: 3,
+                sensitivity: 1.65,
+                bloomIntensity: 70,
+                predictiveIntensity: 1.05,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 18,
                 fxGlitch: 0,
                 fxVhs: 0,
                 fxZoomBlur: 20
@@ -223,10 +303,10 @@
         {
             id: 'drift-phonk-crimson',
             genre: 'synthwave',
-            name: 'Synthwave Outrun VHS',
+            name: 'Synthwave Outrun 80s',
             tag: 'SYNTHWAVE & RETRO',
             fontLabel: 'Font: Orbitron (Retro)',
-            desc: '9:16 Vertical • 80s Outrun Laser Horizon & Audio-Reactive Mountains • CRT Scanlines & Analog Tape Drift',
+            desc: '9:16 Vertical • 80s Outrun Sun, Laser Grid Horizon & Audio Mountains • CRT Scanlines & Analog Tape Drift',
             color: '#ff0055',
             speed: 1,
             settings: {
@@ -237,19 +317,21 @@
                 overlayFont: 'Orbitron',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
-                eqBass: 7,
+                shakeMode: 'punchy',
+                logoShakeIntensity: 12,
+                eqBass: 6,
                 eqMid: 2,
                 eqTreble: 2,
-                sensitivity: 1.75,
+                sensitivity: 1.7,
                 bloomIntensity: 72,
-                predictiveIntensity: 1.2,
+                predictiveIntensity: 1.0,
                 fxVignette: true,
                 fxScanlines: true,
                 mirror: false,
-                fxChromatic: 30,
-                fxGlitch: 15,
-                fxVhs: 40,
-                fxZoomBlur: 20
+                fxChromatic: 25,
+                fxGlitch: 10,
+                fxVhs: 32,
+                fxZoomBlur: 18
             }
         },
         {
@@ -258,7 +340,7 @@
             name: 'Phonk & Hardtekk Ring',
             tag: 'PHONK & HARDTEKK',
             fontLabel: 'Font: New Rocker',
-            desc: '9:16 Vertical • Liquid Neon Plasma Ring • Optional 3.5s AirPods Volume Intro • Dark Backdrop & Kick Zoom-Blur',
+            desc: '9:16 Vertical • Liquid Neon Plasma Ring • Optional 3.5s AirPods Volume Intro • Precision Drop-Locked Shake',
             color: '#a855f7',
             speed: 1,
             settings: {
@@ -270,22 +352,23 @@
                 phonkIntroEnabled: true,
                 phonkIntroDuration: 3.5,
                 phonkBgTheme: 'mage',
-                logoShakeIntensity: 18,
+                shakeMode: 'punchy',
+                logoShakeIntensity: 16,
                 logoGlowSize: 42,
                 logoParticles: true,
                 eqBass: 8,
                 eqMid: 1,
                 eqTreble: 3,
-                sensitivity: 1.7,
+                sensitivity: 1.65,
                 bloomIntensity: 68,
-                predictiveIntensity: 1.25,
+                predictiveIntensity: 1.15,
                 fxVignette: true,
                 fxScanlines: false,
                 mirror: false,
-                fxChromatic: 30,
+                fxChromatic: 25,
                 fxGlitch: 10,
                 fxVhs: 0,
-                fxZoomBlur: 40
+                fxZoomBlur: 35
             }
         },
         {
@@ -294,7 +377,7 @@
             name: 'Brazilian Funk Tunnel',
             tag: 'FUNK & CLUB',
             fontLabel: 'Font: Anton (Bold)',
-            desc: '9:16 Vertical • Emerald 3D Hyperspace Octagon Tunnel • +10dB Sub-Bass EQ & Heavy Predictive Drop Shake',
+            desc: '9:16 Vertical • Emerald 3D Hyperspace Octagon Tunnel • +9dB Sub-Bass EQ & Extreme Kick-Locked Shake',
             color: '#00ff88',
             speed: 1,
             settings: {
@@ -305,19 +388,57 @@
                 overlayFont: 'Anton',
                 phonkIntroEnabled: false,
                 phonkIntroDuration: 0,
-                eqBass: 10,
+                shakeMode: 'extreme',
+                logoShakeIntensity: 20,
+                eqBass: 9,
                 eqMid: 0,
                 eqTreble: 4,
-                sensitivity: 1.9,
-                bloomIntensity: 76,
-                predictiveIntensity: 1.4,
+                sensitivity: 1.85,
+                bloomIntensity: 74,
+                predictiveIntensity: 1.35,
                 fxVignette: true,
                 fxScanlines: false,
                 mirror: false,
-                fxChromatic: 35,
-                fxGlitch: 25,
+                fxChromatic: 30,
+                fxGlitch: 20,
                 fxVhs: 0,
-                fxZoomBlur: 35
+                fxZoomBlur: 30
+            }
+        },
+        {
+            id: 'podcast-clean-studio',
+            genre: 'podcast',
+            name: 'Podcast & Spoken Studio',
+            tag: 'PODCAST & VOICE',
+            fontLabel: 'Font: Space Grotesk',
+            desc: '16:9 Widescreen • Minimalist Noir Bar Spectrum • Vocal Clarity EQ (+4dB Mid) • Zero Shake & Clean Typography',
+            color: '#e4e4e7',
+            speed: 1,
+            settings: {
+                mode: 0,
+                aspectRatio: '16:9',
+                waveColor: '#e4e4e7',
+                palette: 'noir',
+                overlayFont: 'Space Grotesk',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'off',
+                logoShakeIntensity: 0,
+                beatEnabled: false,
+                smoothing: 0.86,
+                eqBass: 2,
+                eqMid: 4,
+                eqTreble: 3,
+                sensitivity: 1.45,
+                bloomIntensity: 30,
+                predictiveIntensity: 0,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 0,
+                fxGlitch: 0,
+                fxVhs: 0,
+                fxZoomBlur: 0
             }
         }
     ];
@@ -325,12 +446,13 @@
 
     const MUSIC_STYLES = [
         { id: 'sad-lofi', label: 'Sad Lo-Fi / Piano', templateId: 'sad-lofi-piano' },
-        { id: 'lofi', label: 'Chill Lo-Fi', templateId: 'lofi-chill-wave' },
-        { id: 'ambient', label: 'Indie / Ambient', templateId: 'ambient-constellation' },
+        { id: 'lofi', label: 'Vinyl Lo-Fi', templateId: 'midnight-vinyl-lofi' },
+        { id: 'ambient', label: 'Aurora / Indie', templateId: 'aurora-dream-pop' },
         { id: 'hiphop', label: 'Hip-Hop / Pop', templateId: 'youtube-type-beat' },
-        { id: 'edm', label: 'EDM / Bass', templateId: 'ultra-slowed-ice' },
+        { id: 'edm', label: '3D Techno / EDM', templateId: 'topographic-techno' },
         { id: 'synthwave', label: 'Synthwave', templateId: 'drift-phonk-crimson' },
-        { id: 'phonk', label: 'Phonk / Funk', templateId: 'hardtekk-mage' }
+        { id: 'phonk', label: 'Phonk / Funk', templateId: 'hardtekk-mage' },
+        { id: 'podcast', label: 'Podcast / Voice', templateId: 'podcast-clean-studio' }
     ];
 
     // ============================================
@@ -463,7 +585,8 @@
         fxPlayerCard: false,
         autoColorFromArt: true,
         showSafeZones: false,
-        lyricStyle: 'karaoke'
+        lyricStyle: 'karaoke',
+        shakeMode: 'punchy'
     };
 
     const DEFAULT_CONFIG = JSON.parse(JSON.stringify(CONFIG));
@@ -1024,36 +1147,48 @@
 
             const rawBass = new Float32Array(totalFrames);
             const rawRms = new Float32Array(totalFrames);
-            const rawFlux = new Float32Array(totalFrames);
+            const rawMid = new Float32Array(totalFrames);
 
-            // Fast 1-pole low-pass filter (~135Hz) for sub-bass kick isolation
+            // 2nd-order cascaded low-pass (~135 Hz) for tight sub-bass / kick isolation
             const lpAlpha = Math.min(0.25, (2 * Math.PI * 135) / sr);
-            let lp = 0;
-            let prevBass = 0;
+            const midAlpha = Math.min(0.45, (2 * Math.PI * 1400) / sr);
+            let lp1 = 0, lp2 = 0, mp = 0;
 
             for (let f = 0; f < totalFrames; f++) {
                 const start = f * hop;
                 const end = Math.min(len, start + hop);
-                let sumSq = 0;
-                let bassSq = 0;
+                let sumSq = 0, bassSq = 0, midSq = 0;
                 const stride = hop > 1024 ? 2 : 1;
                 let count = 0;
                 for (let i = start; i < end; i += stride) {
                     const s = ch1 ? (ch0[i] + ch1[i]) * 0.5 : ch0[i];
-                    lp += lpAlpha * (s - lp);
+                    lp1 += lpAlpha * (s - lp1);
+                    lp2 += lpAlpha * (lp1 - lp2);
+                    mp += midAlpha * (s - mp);
+                    const midBand = mp - lp2;
                     sumSq += s * s;
-                    bassSq += lp * lp;
+                    bassSq += lp2 * lp2;
+                    midSq += midBand * midBand;
                     count++;
                 }
-                const rms = Math.sqrt(sumSq / Math.max(1, count));
-                const bass = Math.sqrt(bassSq / Math.max(1, count));
-                rawRms[f] = rms;
-                rawBass[f] = bass;
-                rawFlux[f] = Math.max(0, bass - prevBass);
-                prevBass = bass;
+                rawRms[f] = Math.sqrt(sumSq / Math.max(1, count));
+                rawBass[f] = Math.sqrt(bassSq / Math.max(1, count));
+                rawMid[f] = Math.sqrt(midSq / Math.max(1, count));
             }
 
-            // Measure true acoustic character BEFORE normalization (prevents soft piano/lo-fi from shaking like Phonk!)
+            // 3-frame (~50ms) attack onset flux so real 808 kicks never split across single 16ms frames
+            const rawFlux = new Float32Array(totalFrames);
+            for (let f = 0; f < totalFrames; f++) {
+                const bPrev = f >= 3
+                    ? Math.min(rawBass[f - 1], rawBass[f - 2], rawBass[f - 3])
+                    : (f > 0 ? rawBass[f - 1] : rawBass[0]);
+                const mPrev = f >= 2 ? Math.min(rawMid[f - 1], rawMid[f - 2]) : rawMid[0];
+                const bassJump = Math.max(0, rawBass[f] - bPrev);
+                const midJump = Math.max(0, rawMid[f] - mPrev);
+                rawFlux[f] = bassJump * 0.82 + midJump * 0.18;
+            }
+
+            // Measure true acoustic character BEFORE normalization (prevents calm piano/lo-fi from shaking)
             let sumRms = 0, sumBass = 0;
             for (let f = 0; f < totalFrames; f++) {
                 sumRms += rawRms[f];
@@ -1068,34 +1203,41 @@
 
             const bassRatio = sumBass / Math.max(1e-6, sumRms);
             let sharpPunchFrames = 0;
-            const punchThresh = Math.max(0.012, p90Rms * 0.16);
+            const punchThresh = Math.max(0.015, p90Rms * 0.19);
             for (let f = 0; f < totalFrames; f++) {
-                if (rawFlux[f] > punchThresh && rawBass[f] > p90Rms * 0.25) sharpPunchFrames++;
+                if (rawFlux[f] > punchThresh && rawBass[f] > p90Rms * 0.28) sharpPunchFrames++;
             }
             const transientDensity = sharpPunchFrames / Math.max(1, totalFrames);
 
-            // Percussive factor: ~0.0 for gentle piano / sad lo-fi, ~1.0 for heavy Phonk / EDM kicks
-            const bassScore = Math.max(0, Math.min(1, (bassRatio - 0.22) / 0.30));
-            const punchScore = Math.max(0, Math.min(1, transientDensity / 0.07));
-            const percussiveFactor = Math.max(0, Math.min(1, bassScore * 0.55 + punchScore * 0.45)) * (bassRatio < 0.28 && transientDensity < 0.025 ? 0.05 : 1.0);
+            // Percussive factor: ~0.0 for soft piano/sad lo-fi, ~1.0 for punchy Phonk/EDM/Funk
+            const bassScore = Math.max(0, Math.min(1, (bassRatio - 0.22) / 0.28));
+            const punchScore = Math.max(0, Math.min(1, transientDensity / 0.065));
+            const percussiveFactor = Math.max(0, Math.min(1, bassScore * 0.52 + punchScore * 0.48))
+                * (bassRatio < 0.28 && transientDensity < 0.028 ? 0.0 : 1.0);
 
             const normBass = new Float32Array(totalFrames);
             const normFlux = new Float32Array(totalFrames);
             for (let f = 0; f < totalFrames; f++) {
                 normBass[f] = Math.min(1.4, rawBass[f] / bassRef);
-                normFlux[f] = Math.min(1.5, rawFlux[f] / fluxRef);
+                normFlux[f] = Math.min(1.6, rawFlux[f] / fluxRef);
             }
 
-            // Prefix sum of bass energy for O(1) lookback & lookahead window averages
-            const prefix = new Float32Array(totalFrames + 1);
-            for (let f = 0; f < totalFrames; f++) prefix[f + 1] = prefix[f] + normBass[f];
-            const winAvg = (a, b) => {
+            // Prefix sums for O(1) window means & local std-dev
+            const prefixBass = new Float32Array(totalFrames + 1);
+            const prefixFlux = new Float32Array(totalFrames + 1);
+            const prefixFluxSq = new Float32Array(totalFrames + 1);
+            for (let f = 0; f < totalFrames; f++) {
+                prefixBass[f + 1] = prefixBass[f] + normBass[f];
+                prefixFlux[f + 1] = prefixFlux[f] + normFlux[f];
+                prefixFluxSq[f + 1] = prefixFluxSq[f] + normFlux[f] * normFlux[f];
+            }
+            const winAvg = (pref, a, b) => {
                 const lo = Math.max(0, a);
                 const hi = Math.min(totalFrames, b);
-                return hi > lo ? (prefix[hi] - prefix[lo]) / (hi - lo) : 0;
+                return hi > lo ? (pref[hi] - pref[lo]) / (hi - lo) : 0;
             };
 
-            // Auto-BPM estimation via autocorrelation on onset flux (60–180 BPM so slow piano/lo-fi detects accurately)
+            // Auto-BPM estimation via autocorrelation on onset flux (60–180 BPM)
             const sampleLen = Math.min(totalFrames, fps * 35);
             const minLag = Math.round((fps * 60) / 180);
             const maxLag = Math.round((fps * 60) / 60);
@@ -1110,21 +1252,21 @@
             }
             const estBpm = Math.round((fps * 60) / Math.max(1, bestLag));
 
-            // Acoustic Music Style Classification (Sad Piano / Lo-Fi / Indie / Hip-Hop / EDM / Phonk)
+            // Acoustic Music Style Classification
             let detectedStyle = 'lofi';
-            let detectedStyleLabel = 'Chill Lo-Fi';
-            if (bassRatio < 0.34 && transientDensity < 0.03) {
+            let detectedStyleLabel = 'Vinyl Lo-Fi';
+            if (bassRatio < 0.34 && transientDensity < 0.032) {
                 detectedStyle = estBpm <= 105 ? 'sad-lofi' : 'ambient';
-                detectedStyleLabel = estBpm <= 105 ? 'Sad Lo-Fi / Piano' : 'Ambient / Indie';
+                detectedStyleLabel = estBpm <= 105 ? 'Sad Lo-Fi / Piano' : 'Aurora / Indie';
             } else if (transientDensity < 0.055 && estBpm <= 102) {
                 detectedStyle = 'lofi';
-                detectedStyleLabel = 'Chill Lo-Fi';
-            } else if (bassRatio >= 0.46 && transientDensity >= 0.075 && estBpm >= 122) {
+                detectedStyleLabel = 'Vinyl Lo-Fi';
+            } else if (bassRatio >= 0.45 && transientDensity >= 0.072 && estBpm >= 122) {
                 detectedStyle = 'phonk';
                 detectedStyleLabel = 'Phonk / Hardtekk';
-            } else if (transientDensity >= 0.06 && estBpm >= 115) {
+            } else if (transientDensity >= 0.058 && estBpm >= 115) {
                 detectedStyle = 'edm';
-                detectedStyleLabel = 'EDM / Bass';
+                detectedStyleLabel = '3D Techno / EDM';
             } else {
                 detectedStyle = 'hiphop';
                 detectedStyleLabel = 'Hip-Hop / Pop';
@@ -1132,49 +1274,96 @@
             APP_STATE.detectedStyle = detectedStyle;
             APP_STATE.detectedStyleLabel = detectedStyleLabel;
 
-            // Detect True Musical Drops ONLY on percussive/energetic tracks (never fake drops on calm piano!)
-            const lookBack = Math.round(fps * 2.0);
-            const lookAhead = Math.round(fps * 2.2);
+            // Step 1: Precision Local-Adaptive Kick Peak Picking (eliminates random jitter & sustained-note shake!)
+            const kickStrength = new Float32Array(totalFrames);
+            const halfWin = Math.round(fps * 0.35); // 0.7s local adaptive window
+            const minKickGap = Math.max(9, Math.round(Math.min(fps * 0.22, bestLag * 0.42))); // refractory cooldown (~150-220ms)
+            let lastKickF = -minKickGap;
+
+            if (percussiveFactor >= 0.26) {
+                for (let f = 2; f < totalFrames - 2; f++) {
+                    if (f - lastKickF < minKickGap) continue;
+                    const v = normFlux[f];
+                    // Must be a strict local peak over ±2 frames
+                    if (v < normFlux[f - 1] || v < normFlux[f - 2] || v <= normFlux[f + 1] || v < normFlux[f + 2]) continue;
+
+                    const mu = winAvg(prefixFlux, f - halfWin, f + halfWin);
+                    const muSq = winAvg(prefixFluxSq, f - halfWin, f + halfWin);
+                    const sigma = Math.sqrt(Math.max(0, muSq - mu * mu));
+                    const localThresh = Math.max(0.34, mu + 1.42 * sigma);
+                    const localBass = winAvg(prefixBass, f - 2, f + 3);
+
+                    if (v > localThresh && localBass > 0.36) {
+                        const prominence = Math.min(1.2, (v - mu) / Math.max(0.18, sigma * 1.8));
+                        kickStrength[f] = Math.min(1.0, (0.45 + 0.55 * prominence) * Math.min(1.0, localBass * 1.1) * percussiveFactor);
+                        lastKickF = f;
+                    }
+                }
+            }
+
+            // Step 2: True Musical Drop Detection — finds sharpest energy transition and snaps to exact kick peak
+            const lookBack = Math.round(fps * 2.2);
+            const lookAhead = Math.round(fps * 2.4);
             const minDropGap = Math.round(fps * 6.0);
             const dropFrames = [];
             let lastDropF = -minDropGap;
 
             if (percussiveFactor >= 0.32) {
-                for (let f = Math.round(fps * 1.2); f < totalFrames - Math.round(fps * 0.8); f++) {
-                    if (f - lastDropF < minDropGap) continue;
-                    const before = winAvg(f - lookBack, f);
-                    const after = winAvg(f, f + lookAhead);
+                const jumpScore = new Float32Array(totalFrames);
+                for (let f = Math.round(fps * 1.0); f < totalFrames - Math.round(fps * 0.8); f++) {
+                    const before = winAvg(prefixBass, f - lookBack, f);
+                    const after = winAvg(prefixBass, f, f + lookAhead);
                     const jump = after - before;
-                    if (normFlux[f] > 0.58 && normBass[f] > 0.62 && after > 0.52 && jump > 0.14) {
-                        dropFrames.push(f);
-                        lastDropF = f;
+                    if (after > 0.45 && jump > 0.12) {
+                        jumpScore[f] = jump * (0.6 + after * 0.6);
                     }
                 }
-                if (dropFrames.length === 0 && totalFrames > fps * 2 && percussiveFactor >= 0.48) {
-                    let bestF = Math.round(fps * 1.5);
-                    let bestScore = 0;
-                    for (let f = Math.round(fps * 1.0); f < Math.min(totalFrames, fps * 18); f++) {
-                        const sc = normFlux[f] * 0.65 + normBass[f] * 0.35;
-                        if (sc > bestScore) { bestScore = sc; bestF = f; }
+                const snapWin = Math.round(fps * 0.40);
+                for (let f = Math.round(fps * 1.0); f < totalFrames - Math.round(fps * 0.8); f++) {
+                    if (jumpScore[f] <= 0 || f - lastDropF < minDropGap) continue;
+                    // Check if f is the peak transition in a ±1s window
+                    let isMax = true;
+                    const checkR = Math.round(fps * 0.9);
+                    for (let k = Math.max(0, f - checkR); k <= Math.min(totalFrames - 1, f + checkR); k++) {
+                        if (jumpScore[k] > jumpScore[f]) { isMax = false; break; }
                     }
-                    if (bestScore > 0.45) dropFrames.push(bestF);
+                    if (!isMax) continue;
+
+                    // Snap to the strongest kick peak within ±0.40s so shake hits on the exact millisecond!
+                    let bestKickF = f;
+                    let bestKickV = 0;
+                    for (let k = Math.max(0, f - snapWin); k <= Math.min(totalFrames - 1, f + snapWin); k++) {
+                        if (kickStrength[k] > bestKickV) { bestKickV = kickStrength[k]; bestKickF = k; }
+                    }
+                    dropFrames.push(bestKickF);
+                    lastDropF = bestKickF;
+                }
+
+                // Fallback: if track is heavy & energetic with constant bass (no quiet intro), lock Drop #1 to strongest early kick
+                if (dropFrames.length === 0 && totalFrames > fps * 2 && percussiveFactor >= 0.48) {
+                    let bestF = -1;
+                    let bestScore = 0;
+                    for (let f = Math.round(fps * 0.8); f < Math.min(totalFrames, fps * 18); f++) {
+                        if (kickStrength[f] > bestScore) { bestScore = kickStrength[f]; bestF = f; }
+                    }
+                    if (bestF >= 0 && bestScore > 0.42) dropFrames.push(bestF);
                 }
             }
 
-            // Precompute predictive choreography curves scaled by true percussiveFactor
+            // Step 3: Build crisp, zero-jitter choreography curves
             const shakeArr = new Float32Array(totalFrames);
             const zoomArr = new Float32Array(totalFrames);
             const buildupArr = new Float32Array(totalFrames);
             const flashArr = new Float32Array(totalFrames);
             const energyArr = new Float32Array(totalFrames);
 
-            const buildupLen = Math.round(fps * 2.5);
+            const buildupLen = Math.round(fps * 2.4);
             const dropSet = new Set(dropFrames);
             for (const df of dropFrames) {
                 for (let k = 1; k <= buildupLen; k++) {
                     const idx = df - k;
                     if (idx >= 0) {
-                        const ramp = Math.pow(1 - k / buildupLen, 1.7) * percussiveFactor;
+                        const ramp = Math.pow(1 - k / buildupLen, 1.8) * percussiveFactor;
                         if (ramp > buildupArr[idx]) buildupArr[idx] = ramp;
                     }
                 }
@@ -1183,30 +1372,33 @@
             let shakeEnv = 0;
             let flashEnv = 0;
             for (let f = 0; f < totalFrames; f++) {
-                const localE = winAvg(f - 15, f + 15);
+                const localE = winAvg(prefixBass, f - 15, f + 15);
                 energyArr[f] = Math.min(1, localE);
 
                 const isDrop = dropSet.has(f);
-                const kickImpact = (percussiveFactor >= 0.25 && normFlux[f] > 0.42 && normBass[f] > 0.48)
-                    ? Math.min(1, normFlux[f] * 0.72 + normBass[f] * 0.35) * (0.45 + 0.65 * energyArr[f]) * percussiveFactor
-                    : 0;
+                const kHit = kickStrength[f];
 
                 if (isDrop) {
-                    shakeEnv = 1.25 * percussiveFactor;
-                    flashEnv = 1.0 * percussiveFactor;
-                } else if (kickImpact > shakeEnv) {
-                    shakeEnv = kickImpact;
-                    if (kickImpact > 0.72 && energyArr[f] > 0.62) {
-                        flashEnv = Math.max(flashEnv, 0.38 * percussiveFactor);
+                    shakeEnv = Math.max(shakeEnv, 1.25 * percussiveFactor);
+                    flashEnv = Math.max(flashEnv, 1.0 * percussiveFactor);
+                } else if (kHit > 0) {
+                    // Punchy kick hit scaled cleanly by local section energy
+                    const scaledHit = kHit * (0.55 + 0.50 * energyArr[f]);
+                    if (scaledHit > shakeEnv) shakeEnv = scaledHit;
+                    if (kHit > 0.78 && energyArr[f] > 0.62) {
+                        flashEnv = Math.max(flashEnv, 0.35 * percussiveFactor);
                     }
                 }
 
                 shakeArr[f] = Math.min(1.25, shakeEnv);
-                zoomArr[f] = Math.min(1.2, shakeEnv * 0.85 + buildupArr[f] * 0.45);
+                zoomArr[f] = Math.min(1.2, shakeEnv * 0.82 + buildupArr[f] * 0.42);
                 flashArr[f] = flashEnv;
 
-                shakeEnv *= 0.84;
-                flashEnv *= 0.80;
+                // Tight exponential decay (~110ms half-life) so each kick snaps cleanly back to still
+                shakeEnv *= 0.80;
+                if (shakeEnv < 0.015) shakeEnv = 0;
+                flashEnv *= 0.78;
+                if (flashEnv < 0.015) flashEnv = 0;
             }
 
             this.duration = duration;
@@ -1223,7 +1415,6 @@
             APP_STATE.predBpm = estBpm;
             APP_STATE.predDrops = this.dropTimes.slice();
 
-            // Auto-sync AirPods intro beat-drop to first detected drop if in 1.5s–6.0s range
             if (this.dropTimes.length > 0 && this.dropTimes[0] >= 1.5 && this.dropTimes[0] <= 6.0) {
                 const snapped = Math.round(this.dropTimes[0] * 2) / 2;
                 CONFIG.phonkIntroDuration = snapped;
@@ -1235,7 +1426,6 @@
                 }
             }
 
-            // Update BPM & Drop Markers UI
             const bpmEl = document.getElementById('bpm-badge');
             if (bpmEl) {
                 bpmEl.textContent = `${estBpm} BPM${this.dropTimes.length ? ' · ' + this.dropTimes.length + (this.dropTimes.length === 1 ? ' Drop' : ' Drops') : ''}`;
@@ -1274,8 +1464,10 @@
             const frac = fFloat - f0;
             const lerp = (arr) => arr[f0] + (arr[f1] - arr[f0]) * frac;
             const mul = typeof CONFIG.predictiveIntensity === 'number' ? CONFIG.predictiveIntensity : 1.1;
+            const sm = CONFIG.shakeMode || 'punchy';
+            const smMul = sm === 'off' ? 0 : (sm === 'gentle' ? 0.45 : (sm === 'extreme' ? 1.5 : 1.0));
 
-            APP_STATE.predShake = lerp(this.shake) * mul;
+            APP_STATE.predShake = lerp(this.shake) * mul * smMul;
             APP_STATE.predZoom = lerp(this.zoom) * mul;
             APP_STATE.predBuildup = lerp(this.buildup);
             APP_STATE.predFlash = lerp(this.flash) * mul;
@@ -2653,7 +2845,7 @@
                 }
             }
 
-            const applyGlobalPred = APP_STATE.hasPredictiveMap && APP_STATE.mode !== 12 && APP_STATE.mode !== 8 && (APP_STATE.predShake > 0.02 || APP_STATE.predBuildup > 0.02);
+            const applyGlobalPred = APP_STATE.hasPredictiveMap && CONFIG.predictiveEnabled !== false && (CONFIG.shakeMode || 'punchy') !== 'off' && APP_STATE.mode !== 12 && (APP_STATE.predShake > 0.02 || APP_STATE.predBuildup > 0.02);
             ctx.save();
             if (applyGlobalPred) {
                 const t = nowSec();
@@ -3189,7 +3381,7 @@
             }
 
             // Apply global Predictive Camera Shake & Buildup Zoom for all non-Phonk/Logo modes
-            const applyGlobalPred = APP_STATE.hasPredictiveMap && APP_STATE.mode !== 12 && APP_STATE.mode !== 8 && (APP_STATE.predShake > 0.02 || APP_STATE.predBuildup > 0.02);
+            const applyGlobalPred = APP_STATE.hasPredictiveMap && CONFIG.predictiveEnabled !== false && (CONFIG.shakeMode || 'punchy') !== 'off' && APP_STATE.mode !== 12 && (APP_STATE.predShake > 0.02 || APP_STATE.predBuildup > 0.02);
             ctx.save();
             if (applyGlobalPred) {
                 const t = nowSec();
@@ -3218,9 +3410,9 @@
     // ============================================
 
     const MODE_CATEGORIES = {
-        12: 'viral', 8: 'viral', 10: 'viral',
-        9: '3d', 11: '3d',
-        0: 'classic', 1: 'classic', 2: 'classic', 3: 'classic'
+        12: 'viral', 2: 'viral', 10: 'viral',
+        8: '3d', 9: '3d', 11: '3d',
+        0: 'classic', 1: 'classic', 3: 'classic'
     };
 
     const SPEED_STEPS = [0.75, 0.85, 1, 1.15, 1.25];
@@ -3313,7 +3505,7 @@
             const tpl = TRENDING_TEMPLATES.find(t => t.id === APP_STATE.activeTemplateId);
             if (wizardName && tpl) wizardName.textContent = tpl.name;
             const params = new URLSearchParams(window.location.search);
-            if (params.has('mode') && !params.has('template') && APP_STATE.mode !== 12 && APP_STATE.mode !== 8) {
+            if (params.has('mode') && !params.has('template') && APP_STATE.mode !== 12) {
                 wizardBar.classList.add('hidden');
             }
         },
@@ -4522,6 +4714,17 @@
             });
 
             document.getElementById('set-shake').oninput = (e) => { CONFIG.logoShakeIntensity = parseFloat(e.target.value); this.syncRangeTrack(e.target); persistConfig(); };
+            const shakeModeEl = document.getElementById('set-shake-mode');
+            if (shakeModeEl) {
+                shakeModeEl.onchange = (e) => {
+                    CONFIG.shakeMode = e.target.value;
+                    if (CONFIG.shakeMode === 'off') {
+                        APP_STATE.predShake = 0;
+                        APP_STATE.phonkKickEnv = 0;
+                    }
+                    persistConfig();
+                };
+            }
             document.getElementById('set-ray-count').oninput = (e) => { CONFIG.logoRayCount = parseInt(e.target.value, 10); this.syncRangeTrack(e.target); persistConfig(); };
             document.getElementById('set-line-thick').oninput = (e) => { CONFIG.logoLineThickness = parseFloat(e.target.value); this.syncRangeTrack(e.target); persistConfig(); };
             document.getElementById('set-glow-size').oninput = (e) => { CONFIG.logoGlowSize = parseFloat(e.target.value); this.syncRangeTrack(e.target); persistConfig(); };
@@ -4548,6 +4751,7 @@
             setVal('set-bloom', CONFIG.bloomIntensity);
             setVal('set-wave-color', CONFIG.waveColor);
             setVal('set-shake', CONFIG.logoShakeIntensity);
+            setVal('set-shake-mode', CONFIG.shakeMode || 'punchy');
             setVal('set-ray-count', CONFIG.logoRayCount);
             setVal('set-line-thick', CONFIG.logoLineThickness);
             setVal('set-glow-size', CONFIG.logoGlowSize);
@@ -4715,7 +4919,7 @@
         updateModeDisplay() {
             const mod = VIS_MODS[APP_STATE.mode];
             this.els.modeName.textContent = mod ? mod.name : 'Unknown';
-            const isLogoOrPhonk = APP_STATE.mode === 8 || APP_STATE.mode === 12;
+            const isLogoOrPhonk = APP_STATE.mode === 12;
             const logoSettings = document.getElementById('logo-viz-settings');
             const logoNotice = document.getElementById('logo-mode-notice');
             if (logoSettings) logoSettings.classList.toggle('hidden', !isLogoOrPhonk);
