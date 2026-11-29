@@ -1765,16 +1765,6 @@
             document.getElementById('btn-start-export').onclick = () => this.startRecording();
             document.getElementById('btn-cancel-export').onclick = () => this.stop(true);
 
-            const unlockSponsorBtn = document.getElementById('btn-unlock-sponsor');
-            if (unlockSponsorBtn) {
-                unlockSponsorBtn.onclick = () => {
-                    if (window.WaveForgeAds && window.WaveForgeAds.config.smartlink) {
-                        window.open(window.WaveForgeAds.config.smartlink, '_blank', 'noopener,noreferrer');
-                    }
-                    this.triggerFinalDownload();
-                };
-            }
-
             const downloadReadyBtn = document.getElementById('btn-download-ready');
             if (downloadReadyBtn) {
                 downloadReadyBtn.onclick = () => {
@@ -2147,8 +2137,8 @@
             document.getElementById('export-modal').classList.add('open');
             this._refreshEngineNote();
             if (window.WaveForgeAds) {
-                window.WaveForgeAds.startModalAdRefresh('export-ad-slot', true);
-                window.WaveForgeAds.injectSocialBar(500);
+                // Lazy-mount the export banner (users wait here while the video renders).
+                window.WaveForgeAds.startModalAdRefresh('export-ad-slot');
             }
         },
 

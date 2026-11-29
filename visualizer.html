@@ -36,7 +36,7 @@
 
     <title>WaveForge Studio 12.0 | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
     <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 12 audio-reactive visualizers, 15 emotion &amp; genre templates, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
-    <meta name="keywords" content="phonk visualizer, hardtekk visualizer, brazilian funk video maker, tiktok music visualizer, 9:16 audio visualizer, free music visualizer, logo visualizer, predictive beat drop visualizer">
+    <meta name="keywords" content="free music visualizer, online audio visualizer, music video maker, lo-fi visualizer, spotify canvas maker, phonk visualizer, edm visualizer, 4k mp4 audio visualizer, tiktok music visualizer, 9:16 audio visualizer">
     <meta name="author" content="WaveForge">
     <meta name="theme-color" content="#09090b">
 
@@ -50,7 +50,57 @@
     <meta property="og:url" content="https://progameryt-op.github.io/WaveForge/visualizer.html">
     <meta property="og:title" content="WaveForge Studio 12.0 — Free 4K Online Music Visualizer">
     <meta property="og:description" content="Pre-analyzes your music to predict drops, shakes &amp; flashes automatically. 15 emotion &amp; genre templates, trending fonts &amp; 4K MP4 export.">
+    <meta property="og:site_name" content="WaveForge">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="WaveForge Studio — free online 4K music visualizer">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="WaveForge Studio 12.0 — Free 4K Online Music Visualizer">
+    <meta name="twitter:description" content="12 audio-reactive visualizers, 15 emotion &amp; genre templates and watermark-free 4K MP4 export, right in your browser.">
+    <meta name="twitter:image" content="https://progameryt-op.github.io/WaveForge/assets/img/twitter-card.png">
     <meta property="og:image" content="https://progameryt-op.github.io/WaveForge/assets/img/og-image.png">
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebApplication",
+            "@id": "https://progameryt-op.github.io/WaveForge/#app",
+            "name": "WaveForge Studio",
+            "url": "https://progameryt-op.github.io/WaveForge/visualizer.html",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any modern web browser",
+            "softwareVersion": "12.0.1",
+            "isAccessibleForFree": true,
+            "image": "https://progameryt-op.github.io/WaveForge/assets/img/og-image.png",
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+            }
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "WaveForge",
+                    "item": "https://progameryt-op.github.io/WaveForge/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Studio",
+                    "item": "https://progameryt-op.github.io/WaveForge/visualizer.html"
+                }
+            ]
+        }
+    ]
+}
+    </script>
 
     <link rel="manifest" href="assets/manifest.json">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -142,6 +192,7 @@
                 <span>Play Demo</span>
             </button>
         </div>
+        <div class="wf-ad wf-ad-banner" data-wf-ad="banner"></div>
     </div>
 
     <!-- TRENDING TEMPLATES GALLERY MODAL / BOTTOM SHEET -->
@@ -1000,6 +1051,8 @@
                 </div>
             </div>
 
+            <div id="export-ad-slot" class="wf-ad wf-ad-banner" data-wf-ad="banner" data-wf-ad-manual></div>
+
             <!-- INSTANT WATERMARK-FREE DOWNLOAD READY CARD -->
             <div id="export-unlock-gate" class="export-unlock-gate hidden">
                 <div class="unlock-gate-title" id="unlock-gate-summary">✅ Your video is rendered and ready!</div>
@@ -1009,6 +1062,7 @@
                         <span>⬇️ Download Video Now</span>
                     </button>
                 </div>
+                <a class="unlock-gate-sponsor wf-sponsor-link" data-wf-smartlink hidden>❤️ Keep WaveForge free: visit our sponsor</a>
             </div>
 
             <div class="button-group" style="margin-top: 14px;">

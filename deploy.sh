@@ -49,7 +49,7 @@ git add -A
 if git diff --cached --quiet; then
     echo "ℹ️ No file changes detected to commit."
 else
-    COMMIT_MSG="fix($VERSION): validate presets/share links, SW error handling, deploy script & docs"
+    COMMIT_MSG="feat($VERSION): lazy Adsterra ads, SEO structured data, preset validation & fixes"
     echo "📝 Committing: $COMMIT_MSG"
     git commit -m "$COMMIT_MSG"
     BRANCH=$(git rev-parse --abbrev-ref HEAD)

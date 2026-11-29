@@ -6,7 +6,21 @@ Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io
 
 ---
 
-## What's New in v12.0.1 (Bug-Fix Release)
+## What's New in v12.0.1
+
+### Ads are back, without hurting the studio
+- **Adsterra ads restored** through one lightweight manager (`assets/js/ads.js`). It loads each ad only when its slot is about to scroll into view, so page speed and Core Web Vitals aren't affected. Space is reserved for every slot (no layout jump), and slots collapse completely if an ad blocker or no-fill leaves them empty.
+- **Placements:** the landing page has a 320×50 banner after the templates, a native banner after the mode gallery, a 320×50 banner after the FAQ, and a "Sponsored" footer link. The studio has a 320×50 banner on the welcome card and in the Export window (where people wait during renders), plus an optional "Keep WaveForge free: visit our sponsor" link on the download card. The Privacy and Terms pages each have one banner. **No ad ever covers the visualizer canvas or appears in exported videos.**
+- **Not enabled:** the Popunder / Social Bar script (`/14/…`) is included but **switched off**, because these formats caused Google Safe Browsing warnings on this site before (see v10.3). The Smartlink is used only on clearly labelled links that people choose to click. It never opens automatically. See [Monetization](#monetization-adsterra).
+- **Privacy Policy and Terms** now disclose advertising (Adsterra), cookies and sponsored links. The FAQ says the site is ad-supported.
+
+### SEO
+- Structured data (JSON-LD): `WebSite` + `WebApplication` (features, requirements, screenshot) + `FAQPage` on the landing page, and `WebApplication` + `BreadcrumbList` on the studio.
+- Open Graph / Twitter: image size and alt text and `og:locale` on the landing page, full Twitter card tags on the studio, `og:image` on the legal pages.
+- Internal links to the studio no longer carry `?v=…` cache-busting parameters, which crawlers saw as duplicate URLs. Studio keywords are broader, and sitemap `lastmod` dates are updated.
+- Sponsored links use `rel="sponsored nofollow"`, as Google requires for paid links.
+
+### Bug fixes
 
 - **Fixed: studio could freeze permanently from a bad setting.** A shared `#p=` link, an imported `.json` / `.wfpreset` file, or a corrupted saved config with an out-of-range value (for example `smoothing: 5`) stopped the audio engine from starting. The render loop then threw an error on every frame. Because the bad value was saved to `localStorage`, the studio stayed broken until browser storage was cleared. All loaded settings are now validated against their controls (allowed options, slider min/max, types, hex colors, FFT size), and invalid values fall back to defaults.
 - **Fixed: render loop crash when audio is unavailable.** If the Web Audio engine can't start, the loop now skips analysis instead of throwing every frame. The "Test Muted" button and preset import no longer crash in that state.
@@ -118,7 +132,8 @@ assets/
   js/app.js           Studio engine: audio, emotion AI, beat detection, export, UI
   js/lyrics.js        Synced lyrics + Whisper auto-lyrics
   js/webgl-fx.js      WebGL2 post-FX shaders
-  js/landing.js, legal.js, ads.js
+  js/ads.js           Adsterra ad manager (lazy slots, Smartlink, Social Bar switch)
+  js/landing.js, legal.js
   css/                app.css, landing.css, legal.css
   manifest.json       PWA manifest
   audio/demo-track.wav
@@ -126,6 +141,33 @@ assets/
 Visualizers/          One file per visualization mode (see Visualizers/README.md)
 deploy.sh             1-command commit & push to GitHub Pages
 ```
+
+## Monetization (Adsterra)
+
+All ad settings live at the top of `assets/js/ads.js`:
+
+```js
+var config = {
+    enabled: true,                      // master switch for every ad
+    banner:    { key: '369c…', src: 'https://bauval.org/22/369c…', width: 320, height: 50 },
+    native:    { key: '7d56…', src: 'https://bauval.org/21/7d56…' },
+    smartlink: 'https://araplhn.org/4/f28b…',
+    socialBar: { enabled: false, src: 'https://bauval.org/14/8bb5…' }  // Popunder / Social Bar
+};
+```
+
+- **Add an ad slot anywhere:** `<div class="wf-ad wf-ad-banner" data-wf-ad="banner"></div>` (or `data-wf-ad="native"`; only one native slot per page). Add `data-wf-ad-manual` to a slot inside a hidden modal, and mount it when the modal opens with `WaveForgeAds.startModalAdRefresh(el)`.
+- **Sponsored link:** `<a class="wf-sponsor-link" data-wf-smartlink hidden>Our sponsor</a>`. It gets the Smartlink URL and is shown automatically.
+- **Popunder / Social Bar:** set `socialBar.enabled: true` to opt in. It then loads only on pages whose `<body>` has `data-wf-allow-social` (landing, privacy and terms; never the studio), 4 seconds after load. Turning it on may bring back the Safe Browsing warnings, which would hurt traffic and SEO more than the extra earnings.
+- Ads never refresh on a timer, because most ad networks don't allow that.
+
+## SEO Checklist
+
+- Submit `https://progameryt-op.github.io/WaveForge/sitemap.xml` in **Google Search Console** (the verification file `google03211852ec5dc6cc.html` is included).
+- `robots.txt` only works at the root of a domain. On a GitHub *project* site (`/WaveForge/`), crawlers read `progameryt-op.github.io/robots.txt` instead, so submit the sitemap in Search Console directly.
+- Check the structured data with Google's [Rich Results Test](https://search.google.com/test/rich-results) after deploying.
+
+---
 
 ## Local Development & Deployment
 

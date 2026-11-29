@@ -1188,3 +1188,22 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
     line-height: 1.48;
     padding: 8px 10px;
 }
+/* ============================================
+   AD SLOTS (v12.0.1) — lazy-loaded Adsterra units, see assets/js/ads.js
+   ============================================ */
+.wf-ad { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; max-width: 100%; overflow: hidden; }
+.wf-ad::before { content: 'Advertisement'; display: block; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; margin-bottom: 4px; line-height: 1; }
+.wf-ad-banner, .wf-ad[data-wf-ad="banner"], .wf-ad[data-wf-ad="responsive"] { min-height: 62px; width: 100%; }
+.wf-ad-native { min-height: 140px; width: 100%; }
+.wf-ad-native > div { width: 100%; }
+.wf-ad-frame { overflow: hidden; line-height: 0; }
+.wf-ad-frame iframe { display: block; border: 0; background: transparent; }
+.wf-ad.wf-ad-empty { display: none !important; }
+.wf-ad-section:has(.wf-ad-empty) { display: none !important; }
+.wf-sponsor-link { font-size: 0.72rem; opacity: 0.75; }
+.wf-sponsor-link::after { content: ' · Sponsored'; opacity: 0.7; }
+.wf-ad { color: rgba(255, 255, 255, 0.6); }
+.studio-onboarding .wf-ad { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+#export-ad-slot { margin: 12px auto 4px; }
+.unlock-gate-sponsor { display: block; margin-top: 10px; text-align: center; color: rgba(255, 255, 255, 0.7); text-decoration: underline; text-underline-offset: 3px; }
+.unlock-gate-sponsor:hover { color: #fff; }
