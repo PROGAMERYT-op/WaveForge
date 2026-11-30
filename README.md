@@ -12,7 +12,13 @@ Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io
 - **Adsterra ads restored** through one lightweight manager (`assets/js/ads.js`). It loads each ad only when its slot is about to scroll into view, so page speed and Core Web Vitals aren't affected. Space is reserved for every slot (no layout jump), and slots collapse completely if an ad blocker or no-fill leaves them empty.
 - **Placements:** the landing page has a 320×50 banner after the templates, a native banner after the mode gallery, a 320×50 banner after the FAQ, and a "Sponsored" footer link. The studio has a 320×50 banner on the welcome card and in the Export window (where people wait during renders), plus an optional "Keep WaveForge free: visit our sponsor" link on the download card. The Privacy and Terms pages each have one banner. **No ad ever covers the visualizer canvas or appears in exported videos.**
 - **Not enabled:** the Popunder / Social Bar script (`/14/…`) is included but **switched off**, because these formats caused Google Safe Browsing warnings on this site before (see v10.3). The Smartlink is used only on clearly labelled links that people choose to click. It never opens automatically. See [Monetization](#monetization-adsterra).
+- **Switch-off is clean:** with `enabled: false`, every ad slot and "Sponsored" link is hidden (a CSS rule previously kept the download-card sponsor link visible).
 - **Privacy Policy and Terms** now disclose advertising (Adsterra), cookies and sponsored links. The FAQ says the site is ad-supported.
+
+### Hover previews on the homepage
+- Every **template card (now all 15)** and **mode card (12)** shows a real still of that look, and **plays a pre-rendered clip on hover**. On phones and tablets, the two cards nearest the middle of the screen play automatically while in view. With *reduced motion* or *Data Saver* on, only the stills show.
+- The clips were rendered by WaveForge's own exporter from the built-in demo track: 640×360, ~6 s seamless loops, ~350 KB each. Nothing downloads until a preview plays (`preload="none"`), and stills lazy-load (~12 KB each).
+- The 6 templates missing from the homepage (Rainy Window, Cozy Cassette, Aurora Dream Pop, Pop & R&B Vinyl, High-Bass Party, Podcast Studio) were added, so it now shows all 15.
 
 ### SEO
 - Structured data (JSON-LD): `WebSite` + `WebApplication` (features, requirements, screenshot) + `FAQPage` on the landing page, and `WebApplication` + `BreadcrumbList` on the studio.
@@ -137,6 +143,7 @@ assets/
   css/                app.css, landing.css, legal.css
   manifest.json       PWA manifest
   audio/demo-track.wav
+  previews/           Hover-preview clips + stills for the homepage (<template-id>.mp4 / .webp)
   img/                Icons, logo, social cards
 Visualizers/          One file per visualization mode (see Visualizers/README.md)
 deploy.sh             1-command commit & push to GitHub Pages
@@ -160,6 +167,18 @@ var config = {
 - **Sponsored link:** `<a class="wf-sponsor-link" data-wf-smartlink hidden>Our sponsor</a>`. It gets the Smartlink URL and is shown automatically.
 - **Popunder / Social Bar:** set `socialBar.enabled: true` to opt in. It then loads only on pages whose `<body>` has `data-wf-allow-social` (landing, privacy and terms; never the studio), 4 seconds after load. Turning it on may bring back the Safe Browsing warnings, which would hurt traffic and SEO more than the extra earnings.
 - Ads never refresh on a timer, because most ad networks don't allow that.
+
+## Adding a hover preview for a new template or mode
+
+1. In the studio, load `assets/audio/demo-track.wav` (renamed to "Your Song.wav" so on-screen labels read "Your Song"), apply the template, and export **16:9 · 720p · 30 fps · 8 seconds** starting at 2 s.
+2. Turn the export into a seamless loop + still (replace `ID` with the template id):
+   ```bash
+   ffmpeg -i export.webm -filter_complex "[0:v]scale=640:360:flags=lanczos,fps=30,split[a][b];[a]trim=start=6.5:end=7.0,setpts=PTS-STARTPTS[t];[b]trim=start=0.5:end=6.5,setpts=PTS-STARTPTS[m];[t][m]xfade=transition=fade:duration=0.5:offset=0,format=yuv420p[v]" -map "[v]" -an -c:v libx264 -profile:v main -preset slow -crf 27 -movflags +faststart assets/previews/ID.mp4
+   ```
+   ```bash
+   ffmpeg -ss 2.2 -i assets/previews/ID.mp4 -frames:v 1 -c:v libwebp -quality 78 assets/previews/ID.webp
+   ```
+3. Copy an existing card in `index.html` and point its `<img>` / `<video data-src>` at the new files. `landing.js` picks it up automatically.
 
 ## SEO Checklist
 

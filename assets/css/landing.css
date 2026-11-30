@@ -418,6 +418,38 @@ a:focus-visible, button:focus-visible {
 .wf-ad.wf-ad-empty { display: none !important; }
 .wf-ad-section:has(.wf-ad-empty) { display: none !important; }
 .wf-sponsor-link { font-size: 0.72rem; opacity: 0.75; }
+.wf-sponsor-link[hidden], .wf-ad[hidden] { display: none !important; }
 .wf-sponsor-link::after { content: ' · Sponsored'; opacity: 0.7; }
 .wf-ad-section { padding: 28px 0; }
 .wf-ad-section .wf-ad { color: var(--text-muted); }
+
+/* ============================================
+   HOVER VIDEO PREVIEWS (v12.0.1) — pre-rendered clips in assets/previews/, driven by landing.js
+   ============================================ */
+.wf-preview { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #05060c; }
+.tlc-visual.wf-preview { height: auto; display: block; }
+.wf-preview-poster, .wf-preview-video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.wf-preview-poster { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.wf-preview-video { opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.wf-preview.is-playing .wf-preview-video { opacity: 1; }
+.tpl-landing-card:hover .wf-preview-poster, .mode-showcase-card:hover .wf-preview-poster { transform: scale(1.04); }
+.wf-preview-hint {
+    position: absolute; right: 10px; bottom: 10px; z-index: 2;
+    font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; line-height: 1;
+    padding: 5px 9px; border-radius: 99px; color: #fff;
+    background: rgba(0, 0, 0, 0.62); border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: opacity 0.25s ease;
+}
+.wf-preview.is-playing .wf-preview-hint { opacity: 0; }
+.wf-preview .tlc-pill { z-index: 2; }
+.msc-preview {
+    margin: -20px -20px 14px; border-radius: var(--radius-md) var(--radius-md) 0 0;
+    border-bottom: 1px solid var(--border);
+}
+@media (prefers-reduced-motion: reduce) {
+    .wf-preview-video, .wf-preview-hint { display: none; }
+    .wf-preview-poster { transition: none; }
+    .tpl-landing-card:hover .wf-preview-poster, .mode-showcase-card:hover .wf-preview-poster { transform: none; }
+}

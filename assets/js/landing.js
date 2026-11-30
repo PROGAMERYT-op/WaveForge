@@ -409,4 +409,80 @@
 
     const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+    // ============================================
+    // HOVER VIDEO PREVIEWS — mode & template cards
+    // Desktop: play on hover / keyboard focus. Touch: auto-play the (max 2) cards nearest the
+    // middle of the screen. Clips load only when first played (preload="none").
+    // Reduced motion or Data Saver: posters only.
+    // ============================================
+    (function initCardPreviews() {
+        const boxes = Array.from(document.querySelectorAll('.wf-preview'));
+        if (!boxes.length) return;
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const saveData = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
+        if (reduceMotion || saveData) return;
+
+        const videoOf = (box) => box.querySelector('video.wf-preview-video');
+        const play = (box) => {
+            const v = videoOf(box);
+            if (!v) return;
+            if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src;
+            const p = v.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        };
+        const stop = (box) => {
+            const v = videoOf(box);
+            box.classList.remove('is-playing');
+            if (v && !v.paused) v.pause();
+        };
+        boxes.forEach((box) => {
+            const v = videoOf(box);
+            if (!v) return;
+            v.muted = true;
+            v.addEventListener('playing', () => box.classList.add('is-playing'));
+            v.addEventListener('error', () => box.classList.remove('is-playing'));
+        });
+
+        const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (canHover) {
+            boxes.forEach((box) => {
+                const card = box.closest('a, .mode-showcase-card, .tpl-landing-card') || box;
+                card.addEventListener('mouseenter', () => play(box));
+                card.addEventListener('mouseleave', () => stop(box));
+                card.addEventListener('focusin', () => play(box));
+                card.addEventListener('focusout', () => stop(box));
+            });
+        } else if ('IntersectionObserver' in window) {
+            const inView = new Set();
+            const distanceFromCenter = (el) => {
+                const r = el.getBoundingClientRect();
+                return Math.abs((r.top + r.height / 2) - window.innerHeight / 2);
+            };
+            const refresh = () => {
+                const ranked = Array.from(inView).filter((b) => b.offsetParent !== null)
+                    .sort((a, b) => distanceFromCenter(a) - distanceFromCenter(b));
+                ranked.forEach((box, i) => (i < 2 ? play(box) : stop(box)));
+            };
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((e) => {
+                    if (e.intersectionRatio >= 0.7) inView.add(e.target);
+                    else { inView.delete(e.target); stop(e.target); }
+                });
+                refresh();
+            }, { threshold: [0, 0.7, 1] });
+            boxes.forEach((b) => io.observe(b));
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => { ticking = false; refresh(); });
+            }, { passive: true });
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) boxes.forEach(stop);
+        });
+    })();
 })();
