@@ -1,4 +1,4 @@
-# WaveForge Studio v12.0.1 — Emotion Studio
+# WaveForge Studio v12.0.2 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
@@ -16,7 +16,10 @@ Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io
 - **Privacy Policy and Terms** now disclose advertising (Adsterra), cookies and sponsored links. The FAQ says the site is ad-supported.
 
 ### Hover previews on the homepage
-- Every **template card (now all 15)** and **mode card (12)** shows a real still of that look, and **plays a pre-rendered clip on hover**. On phones and tablets, the two cards nearest the middle of the screen play automatically while in view. With *reduced motion* or *Data Saver* on, only the stills show.
+- Every **template card (now all 15)** and **mode card (12)** shows a real still of that look and **plays a pre-rendered clip when you hover it** (mouse, pen or keyboard focus). Hover playback works for everyone, including visitors with *reduce motion* turned on, because it only starts when they point at a card.
+- **Phones / tablets:** the two cards nearest the middle of the screen auto-play while in view. With *reduce motion* or *Data Saver* on, nothing auto-plays; the badge says **"▶ Tap to preview"** instead.
+- **Blocked autoplay** (iPhone Low Power Mode, "block autoplay" browser settings): the badge turns into **"▶ Tap / Click to play"**, which starts the clip with a real tap and doesn't leave the page.
+- **v12.0.2 fix:** the first version switched previews off completely for anyone with reduced motion enabled (e.g. Windows "Animation effects" off), and touchscreen laptops lost hover playback. Both are fixed. The cache version moved to `12.0.2` so returning visitors get the new code straight away.
 - The clips were rendered by WaveForge's own exporter from the built-in demo track: 640×360, ~6 s seamless loops, ~350 KB each. Nothing downloads until a preview plays (`preload="none"`), and stills lazy-load (~12 KB each).
 - The 6 templates missing from the homepage (Rainy Window, Cozy Cassette, Aurora Dream Pop, Pop & R&B Vinyl, High-Bass Party, Podcast Studio) were added, so it now shows all 15.
 
@@ -101,7 +104,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.0.1`) caches the studio, all 12 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.0.2`) caches the studio, all 12 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 

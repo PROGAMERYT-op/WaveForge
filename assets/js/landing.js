@@ -412,49 +412,78 @@
 
     // ============================================
     // HOVER VIDEO PREVIEWS — mode & template cards
-    // Desktop: play on hover / keyboard focus. Touch: auto-play the (max 2) cards nearest the
-    // middle of the screen. Clips load only when first played (preload="none").
-    // Reduced motion or Data Saver: posters only.
+    //  • Mouse / pen / keyboard: play while hovered or focused (works for everyone — it's the
+    //    visitor's own action, so it also runs with "reduce motion" on).
+    //  • Touch-only devices: auto-play the 2 cards nearest the middle of the screen, unless
+    //    reduced motion or Data Saver is on.
+    //  • If the browser blocks playback (iOS Low Power Mode, "block autoplay" settings), the
+    //    badge becomes a "Tap to play" button that starts the clip with a real user gesture.
+    //  Clips download only when first played (preload="none").
     // ============================================
     (function initCardPreviews() {
         const boxes = Array.from(document.querySelectorAll('.wf-preview'));
         if (!boxes.length) return;
-        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const mq = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+        const reduceMotion = mq('(prefers-reduced-motion: reduce)');
         const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
         const saveData = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
-        if (reduceMotion || saveData) return;
+        const touchOnly = mq('(hover: none)') && !mq('(any-hover: hover)');
+        const autoPlayInView = touchOnly && !reduceMotion && !saveData;
 
         const videoOf = (box) => box.querySelector('video.wf-preview-video');
-        const play = (box) => {
+        const hintOf = (box) => box.querySelector('.wf-preview-hint');
+        const setHint = (box, text) => { const h = hintOf(box); if (h) h.textContent = text; };
+        const idleHint = touchOnly ? '▶ Tap to preview' : '▶ Preview';
+        boxes.forEach((box) => { if (!autoPlayInView && touchOnly) setHint(box, idleHint); });
+
+        const play = (box, fromGesture) => {
             const v = videoOf(box);
             if (!v) return;
-            if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src;
+            if (!v.paused && !v.ended) return;                         // already playing
+            if (!v.getAttribute('src') && v.dataset.src) { v.src = v.dataset.src; v.load(); }
+            v.muted = true;
             const p = v.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
+            if (p && typeof p.catch === 'function') {
+                p.catch((err) => {
+                    if (err && err.name === 'AbortError') return;          // paused again before it started
+                    box.classList.add('needs-tap');
+                    setHint(box, touchOnly ? '▶ Tap to play' : '▶ Click to play');
+                    if (fromGesture) box.classList.remove('is-playing');
+                });
+            }
         };
         const stop = (box) => {
             const v = videoOf(box);
             box.classList.remove('is-playing');
             if (v && !v.paused) v.pause();
         };
+
         boxes.forEach((box) => {
             const v = videoOf(box);
             if (!v) return;
             v.muted = true;
-            v.addEventListener('playing', () => box.classList.add('is-playing'));
+            v.addEventListener('playing', () => { box.classList.add('is-playing'); box.classList.remove('needs-tap'); });
+            v.addEventListener('pause', () => box.classList.remove('is-playing'));
             v.addEventListener('error', () => box.classList.remove('is-playing'));
+
+            const card = box.closest('.tpl-landing-card, .mode-showcase-card') || box;
+            // Mouse / pen hover (pointer events ignore touch so taps still open the studio)
+            card.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') play(box); });
+            card.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') stop(box); });
+            card.addEventListener('focusin', () => play(box));
+            card.addEventListener('focusout', () => stop(box));
+
+            // The badge is a play / pause control: preview without leaving the page
+            const hint = hintOf(box);
+            if (hint) {
+                hint.addEventListener('click', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    play(box, true);   // (hidden while playing, so clicks then go to the card link)
+                });
+            }
         });
 
-        const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-        if (canHover) {
-            boxes.forEach((box) => {
-                const card = box.closest('a, .mode-showcase-card, .tpl-landing-card') || box;
-                card.addEventListener('mouseenter', () => play(box));
-                card.addEventListener('mouseleave', () => stop(box));
-                card.addEventListener('focusin', () => play(box));
-                card.addEventListener('focusout', () => stop(box));
-            });
-        } else if ('IntersectionObserver' in window) {
+        if (autoPlayInView && 'IntersectionObserver' in window) {
             const inView = new Set();
             const distanceFromCenter = (el) => {
                 const r = el.getBoundingClientRect();
@@ -467,11 +496,11 @@
             };
             const io = new IntersectionObserver((entries) => {
                 entries.forEach((e) => {
-                    if (e.intersectionRatio >= 0.7) inView.add(e.target);
+                    if (e.intersectionRatio >= 0.6) inView.add(e.target);
                     else { inView.delete(e.target); stop(e.target); }
                 });
                 refresh();
-            }, { threshold: [0, 0.7, 1] });
+            }, { threshold: [0, 0.6, 1] });
             boxes.forEach((b) => io.observe(b));
             let ticking = false;
             window.addEventListener('scroll', () => {

@@ -442,14 +442,17 @@ a:focus-visible, button:focus-visible {
     background: rgba(0, 0, 0, 0.62); border: 1px solid rgba(255, 255, 255, 0.18);
     transition: opacity 0.25s ease;
 }
-.wf-preview.is-playing .wf-preview-hint { opacity: 0; }
+.wf-preview-hint { cursor: pointer; pointer-events: auto; }
+.wf-preview-hint:hover { background: rgba(168, 85, 247, 0.85); border-color: rgba(255, 255, 255, 0.35); }
+.wf-preview.is-playing .wf-preview-hint { opacity: 0; pointer-events: none; }
+.wf-preview.needs-tap .wf-preview-hint { opacity: 1; background: rgba(168, 85, 247, 0.92); }
 .wf-preview .tlc-pill { z-index: 2; }
 .msc-preview {
     margin: -20px -20px 14px; border-radius: var(--radius-md) var(--radius-md) 0 0;
     border-bottom: 1px solid var(--border);
 }
 @media (prefers-reduced-motion: reduce) {
-    .wf-preview-video, .wf-preview-hint { display: none; }
+    .wf-preview-video { transition: none; }
     .wf-preview-poster { transition: none; }
     .tpl-landing-card:hover .wf-preview-poster, .mode-showcase-card:hover .wf-preview-poster { transform: none; }
 }
