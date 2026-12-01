@@ -1,4 +1,4 @@
-# WaveForge Visualizers — Mode Registry (v12.0.1)
+# WaveForge Visualizers — Mode Registry (v12.1.0)
 
 Each file in this folder implements **one** visualization mode and registers it
 into the shared `window.WaveForgeVisualizers` registry, keyed by mode number.
@@ -12,7 +12,7 @@ into the shared `window.WaveForgeVisualizers` registry, keyed by mode number.
 | 4      | `rainy.js`      | Rainy Window     | ✅                    |
 | 5      | `cassette.js`   | Retro Cassette   | ✅                    |
 | 6      | `lasers.js`     | Club Laser Stage | ✅                    |
-| 7      | —               | *(unused)*       |                       |
+| 7      | `edge.js`       | Edge Glow        | ✅                    |
 | 8      | `terrain.js`    | 3D Audio Terrain |                       |
 | 9      | `tunnel.js`     | Cyber Tunnel     |                       |
 | 10     | `aurora.js`     | Aurora Silk      |                       |
@@ -37,6 +37,7 @@ window.WaveForgeVisualizers[MODE_NUMBER] = {
     desc: 'Short description.', // shown on the mode card
     newBadge: false,            // optional — shows the "NEW" pill
     ownBackground: false,       // optional — true if the mode paints its own background
+    ownTitle: false,            // optional — true if the mode draws the song title itself (skips the default caption)
     render(engine, ctx, w, h, cx, cy, data, isBeat) { ... },
     renderExport(engine, ctx, w, h, cx, cy, data, isBeat) { ... } // optional, falls back to render()
 };

@@ -1,7 +1,7 @@
 /**
  * WaveForge Music Visualizer Studio v12.0
  * Features:
- *  - 12 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
+ *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
  *  - 3-Band Hardware Equalizer, On-Canvas Typography, Post-FX & 4 Aspect Ratios
  *  - Zero-Suspend Radix-2 FFT Turbo MP4 Export Engine (with automatic mobile codec/resolution negotiation & neon glow preservation)
@@ -11,9 +11,48 @@
     'use strict';
 
     // ============================================
-    // TRENDING TEMPLATES REGISTRY (v12.0 — 15 Emotion & Genre Presets)
+    // TRENDING TEMPLATES REGISTRY (v12.1 — 16 Emotion & Genre Presets)
     // ============================================
     const TRENDING_TEMPLATES = [
+        {
+            id: 'edge-glow-slowed',
+            genre: 'lofi',
+            styleKey: 'sad-lofi',
+            name: 'Slowed + Reverb Edge Glow',
+            tag: 'SLOWED + REVERB EDIT',
+            fontLabel: 'Font: Montserrat Italic (Edit)',
+            desc: '16:9 Widescreen • Your Artwork Framed by Glowing Edge Waveforms • Beat Zoom-Blur Punch & Big Italic Title for Slowed + Reverb Edits',
+            color: '#f9a8d4',
+            speed: 1,
+            settings: {
+                mode: 7,
+                aspectRatio: '16:9',
+                waveColor: '#f9a8d4',
+                palette: 'sunset',
+                overlayFont: 'Montserrat',
+                overlayPosition: 'center',
+                atmosphere: 'off',
+                phonkIntroEnabled: false,
+                phonkIntroDuration: 0,
+                shakeMode: 'gentle',
+                logoShakeIntensity: 0,
+                beatEnabled: true,
+                smoothing: 0.8,
+                eqBass: 2,
+                eqMid: 0,
+                eqTreble: 1,
+                sensitivity: 1.5,
+                bloomIntensity: 45,
+                predictiveIntensity: 0.6,
+                fxVignette: true,
+                fxScanlines: false,
+                mirror: false,
+                fxChromatic: 0,
+                fxGlitch: 0,
+                fxVhs: 0,
+                fxZoomBlur: 0
+            }
+        },
         {
             id: 'rainy-sad-piano',
             genre: 'lofi',
@@ -585,7 +624,7 @@
     const APP_STATE = {
         isPlaying: false,
         mode: 12,
-        modesCount: 12,
+        modesCount: 13,
         lastTime: 0,
         fps: 0,
         frames: 0,
@@ -3100,7 +3139,7 @@
 
     // ============================================
     // STACKABLE MOOD ATMOSPHERE ENGINE (v12.0)
-    // Works across ALL 12 visualizers in both live preview & 4K offline export
+    // Works across ALL 13 visualizers in both live preview & 4K offline export
     // ============================================
     const AtmosphereEngine = {
         render(ctx, w, h, engine, isBeat) {
@@ -3450,7 +3489,8 @@
             const bounds = this.getActiveFrameBounds(w, h, isExport);
             const title = (CONFIG.overlayTitle || '').trim();
             const artist = (CONFIG.overlayArtist || '').trim();
-            if (title || artist) {
+            const activeMod = VIS_MODS[APP_STATE.mode];
+            if ((title || artist) && !(activeMod && activeMod.ownTitle)) {   // modes with ownTitle draw their own typography
                 ctx.save();
                 const pulse = (CONFIG.overlayBeatPulse && isBeat) ? 1.05 : 1.0;
                 const minFrame = Math.min(bounds.fw, bounds.fh);
@@ -3744,7 +3784,7 @@
     // ============================================
 
     const MODE_CATEGORIES = {
-        4: 'lofi', 5: 'lofi', 2: 'lofi', 10: 'lofi',
+        7: 'lofi', 4: 'lofi', 5: 'lofi', 2: 'lofi', 10: 'lofi',
         6: 'viral', 12: 'viral', 9: '3d', 8: '3d', 11: '3d',
         0: 'classic', 1: 'classic', 3: 'classic'
     };
@@ -4037,7 +4077,7 @@
             const grid = document.getElementById('mode-grid');
             if (!grid) return;
             grid.innerHTML = '';
-            const order = [4, 5, 2, 6, 12, 8, 10, 9, 11, 0, 1, 3].filter(k => VIS_MODS[k]);
+            const order = [7, 4, 5, 2, 6, 12, 8, 10, 9, 11, 0, 1, 3].filter(k => VIS_MODS[k]);
 
             order.forEach(key => {
                 const mod = VIS_MODS[key];
@@ -5343,7 +5383,7 @@
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v12.0.1 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.1.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

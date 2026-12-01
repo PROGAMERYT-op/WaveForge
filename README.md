@@ -1,10 +1,21 @@
-# WaveForge Studio v12.0.2 — Emotion Studio
+# WaveForge Studio v12.1.0 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io/WaveForge/)**
 
 ---
+
+## What's New in v12.1.0
+
+### New Mode 7: 💫 Edge Glow (the "slowed + reverb edit" look)
+- **Your artwork full-screen** (Settings → Backdrop: image or video), slowly drifting, punching in on every beat. With no upload it uses a built-in dusk-sky painting with a light beam, so it never looks empty.
+- **Glowing waveforms down both edges** that bulge inward with the music (bass in the middle, highs toward the corners), curl in at the corners, and differ slightly left/right.
+- **Radial zoom-blur on every kick and detected drop**, plus floating sparkles that twinkle with the high frequencies.
+- **Big italic centered title**: your song title in heavy *Montserrat Italic* with glow, beat pulse, zoom-blur ghosts and a slight colour split on hits; the artist line (e.g. "SLOWED REVERB") sits underneath in spaced letters. The mode draws its own typography (`ownTitle`), so the usual bottom-left caption is skipped for it.
+- **New template:** *Slowed + Reverb Edge Glow* (16 templates now).
+- **New font option:** *Montserrat Italic (Slowed Edit)*.
+- Shows first in the mode picker and quick strip; has its own **homepage mode card + template card with hover preview**; included in the offline cache. Version / cache bumped to `12.1.0`.
 
 ## What's New in v12.0.1
 
@@ -53,7 +64,7 @@ Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io
 
 ---
 
-## 12 Visualization Engines
+## 13 Visualization Engines
 
 | Mode | Name | Best For |
 | :--- | :--- | :--- |
@@ -64,18 +75,20 @@ Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io
 | `4` | **Rainy Window** *(v12)* | Sad Piano, Rainy Lo-Fi, Late-Night Melancholy |
 | `5` | **Retro Cassette** *(v12)* | Cozy Lo-Fi, Chillhop, Study Beats, Vaporwave |
 | `6` | **Club Laser Stage** *(v12)* | High-Bass Party, Festival EDM, Club Dance |
+| `7` | **Edge Glow** *(v12.1)* | Slowed + Reverb edits, Sad / Romantic songs, Anime-art uploads |
 | `8` | **3D Audio Terrain** | Melodic Techno, EDM, Electronic |
 | `9` | **Cyber Tunnel** | Brazilian Funk, Club, High-Energy Drops |
 | `10` | **Aurora Silk** | Dream Pop, Ambient, Vocals, Chill |
 | `11` | **Synthwave Grid** | 80s Outrun, Retrowave, Vaporwave |
 | `12` | **Hardtekk Phonk** | Phonk, Hardtekk, TikTok Viral Edits |
 
-Mode `7` is intentionally unused. Open any mode directly with `visualizer.html?mode=<number>`.
+Open any mode directly with `visualizer.html?mode=<number>`.
 
-## 15 Templates
+## 16 Templates
 
 | Template ID | Name | Mode |
 | :--- | :--- | :---: |
+| `edge-glow-slowed` | Slowed + Reverb Edge Glow | 7 |
 | `rainy-sad-piano` | Rainy Window Sad Piano | 4 |
 | `cozy-cassette-lofi` | Cozy Cassette Lo-Fi | 5 |
 | `midnight-vinyl-lofi` | Midnight Vinyl Lo-Fi | 2 |
@@ -104,7 +117,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.0.2`) caches the studio, all 12 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.0.2`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 

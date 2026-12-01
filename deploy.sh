@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================================
-# WaveForge Studio v12.0.1 Emotion Studio — 1-Command GitHub Pages Deploy
+# WaveForge Studio v12.1.0 Emotion Studio — 1-Command GitHub Pages Deploy
 # Usage (inside your cloned WaveForge repo, e.g. GitHub Codespaces):
-#   unzip -o WaveForge-v12.0.1-EmotionStudio.zip && bash deploy.sh
+#   unzip -o WaveForge-v12.1.0-EmotionStudio.zip && bash deploy.sh
 # ============================================================================
 set -euo pipefail
 
-VERSION="v12.0.1"
+VERSION="v12.1.0"
 echo "🎵 Starting WaveForge Studio $VERSION deployment..."
 
 # If the ZIP was extracted into a sub-folder of the repo, copy files up to the repo root
@@ -31,7 +31,7 @@ REQUIRED=(
     assets/manifest.json
     assets/css/app.css assets/css/landing.css assets/css/legal.css
     assets/js/app.js assets/js/ads.js assets/js/lyrics.js assets/js/webgl-fx.js assets/js/landing.js assets/js/legal.js
-    Visualizers/bars.js Visualizers/wave.js Visualizers/vinyl.js Visualizers/particles.js
+    Visualizers/bars.js Visualizers/wave.js Visualizers/vinyl.js Visualizers/particles.js Visualizers/edge.js
     Visualizers/rainy.js Visualizers/cassette.js Visualizers/lasers.js Visualizers/terrain.js
     Visualizers/tunnel.js Visualizers/aurora.js Visualizers/synthwave.js Visualizers/phonk.js
     assets/audio/demo-track.wav
@@ -49,7 +49,7 @@ git add -A
 if git diff --cached --quiet; then
     echo "ℹ️ No file changes detected to commit."
 else
-    COMMIT_MSG="feat($VERSION): lazy Adsterra ads, SEO structured data, preset validation & fixes"
+    COMMIT_MSG="feat($VERSION): Edge Glow mode (slowed + reverb edit look), new template & homepage previews"
     echo "📝 Committing: $COMMIT_MSG"
     git commit -m "$COMMIT_MSG"
     BRANCH=$(git rev-parse --abbrev-ref HEAD)
