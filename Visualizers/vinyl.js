@@ -64,7 +64,7 @@
                 const bh = mh * scale;
                 ctx.save();
                 ctx.globalAlpha = state.bgImg || state.bgVideo ? ((config.bgOpacity || 80) / 100) * 0.55 : 0.30;
-                ctx.drawImage(bgMedia, (w - bw) / 2, (h - bh) / 2, bw, bh);
+                if (engine.drawBackdrop) engine.drawBackdrop(ctx, bgMedia, w, h, { scale: 1.08 }); else ctx.drawImage(bgMedia, (w - bw) / 2, (h - bh) / 2, bw, bh);
                 ctx.restore();
             }
 

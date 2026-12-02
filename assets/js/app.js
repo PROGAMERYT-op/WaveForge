@@ -741,6 +741,7 @@
         fxZoomBlur: 30,
         bgOpacity: 80,
         bgVideoSpeed: 1.0,
+        bgFit: 'auto',
         aspectRatio: '9:16',
         fxReverb: 0,
         fxSaturation: 0,
@@ -890,7 +891,7 @@
     const CONFIG_CONTROL_IDS = {
         smoothing: 'set-smoothing', sensitivity: 'set-sensitivity', bloomIntensity: 'set-bloom',
         beatThreshold: 'set-beat-thresh', palette: 'set-palette', overlayFont: 'set-overlay-font',
-        predictiveIntensity: 'set-pred-intensity', bgOpacity: 'set-bg-opacity', bgVideoSpeed: 'set-bg-speed',
+        predictiveIntensity: 'set-pred-intensity', bgOpacity: 'set-bg-opacity', bgVideoSpeed: 'set-bg-speed', bgFit: 'set-bg-fit',
         fxChromatic: 'set-fx-chromatic', fxGlitch: 'set-fx-glitch', fxVhs: 'set-fx-vhs', fxZoomBlur: 'set-fx-zoomblur',
         fxReverb: 'set-fx-reverb', fxSaturation: 'set-fx-saturation', audioFadeIn: 'set-audio-fadein',
         audioFadeOut: 'set-audio-fadeout', lyricStyle: 'set-lyric-style', hueCycleSpeed: 'set-hue-speed',
@@ -935,6 +936,49 @@
         }
         CONFIG.overlayTitle = CONFIG.overlayTitle.slice(0, 60);
         CONFIG.overlayArtist = CONFIG.overlayArtist.slice(0, 60);
+    }
+
+    // ============================================
+    // BACKDROP FRAMING (v12.1.1) — shared by the engine and every mode that paints its own background.
+    //  'cover' : fill the frame (crops)            'fit'  : whole image + soft blurred fill behind it
+    //  'auto'  : 'fit' when cover would crop away a big part of the image (e.g. landscape art in a
+    //            9:16 Short), otherwise 'cover'. Uses the caller's current globalAlpha.
+    // ============================================
+    const _bgBlur = { c: null, g: null };
+    function drawBackdropMedia(ctx, media, w, h, opts) {
+        if (!media) return;
+        const o = opts || {};
+        const mw = media.videoWidth || media.width || 1;
+        const mh = media.videoHeight || media.height || 1;
+        const mul = o.scale || 1, dx = o.dx || 0, dy = o.dy || 0;
+        const coverS = Math.max(w / mw, h / mh);
+        const fitS = Math.min(w / mw, h / mh);
+        const mode = CONFIG.bgFit || 'auto';
+        const keptFraction = fitS / coverS;                 // share of the image a cover crop keeps (1 = nothing lost)
+        const useFit = mode === 'fit' || (mode === 'auto' && keptFraction < 0.72);
+        if (!useFit) {
+            const s = coverS * mul;
+            ctx.drawImage(media, (w - mw * s) / 2 + dx, (h - mh * s) / 2 + dy, mw * s, mh * s);
+            return;
+        }
+        // soft blurred fill: cover-crop into a tiny canvas, then scale it up with smoothing
+        try {
+            if (!_bgBlur.c) { _bgBlur.c = document.createElement('canvas'); _bgBlur.g = _bgBlur.c.getContext('2d'); }
+            const bw = 40, bh = Math.max(1, Math.round(40 * h / w));
+            if (_bgBlur.c.width !== bw || _bgBlur.c.height !== bh) { _bgBlur.c.width = bw; _bgBlur.c.height = bh; }
+            const sc = Math.max(bw / mw, bh / mh) * 1.1;
+            _bgBlur.g.imageSmoothingEnabled = true;
+            _bgBlur.g.drawImage(media, (bw - mw * sc) / 2, (bh - mh * sc) / 2, mw * sc, mh * sc);
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(_bgBlur.c, -w * 0.04, -h * 0.04, w * 1.08, h * 1.08);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+        } catch (e) { /* blurred fill is decorative */ }
+        const s = fitS * mul;
+        ctx.drawImage(media, (w - mw * s) / 2 + dx, (h - mh * s) / 2 + dy, mw * s, mh * s);
     }
 
     function setMode(n) {
@@ -3090,7 +3134,7 @@
                     ctx.fillRect(0, 0, width, height);
                     ctx.save();
                     ctx.globalAlpha = Math.max(0.2, Math.min(1, (CONFIG.bgOpacity || 80) / 100));
-                    ctx.drawImage(bgMedia, (width - bw) / 2, (height - bh) / 2, bw, bh);
+                    drawBackdropMedia(ctx, bgMedia, width, height);
                     ctx.restore();
                 } else {
                     ctx.fillStyle = 'rgba(5, 5, 10, 0.22)';
@@ -3289,6 +3333,7 @@
             return this._hueCache;
         }
         nowSec() { return nowSec(); }
+        drawBackdrop(ctx, media, w, h, opts) { drawBackdropMedia(ctx, media, w, h, opts); }
 
         getActiveFrameBounds(w, h, isExport) {
             if (isExport || !CONFIG.aspectRatio || CONFIG.aspectRatio === '16:9') {
@@ -3519,18 +3564,28 @@
                 ctx.textAlign = align;
                 ctx.textBaseline = 'middle';
 
+                const maxTextW = bounds.fw * (align === 'left' ? 0.86 : 0.9) / pulse;
                 if (title) {
                     const fontFace = CONFIG.overlayFont || 'Space Grotesk';
                     const fontWeight = (fontFace === 'Anton' || fontFace === 'Bebas Neue' || fontFace === 'New Rocker') ? '400' : '800';
                     const fontSizeMul = (fontFace === 'Bebas Neue' || fontFace === 'Anton') ? 1.18 : 1.0;
-                    ctx.font = `${fontWeight} ${Math.round(baseSize * fontSizeMul)}px '${fontFace}', 'Space Grotesk', sans-serif`;
+                    let titlePx = Math.round(baseSize * fontSizeMul);
+                    ctx.font = `${fontWeight} ${titlePx}px '${fontFace}', 'Space Grotesk', sans-serif`;
+                    const tW = ctx.measureText(title).width;
+                    if (tW > maxTextW) {                                   // shrink long titles to fit (e.g. 9:16)
+                        titlePx = Math.max(10, Math.floor(titlePx * maxTextW / tW));
+                        ctx.font = `${fontWeight} ${titlePx}px '${fontFace}', 'Space Grotesk', sans-serif`;
+                    }
                     ctx.shadowColor = this.getColor(0);
                     ctx.shadowBlur = (isBeat || APP_STATE.predFlash > 0.25) ? 26 : 12;
                     ctx.fillStyle = '#ffffff';
                     ctx.fillText(title, 0, 0);
                 }
                 if (artist) {
-                    ctx.font = `600 ${subSize}px Inter, sans-serif`;
+                    let artistPx = subSize;
+                    ctx.font = `600 ${artistPx}px Inter, sans-serif`;
+                    const aW = ctx.measureText(artist.toUpperCase()).width;
+                    if (aW > maxTextW) { artistPx = Math.max(9, Math.floor(artistPx * maxTextW / aW)); ctx.font = `600 ${artistPx}px Inter, sans-serif`; }
                     ctx.shadowBlur = 6;
                     ctx.shadowColor = 'rgba(0,0,0,0.8)';
                     ctx.fillStyle = this.getColor(0);
@@ -3746,7 +3801,7 @@
                     ctx.fillRect(0, 0, w, h);
                     ctx.save();
                     ctx.globalAlpha = Math.max(0.2, Math.min(1, (CONFIG.bgOpacity || 80) / 100));
-                    ctx.drawImage(bgMedia, (w - bw) / 2, (h - bh) / 2, bw, bh);
+                    drawBackdropMedia(ctx, bgMedia, w, h);
                     ctx.restore();
                 } else {
                     ctx.fillStyle = 'rgba(5, 5, 10, 0.22)';
@@ -4933,6 +4988,7 @@
             linkSetting('set-fx-vignette', 'fxVignette', 'bool');
             linkSetting('set-fx-progress', 'fxProgressBar', 'bool');
             linkSetting('set-aspect', 'aspectRatio', 'string');
+            linkSetting('set-bg-fit', 'bgFit', 'string');
 
             // Phonk / Hardtekk Intro & Backdrop bindings
             linkSetting('set-phonk-intro', 'phonkIntroEnabled', 'bool');
@@ -5145,6 +5201,7 @@
             setVal('set-overlay-artist', CONFIG.overlayArtist);
             setVal('set-overlay-font', CONFIG.overlayFont || 'New Rocker');
             setVal('set-overlay-pos', CONFIG.overlayPosition);
+            setVal('set-bg-fit', CONFIG.bgFit || 'auto');
             setVal('set-pred-intensity', CONFIG.predictiveIntensity);
             setVal('set-bg-opacity', CONFIG.bgOpacity);
             setVal('set-bg-speed', CONFIG.bgVideoSpeed);
@@ -5383,7 +5440,7 @@
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v12.1.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.1.1 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

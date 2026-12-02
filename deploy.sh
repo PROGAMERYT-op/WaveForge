@@ -6,7 +6,7 @@
 # ============================================================================
 set -euo pipefail
 
-VERSION="v12.1.0"
+VERSION="v12.1.1"
 echo "🎵 Starting WaveForge Studio $VERSION deployment..."
 
 # If the ZIP was extracted into a sub-folder of the repo, copy files up to the repo root

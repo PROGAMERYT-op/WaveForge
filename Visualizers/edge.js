@@ -61,7 +61,8 @@
         return c;
     }
 
-    function drawCover(ctx, media, w, h, scale, dx, dy, alpha) {
+    function drawCover(ctx, media, w, h, scale, dx, dy, alpha, engine) {
+        if (engine && engine.drawBackdrop) { ctx.globalAlpha = alpha; engine.drawBackdrop(ctx, media, w, h, { scale, dx, dy }); return; }
         const mw = media.videoWidth || media.width || 1;
         const mh = media.videoHeight || media.height || 1;
         const s = Math.max(w / mw, h / mh) * scale;
@@ -125,12 +126,12 @@
             const dx = Math.sin(t * 0.05) * minDim * 0.012, dy = Math.cos(t * 0.043) * minDim * 0.008;
             const userAlpha = media === state.edgeArt ? 1 : clamp((config.bgOpacity || 80) / 100, 0.2, 1);
             ctx.save();
-            drawCover(ctx, media, w, h, baseZoom, dx, dy, userAlpha);
+            drawCover(ctx, media, w, h, baseZoom, dx, dy, userAlpha, engine);
             // radial zoom-blur on hits (stacked, faded upscaled copies)
             if (kick > 0.06) {
                 const copies = kick > 0.5 ? 4 : 3;
                 for (let k = 1; k <= copies; k++) {
-                    drawCover(ctx, media, w, h, baseZoom * (1 + k * 0.022 * kick), dx, dy, userAlpha * 0.2 * kick);
+                    drawCover(ctx, media, w, h, baseZoom * (1 + k * 0.022 * kick), dx, dy, userAlpha * 0.2 * kick, engine);
                 }
             }
             ctx.restore();

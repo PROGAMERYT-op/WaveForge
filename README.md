@@ -1,10 +1,17 @@
-# WaveForge Studio v12.1.0 — Emotion Studio
+# WaveForge Studio v12.1.1 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io/WaveForge/)**
 
 ---
+
+## What's New in v12.1.1
+
+- **Backdrop Framing (Settings → Backdrop):** *Auto* (default), *Fill frame*, or *Fit whole image*.
+  - **Fixes cut-off faces in vertical videos:** a landscape picture in a 9:16 Short used to be cropped to its middle. *Auto* now notices when cropping would lose a big part of the image, then shows the **whole picture** over a soft blurred copy of itself. 16:9 videos keep filling the frame as before.
+  - Works in every mode, including those that paint their own background (Rainy Window, Cassette, Lasers, Phonk, Vinyl, Edge Glow), in the preview and in exports.
+- **Fixed:** long titles and artist names ran off the edge in 9:16 exports (e.g. "Sweater Weather (slowed + reverb)"). They now shrink to fit the frame.
 
 ## What's New in v12.1.0
 

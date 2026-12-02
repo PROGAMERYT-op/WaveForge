@@ -60,7 +60,7 @@
                 const scale = Math.max(w / mw, h / mh);
                 ctx.save();
                 ctx.globalAlpha = ((config.bgOpacity || 80) / 100) * 0.48;
-                ctx.drawImage(bgMedia, (w - mw * scale) / 2, (h - mh * scale) / 2, mw * scale, mh * scale);
+                if (engine.drawBackdrop) engine.drawBackdrop(ctx, bgMedia, w, h); else ctx.drawImage(bgMedia, (w - mw * scale) / 2, (h - mh * scale) / 2, mw * scale, mh * scale);
                 ctx.restore();
             }
 

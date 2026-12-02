@@ -339,7 +339,7 @@
                 const bh = mh * scale;
                 const baseOp = ((typeof config.bgOpacity === 'number' ? config.bgOpacity : 80) / 100);
                 ctx.globalAlpha = Math.min(1, baseOp * (0.88 + kickEnv * 0.16));
-                ctx.drawImage(bgMedia, (w - bw) / 2, (h - bh) / 2, bw, bh);
+                if (engine.drawBackdrop) engine.drawBackdrop(ctx, bgMedia, w, h); else ctx.drawImage(bgMedia, (w - bw) / 2, (h - bh) / 2, bw, bh);
                 ctx.globalAlpha = 1;
 
                 const vig = ctx.createRadialGradient(cx, cy, effectiveMinDim * 0.12, cx, cy, Math.max(w, h) * 0.68);

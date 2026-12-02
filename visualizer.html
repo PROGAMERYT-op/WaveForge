@@ -3,7 +3,7 @@
 <head>
     <script>
         (function () {
-            var VER = '12.1.0';
+            var VER = '12.1.1';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -72,7 +72,7 @@
             "url": "https://progameryt-op.github.io/WaveForge/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.1.0",
+            "softwareVersion": "12.1.1",
             "isAccessibleForFree": true,
             "image": "https://progameryt-op.github.io/WaveForge/assets/img/og-image.png",
             "offers": {
@@ -108,7 +108,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.1.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.1.1">
 
     <!-- Fast WebCodecs export: mp4-muxer -->
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js" crossorigin="anonymous"></script>
@@ -495,6 +495,14 @@
                     </div>
                     <div id="clear-branding-row" class="hidden" style="margin-bottom:12px;">
                         <button type="button" id="btn-clear-branding" style="width:100%;font-size:0.74rem;padding:6px 10px;">✕ Clear Custom Video / Image / Logo</button>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-bg-fit">Backdrop Framing</label>
+                        <select id="set-bg-fit">
+                            <option value="auto" selected>✨ Auto (keep faces in vertical videos)</option>
+                            <option value="cover">⬛ Fill frame (crop edges)</option>
+                            <option value="fit">🖼️ Fit whole image (blurred fill)</option>
+                        </select>
                     </div>
                     <div class="control-row">
                         <label for="set-bg-opacity">Background Media Opacity</label>
@@ -1085,24 +1093,24 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.1.0"></script>
-    <script src="Visualizers/wave.js?v=12.1.0"></script>
-    <script src="Visualizers/vinyl.js?v=12.1.0"></script>
-    <script src="Visualizers/particles.js?v=12.1.0"></script>
-    <script src="Visualizers/edge.js?v=12.1.0"></script>
-    <script src="Visualizers/rainy.js?v=12.1.0"></script>
-    <script src="Visualizers/cassette.js?v=12.1.0"></script>
-    <script src="Visualizers/lasers.js?v=12.1.0"></script>
-    <script src="Visualizers/terrain.js?v=12.1.0"></script>
-    <script src="Visualizers/tunnel.js?v=12.1.0"></script>
-    <script src="Visualizers/aurora.js?v=12.1.0"></script>
-    <script src="Visualizers/synthwave.js?v=12.1.0"></script>
-    <script src="Visualizers/phonk.js?v=12.1.0"></script>
+    <script src="Visualizers/bars.js?v=12.1.1"></script>
+    <script src="Visualizers/wave.js?v=12.1.1"></script>
+    <script src="Visualizers/vinyl.js?v=12.1.1"></script>
+    <script src="Visualizers/particles.js?v=12.1.1"></script>
+    <script src="Visualizers/edge.js?v=12.1.1"></script>
+    <script src="Visualizers/rainy.js?v=12.1.1"></script>
+    <script src="Visualizers/cassette.js?v=12.1.1"></script>
+    <script src="Visualizers/lasers.js?v=12.1.1"></script>
+    <script src="Visualizers/terrain.js?v=12.1.1"></script>
+    <script src="Visualizers/tunnel.js?v=12.1.1"></script>
+    <script src="Visualizers/aurora.js?v=12.1.1"></script>
+    <script src="Visualizers/synthwave.js?v=12.1.1"></script>
+    <script src="Visualizers/phonk.js?v=12.1.1"></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.1.0"></script>
-    <script src="assets/js/webgl-fx.js?v=12.1.0"></script>
-    <script src="assets/js/lyrics.js?v=12.1.0"></script>
-    <script src="assets/js/app.js?v=12.1.0"></script>
+    <script src="assets/js/ads.js?v=12.1.1"></script>
+    <script src="assets/js/webgl-fx.js?v=12.1.1"></script>
+    <script src="assets/js/lyrics.js?v=12.1.1"></script>
+    <script src="assets/js/app.js?v=12.1.1"></script>
 </body>
 </html>
