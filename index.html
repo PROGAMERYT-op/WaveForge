@@ -3,7 +3,7 @@
 <head>
     <script>
         (function () {
-            var VER = '12.3.0';
+            var VER = '12.5.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -38,7 +38,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark light">
 
-    <title>WaveForge 12.0 — Free Online 4K Music Visualizer for Every Genre</title>
+    <title>WaveForge — Free Online 4K Music Visualizer for Every Genre</title>
     <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 13 audio-reactive visualizers, 16 emotion &amp; genre templates, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
     <meta name="keywords" content="free music visualizer, online audio visualizer, lo-fi visualizer, hip hop type beat visualizer, edm music visualizer, phonk visualizer, spotify canvas maker, avee player online, 4k mp4 music video maker">
     <meta name="author" content="WaveForge">
@@ -48,7 +48,7 @@
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://progameryt-op.github.io/WaveForge/">
-    <meta property="og:title" content="WaveForge 12.0 — Free 4K Online Music Visualizer for Every Genre">
+    <meta property="og:title" content="WaveForge — Free 4K Online Music Visualizer for Every Genre">
     <meta property="og:description" content="Turn any song into a 4K music visualizer — Lo-Fi, Hip-Hop, EDM, Indie, Synthwave &amp; Phonk presets, 13 emotion-driven visualizers, and zero-watermark MP4 export.">
     <meta property="og:image" content="https://progameryt-op.github.io/WaveForge/assets/img/og-image.png">
     <meta property="og:site_name" content="WaveForge">
@@ -58,7 +58,7 @@
     <meta property="og:image:alt" content="WaveForge Studio — free online 4K music visualizer">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="WaveForge 12.0 — Free 4K Online Music Visualizer">
+    <meta name="twitter:title" content="WaveForge — Free 4K Online Music Visualizer">
     <meta name="twitter:description" content="13 audio-reactive visualizers, 16 emotion &amp; genre templates (Lo-Fi, Hip-Hop, EDM, Synthwave, Phonk), 3-band EQ, and watermark-free 4K MP4 export.">
     <meta name="twitter:image" content="https://progameryt-op.github.io/WaveForge/assets/img/twitter-card.png">
     <meta name="twitter:image:alt" content="WaveForge Studio — free online 4K music visualizer">
@@ -94,7 +94,7 @@
             "applicationSubCategory": "Music Visualizer",
             "operatingSystem": "Windows, macOS, Linux, ChromeOS, Android, iOS (modern web browser)",
             "browserRequirements": "Requires JavaScript, Web Audio API and HTML5 Canvas. Fast export uses WebCodecs (Chrome / Edge 94+).",
-            "softwareVersion": "12.3.0",
+            "softwareVersion": "12.5.0",
             "isAccessibleForFree": true,
             "inLanguage": "en",
             "image": "https://progameryt-op.github.io/WaveForge/assets/img/og-image.png",
@@ -152,7 +152,9 @@
 }
     </script>
 
-    <link rel="stylesheet" href="assets/css/landing.css?v=12.3.0">
+    <link rel="stylesheet" href="assets/css/landing.css?v=12.5.0">
+
+    <link rel="stylesheet" href="assets/css/landing-fx.css?v=12.5.0">
 </head>
 <body data-wf-allow-social>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -168,7 +170,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
                 </span>
                 <span class="logo-text">WaveForge</span>
-                <span class="version-chip">12.0</span>
+                <span class="version-chip">12.5</span>
             </a>
 
             <ul class="nav-links">
@@ -210,22 +212,37 @@
 
     <main id="main-content">
         <!-- HERO SECTION -->
-        <header class="hero">
+        <header class="hero fx-hero">
+            <div class="fx-stage" aria-hidden="true">
+              <div class="fx-ribbons">
+                <svg class="fx-rib r1" viewBox="0 0 2400 200" preserveAspectRatio="none"><defs><linearGradient id="fxg1" gradientUnits="userSpaceOnUse" x2="1200" spreadMethod="repeat"><stop style="stop-color:var(--fx-c1)"/><stop offset=".5" style="stop-color:var(--fx-c2)"/><stop offset="1" style="stop-color:var(--fx-c1)"/></linearGradient><path id="fxp1" d="M0 100L15 117L30 130L45 139L60 142L75 141L90 138L105 135L120 133L135 132L150 131L165 128L180 124L195 120L210 116L225 115L240 117L255 121L270 125L285 127L300 124L315 115L330 101L345 86L360 72L375 60L390 54L405 51L420 51L435 52L450 54L465 56L480 60L495 66L510 76L525 86L540 97L555 104L570 107L585 105L600 100L615 95L630 93L645 96L660 103L675 114L690 124L705 134L720 140L735 144L750 146L765 148L780 149L795 149L810 146L825 140L840 128L855 114L870 99L885 85L900 76L915 73L930 75L945 79L960 83L975 85L990 84L1005 80L1020 76L1035 72L1050 69L1065 68L1080 67L1095 65L1110 62L1125 59L1140 58L1155 61L1170 70L1185 83L1200 100L1215 117L1230 130L1245 139L1260 142L1275 141L1290 138L1305 135L1320 133L1335 132L1350 131L1365 128L1380 124L1395 120L1410 116L1425 115L1440 117L1455 121L1470 125L1485 127L1500 124L1515 115L1530 101L1545 86L1560 72L1575 60L1590 54L1605 51L1620 51L1635 52L1650 54L1665 56L1680 60L1695 66L1710 76L1725 86L1740 97L1755 104L1770 107L1785 105L1800 100L1815 95L1830 93L1845 96L1860 103L1875 114L1890 124L1905 134L1920 140L1935 144L1950 146L1965 148L1980 149L1995 149L2010 146L2025 140L2040 128L2055 114L2070 99L2085 85L2100 76L2115 73L2130 75L2145 79L2160 83L2175 85L2190 84L2205 80L2220 76L2235 72L2250 69L2265 68L2280 67L2295 65L2310 62L2325 59L2340 58L2355 61L2370 70L2385 83L2400 100"/></defs><use href="#fxp1" stroke="url(#fxg1)" class="glow"/><use href="#fxp1" stroke="url(#fxg1)" class="core"/></svg>
+                <svg class="fx-rib r2" viewBox="0 0 2400 200" preserveAspectRatio="none"><defs><linearGradient id="fxg2" gradientUnits="userSpaceOnUse" x2="1200" spreadMethod="repeat"><stop style="stop-color:var(--fx-c2)"/><stop offset=".5" style="stop-color:var(--fx-c3)"/><stop offset="1" style="stop-color:var(--fx-c2)"/></linearGradient><path id="fxp2" d="M0 137L15 128L30 112L45 96L60 83L75 76L90 76L105 77L120 76L135 73L150 69L165 68L180 73L195 83L210 94L225 102L240 104L255 102L270 99L285 101L300 106L315 113L330 118L345 118L360 114L375 109L390 107L405 111L420 118L435 124L450 124L465 118L480 109L495 102L510 98L525 98L540 96L555 91L570 81L585 69L600 59L615 56L630 61L645 69L660 77L675 83L690 87L705 92L720 103L735 118L750 135L765 148L780 154L795 152L810 145L825 139L840 133L855 129L870 122L885 109L900 90L915 71L930 55L945 47L960 47L975 51L990 55L1005 58L1020 61L1035 67L1050 80L1065 98L1080 118L1095 133L1110 142L1125 143L1140 141L1155 140L1170 140L1185 141L1200 137L1215 128L1230 112L1245 96L1260 83L1275 76L1290 76L1305 77L1320 76L1335 73L1350 69L1365 68L1380 73L1395 83L1410 94L1425 102L1440 104L1455 102L1470 99L1485 101L1500 106L1515 113L1530 118L1545 118L1560 114L1575 109L1590 107L1605 111L1620 118L1635 124L1650 124L1665 118L1680 109L1695 102L1710 98L1725 98L1740 96L1755 91L1770 81L1785 69L1800 59L1815 56L1830 61L1845 69L1860 77L1875 83L1890 87L1905 92L1920 103L1935 118L1950 135L1965 148L1980 154L1995 152L2010 145L2025 139L2040 133L2055 129L2070 122L2085 109L2100 90L2115 71L2130 55L2145 47L2160 47L2175 51L2190 55L2205 58L2220 61L2235 67L2250 80L2265 98L2280 118L2295 133L2310 142L2325 143L2340 141L2355 140L2370 140L2385 141L2400 137"/></defs><use href="#fxp2" stroke="url(#fxg2)" class="glow"/><use href="#fxp2" stroke="url(#fxg2)" class="core"/></svg>
+                <svg class="fx-rib r3" viewBox="0 0 2400 200" preserveAspectRatio="none"><defs><linearGradient id="fxg3" gradientUnits="userSpaceOnUse" x2="1200" spreadMethod="repeat"><stop style="stop-color:var(--fx-c3)"/><stop offset=".5" style="stop-color:var(--fx-c4)"/><stop offset="1" style="stop-color:var(--fx-c3)"/></linearGradient><path id="fxp3" d="M0 90L15 87L30 83L45 84L60 90L75 94L90 90L105 77L120 61L135 51L150 50L165 54L180 57L195 55L210 53L225 56L240 65L255 76L270 80L285 75L300 64L315 54L330 52L345 56L360 60L375 59L390 57L405 60L420 71L435 86L450 98L465 102L480 96L495 90L510 88L525 91L540 95L555 94L570 91L585 90L600 97L615 112L630 128L645 137L660 137L675 132L690 130L705 132L720 135L735 133L750 126L765 118L780 118L795 128L810 142L825 152L840 154L855 150L870 147L885 148L900 150L915 146L930 136L945 122L960 114L975 115L990 123L1005 131L1020 133L1035 129L1050 125L1065 126L1080 128L1095 127L1110 117L1125 101L1140 86L1155 80L1170 82L1185 88L1200 90L1215 87L1230 83L1245 84L1260 90L1275 94L1290 90L1305 77L1320 61L1335 51L1350 50L1365 54L1380 57L1395 55L1410 53L1425 56L1440 65L1455 76L1470 80L1485 75L1500 64L1515 54L1530 52L1545 56L1560 60L1575 59L1590 57L1605 60L1620 71L1635 86L1650 98L1665 102L1680 96L1695 90L1710 88L1725 91L1740 95L1755 94L1770 91L1785 90L1800 97L1815 112L1830 128L1845 137L1860 137L1875 132L1890 130L1905 132L1920 135L1935 133L1950 126L1965 118L1980 118L1995 128L2010 142L2025 152L2040 154L2055 150L2070 147L2085 148L2100 150L2115 146L2130 136L2145 122L2160 114L2175 115L2190 123L2205 131L2220 133L2235 129L2250 125L2265 126L2280 128L2295 127L2310 117L2325 101L2340 86L2355 80L2370 82L2385 88L2400 90"/></defs><use href="#fxp3" stroke="url(#fxg3)" class="glow"/><use href="#fxp3" stroke="url(#fxg3)" class="core"/></svg>
+              </div>
+              <div class="fx-eqh"><span class="hi" style="--o:0"></span><span class="hm" style="--o:137"></span><span class="mid" style="--o:274"></span><span class="lo" style="--o:411"></span><span class="bass" style="--o:548"></span><span class="lo" style="--o:685"></span><span class="mid" style="--o:822"></span><span class="hm" style="--o:959"></span><span class="hi" style="--o:136"></span></div>
+            </div>
+            <div class="fx-spotlight" aria-hidden="true"></div>
+            <div class="fx-chips" aria-hidden="true">
+                <div class="fx-chip c1"><span class="fx-eq"><i></i><i></i><i></i><i></i></span><span><b>Emotion AI is listening</b><em data-fx-mood>Dreamy · 82 BPM</em></span></div>
+                <div class="fx-chip c2"><span class="fx-ico">💥</span><span><b>Drop detected · 1:32</b><em>Camera punch + zoom blur</em></span></div>
+                <div class="fx-chip c3"><span class="fx-ico">⚡</span><span><b>4K · 60 FPS export</b><em>MP4, no watermark</em></span></div>
+                <div class="fx-chip c4"><span class="fx-ico">🎬</span><span><b>16 templates</b><em>Slowed + reverb ready</em></span></div>
+            </div>
             <div class="container hero-inner">
-                <a href="visualizer.html?template=hardtekk-mage" class="eyebrow-pill">
-                    <span class="pulse-dot"></span>
-                    <span>New in 12.0 — 2D Emotion AI Auto-Director, Rainy Window, Retro Cassette &amp; Club Laser Stage</span>
+                <a href="visualizer.html?template=edge-glow-slowed" class="eyebrow-pill">
+                    <span class="fx-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span>New — Edge Glow: the slowed + reverb edit look, plus 2D Emotion AI Auto-Director</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </a>
 
-                <h1>Turn any song into a <span class="gradient-text">4K music visualizer</span> in seconds.</h1>
+                <h1>Turn any song into a <span class="gradient-text fx-shimmer">4K music visualizer</span> in seconds.</h1>
 
                 <p class="lead">
                     Built for every genre — Lo-Fi, Hip-Hop &amp; Type-Beats, EDM, Synthwave, Pop, Indie, Podcasts, and Phonk. Pick a genre-matched visualizer, upload your audio and cover art, and export crisp 16:9 YouTube or 9:16 TikTok/Reels MP4 videos locally with zero watermarks.
                 </p>
 
                 <div class="hero-actions">
-                    <a href="visualizer.html" class="btn btn-primary btn-lg">
+                    <a href="visualizer.html" class="btn btn-primary btn-lg fx-beat">
                         <span>Launch Music Visualizer</span>
                     </a>
                     <a href="#templates" class="btn btn-secondary btn-lg">
@@ -253,6 +270,15 @@
                 </div>
             </div>
         </header>
+
+        <!-- GENRE MARQUEE -->
+        <div class="fx-marquee">
+            <p class="fx-sr">Made for Lo-Fi, Phonk, Slowed + Reverb, Synthwave, EDM, Hip-Hop, Dream Pop, Hardtekk, Brazilian Funk, Sad Piano, Type Beats and Podcasts.</p>
+            <div class="fx-marquee-track" aria-hidden="true">
+                <div class="fx-marquee-group"><span>Lo-Fi</span><i>✦</i><span>Phonk</span><i>✦</i><span>Slowed + Reverb</span><i>✦</i><span>Synthwave</span><i>✦</i><span>EDM</span><i>✦</i><span>Hip-Hop</span><i>✦</i><span>Dream Pop</span><i>✦</i><span>Hardtekk</span><i>✦</i><span>Brazilian Funk</span><i>✦</i><span>Sad Piano</span><i>✦</i><span>Type Beats</span><i>✦</i><span>Podcasts</span><i>✦</i></div>
+                <div class="fx-marquee-group"><span>Lo-Fi</span><i>✦</i><span>Phonk</span><i>✦</i><span>Slowed + Reverb</span><i>✦</i><span>Synthwave</span><i>✦</i><span>EDM</span><i>✦</i><span>Hip-Hop</span><i>✦</i><span>Dream Pop</span><i>✦</i><span>Hardtekk</span><i>✦</i><span>Brazilian Funk</span><i>✦</i><span>Sad Piano</span><i>✦</i><span>Type Beats</span><i>✦</i><span>Podcasts</span><i>✦</i></div>
+            </div>
+        </div>
 
         <!-- 1-CLICK TRENDING TEMPLATES SHOWCASE -->
         <section class="block" id="templates" style="padding-top: 20px;">
@@ -491,6 +517,8 @@
             </div>
         </section>
 
+        <div class="fx-divider" aria-hidden="true"><i></i></div>
+
         <!-- INTERACTIVE STUDIO SHOWCASE -->
         <aside class="wf-ad-section" aria-label="Advertisement">
             <div class="container"><div class="wf-ad wf-ad-banner" data-wf-ad="banner"></div></div>
@@ -547,6 +575,18 @@
                             </a>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATS STRIP -->
+        <section class="fx-stats" aria-label="WaveForge in numbers">
+            <div class="container">
+                <div class="fx-stats-grid reveal">
+                    <div class="fx-stat"><b data-count="13">13</b><span>visualizer engines</span></div>
+                    <div class="fx-stat"><b data-count="16">16</b><span>genre &amp; mood templates</span></div>
+                    <div class="fx-stat"><b>4K</b><span>MP4 export at 60 FPS</span></div>
+                    <div class="fx-stat"><b data-count="0" data-pre="$">$0</b><span>no watermark, no sign-up</span></div>
                 </div>
             </div>
         </section>
@@ -750,6 +790,8 @@
             </div>
         </section>
 
+        <div class="fx-divider" aria-hidden="true"><i></i></div>
+
         <!-- COMPARISON TABLE -->
         <aside class="wf-ad-section" aria-label="Advertisement">
             <div class="container"><div class="wf-ad wf-ad-native" data-wf-ad="native"></div></div>
@@ -759,7 +801,7 @@
             <div class="container">
                 <div class="section-head reveal">
                     <span class="eyebrow">Transparent Comparison</span>
-                    <h2>Why creators choose WaveForge Studio 12.0</h2>
+                    <h2>Why creators choose WaveForge Studio</h2>
                 </div>
 
                 <div class="compare-table-wrap reveal">
@@ -767,14 +809,14 @@
                         <thead>
                             <tr>
                                 <th>Capability</th>
-                                <th class="highlight-col">WaveForge Studio 12.0</th>
+                                <th class="highlight-col">WaveForge Studio</th>
                                 <th>Paid Cloud Visualizers</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td>Genre-Matched Music Presets</td>
-                                <td class="highlight-col"><strong>8 Presets (Lo-Fi, Hip-Hop, EDM, Synthwave, Phonk)</strong></td>
+                                <td class="highlight-col"><strong>16 one-click templates (Lo-Fi, Hip-Hop, EDM, Synthwave, Phonk, Slowed + Reverb…)</strong></td>
                                 <td>Manual complex keyframing required</td>
                             </tr>
                             <tr>
@@ -828,11 +870,13 @@
         </aside>
     </main>
 
+    <div class="fx-divider fx-divider-lg" aria-hidden="true"><i></i></div>
+
     <!-- FOOTER -->
     <footer class="footer">
         <div class="container">
             <div class="footer-bottom">
-                <p>© <span id="year">2026</span> WaveForge Studio 12.0. All rights reserved.</p>
+                <p>© <span id="year">2026</span> WaveForge Studio. All rights reserved.</p>
                 <div class="footer-bottom-links">
                     <a href="privacy.html">Privacy</a>
                     <a href="terms.html">Terms</a>
@@ -847,8 +891,9 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
     </button>
 
-    <script src="assets/js/landing.js?v=12.3.0"></script>
-    <script src="assets/js/ads.js?v=12.3.0" defer></script>
+    <script src="assets/js/landing.js?v=12.5.0"></script>
+    <script src="assets/js/landing-fx.js?v=12.5.0" defer></script>
+    <script src="assets/js/ads.js?v=12.5.0" defer></script>
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', function () {

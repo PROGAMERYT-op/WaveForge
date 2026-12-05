@@ -1,10 +1,50 @@
-# WaveForge Studio v12.3.0 — Emotion Studio
+# WaveForge Studio v12.5.0 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io/WaveForge/)**
 
 ---
+
+## What's New in v12.5.0
+
+### ✨ A premium, music-themed homepage (effects only, no sound)
+The homepage now looks and moves like music, with no audio and no extra waiting. Everything is decorative and the content is readable from the first frame.
+- **Living wave stage behind the hero.** Three glowing waveform ribbons drift across the bottom of the hero, and a 9-band equalizer bounces under them. Bass, mids and highs move at different rates, all locked to one 96 BPM tempo, and the whole stage gives a small "kick" on every beat.
+- **Floating glass chips** around the headline (large desktops only): "Emotion AI is listening" cycles through moods (Dreamy · 82 BPM, Phonk · 130 BPM, Slowed + Reverb · 68 BPM…), plus "Drop detected · 1:32", "4K · 60 FPS export" and "16 templates".
+- **Headline shimmer:** a light sweep runs across "music visualizer" every few seconds.
+- **Beat-pulse CTA:** "Launch Music Visualizer" glows on the beat, with a light sweep on hover.
+- **Mouse spotlight** in the hero that follows the cursor.
+- **Genre marquee** under the hero (Lo-Fi ✦ Phonk ✦ Slowed + Reverb ✦ Synthwave ✦ EDM ✦ Hip-Hop…) in alternating filled and outlined type.
+- **Waveform dividers** between sections, with a colour sweep running through the bars.
+- **Stats strip:** 13 visualizer engines · 16 genre & mood templates · 4K MP4 at 60 FPS · $0 (no watermark, no sign-up). The numbers count up as they scroll into view.
+- **Premium cards:** on hover, template and mode cards get a cursor spotlight, a spinning gradient border and a gentle 3D tilt.
+- Film-grain texture on capable devices, and the eyebrow pill now promotes the Edge Glow slowed + reverb template.
+
+### ⚡ Built to stay smooth on 4 GB laptops and phones
+- **The hero stage is pure CSS + SVG, with no canvas and no per-frame JavaScript.** Every looping animation uses only `transform`/`opacity`, so the GPU compositor runs it. A Chrome trace confirms all infinite animations are composited.
+- **Paused when off-screen:** the hero, marquee and dividers stop animating when you scroll past them.
+- **Card effects are created on first hover,** so scrolling never pays for them. They are never created on touch screens.
+- **Lite mode** (phones, ≤ 4 GB RAM or ≤ 4 CPU cores) runs fewer simultaneous animations (static chips, two ribbons, no grain).
+- CSS containment on the stage and chips. The mood text sits in a fixed-size box, so swapping it never re-lays-out the page.
+- `prefers-reduced-motion` turns every effect off.
+- The scroll-progress bar now animates with `transform` instead of `width` (no layout on scroll).
+
+| Benchmark (CPU slowed 4×, full-page scroll) | v12.3.0 | v12.5.0 |
+|---|---|---|
+| 4 GB laptop (lite) | 59.2 fps | 58.0–59.2 fps |
+| Desktop (rich) | 59.7 fps | 57.8–58.2 fps |
+| Phone (Pixel-size) | 58.6 fps | 58.0–58.8 fps |
+
+### 🧹 Text fixes
+- Page title, Open Graph and Twitter titles no longer mention an old version number.
+- The comparison table says "WaveForge Studio" and "16 one-click templates (Lo-Fi, Hip-Hop, EDM, Synthwave, Phonk, Slowed + Reverb…)" instead of the outdated "8 presets".
+- The footer copyright says "WaveForge Studio". The nav version chip says 12.5.
+
+### Housekeeping
+- New files: `assets/css/landing-fx.css`, `assets/js/landing-fx.js`, `assets/img/wave-divider.svg`, `assets/img/eq-bars.svg`. They are in the service-worker precache and in `deploy.sh`'s required-files check.
+- Version, service-worker cache (`waveforge-v12.5.0`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.5.0`. Homepage sitemap `lastmod` updated.
+- The studio, exports, presets, lyrics and ads are unchanged from v12.3.0. (v12.4.x were unreleased homepage experiments and were never published.)
 
 ## What's New in v12.3.0
 
@@ -152,7 +192,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.3.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.5.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
@@ -191,12 +231,13 @@ assets/
   js/webgl-fx.js      WebGL2 post-FX shaders
   js/ads.js           Adsterra ad manager (lazy slots, Smartlink, Social Bar switch)
   js/landing.js, legal.js
-  css/                app.css, landing.css, legal.css
+  js/landing-fx.js    Homepage premium effects (spotlight, mood chip, count-up, card hover, off-screen pausing)
+  css/                app.css, landing.css, landing-fx.css (homepage effects), legal.css
   manifest.json       PWA manifest
   audio/demo-track.wav
   audio/outro-cta.mp3 Voice + music for the export Ending CTA
   previews/           Hover-preview clips + stills for the homepage (<template-id>.mp4 / .webp)
-  img/                Icons, logo, social cards
+  img/                Icons, logo, social cards, wave-divider.svg + eq-bars.svg (homepage effect masks)
 Visualizers/          One file per visualization mode (see Visualizers/README.md)
 deploy.sh             1-command commit & push to GitHub Pages
 ```

@@ -82,9 +82,9 @@ a:focus-visible, button:focus-visible {
 
 /* SCROLL PROGRESS BAR */
 .scroll-progress {
-    position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; z-index: 120;
+    position: fixed; top: 0; left: 0; height: 2.5px; width: 100%; z-index: 120;
     background: linear-gradient(90deg, #a855f7, #00f2ff, #ec4899);
-    pointer-events: none; transition: width 0.08s linear;
+    pointer-events: none; transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.08s linear;
 }
 
 .ambient-glow { position: fixed; pointer-events: none; z-index: 0; filter: blur(130px); opacity: 0.26; border-radius: 50%; }

@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.3
+ * WaveForge Music Visualizer Studio v12.5
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -5601,7 +5601,7 @@
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v12.3.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.5.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

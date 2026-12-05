@@ -1,0 +1,217 @@
+/* ==========================================================================
+   WaveForge homepage premium effects (v12.5.0) — music-themed, no audio.
+   Performance rules: everything that moves uses transform / opacity (GPU),
+   infinite animations pause when off-screen, and everything is static with
+   "reduce motion". The hero canvas is drawn by landing-fx.js.
+   ========================================================================== */
+
+:root { --fx-beat: 625ms; /* 96 BPM — every beat-synced effect shares this tempo */ }
+html[data-theme="dark"] { --fx-wave-dim: rgba(255, 255, 255, .09); --fx-chip-bg: rgba(17, 17, 24, .78); --fx-chip-br: rgba(255, 255, 255, .12); }
+html[data-theme="light"] { --fx-wave-dim: rgba(15, 23, 42, .1); --fx-chip-bg: rgba(255, 255, 255, .86); --fx-chip-br: rgba(15, 23, 42, .12); }
+
+.fx-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- HERO STAGE ---------- */
+.fx-hero { position: relative; overflow: hidden; padding-bottom: 200px; isolation: isolate; }
+.fx-hero .hero-inner { position: relative; z-index: 2; }
+/* The "stage": SVG wave ribbons + equalizer bands, animated only with CSS transforms,
+   so the GPU compositor runs them with zero JavaScript or repainting per frame. */
+html[data-theme="dark"] { --fx-c1: #818cf8; --fx-c2: #a855f7; --fx-c3: #22d3ee; --fx-c4: #ec4899; --fx-rib-core: .85; --fx-rib-glow: .16; }
+html[data-theme="light"] { --fx-c1: #7c3aed; --fx-c2: #0891b2; --fx-c3: #db2777; --fx-c4: #6366f1; --fx-rib-core: .6; --fx-rib-glow: .1; }
+.fx-stage { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; z-index: 0; pointer-events: none; contain: strict; }
+.fx-ribbons {
+    position: absolute; left: 0; right: 0; bottom: 40px; height: 150px; overflow: hidden; transform-origin: 50% 55%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    animation: fxKick var(--fx-beat) cubic-bezier(.2, .8, .3, 1) infinite;
+}
+.fx-rib { position: absolute; left: 0; top: 0; width: 200%; height: 100%; overflow: visible; will-change: transform; animation: fxRibMove 24s linear infinite; }
+.fx-rib.r2 { animation-duration: 33s; animation-direction: reverse; }
+.fx-rib.r3 { animation-duration: 43s; }
+.fx-rib use { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.fx-rib .glow { stroke-width: 7px; opacity: var(--fx-rib-glow); }
+.fx-rib .core { stroke-width: 1.8px; opacity: var(--fx-rib-core); }
+@keyframes fxRibMove { to { transform: translate3d(-50%, 0, 0); } }
+@keyframes fxKick { 0% { transform: scaleY(1.22); } 30% { transform: scaleY(.93); } 100% { transform: scaleY(1); } }
+.fx-eqh {
+    position: absolute; left: 3%; right: 3%; bottom: 34px; height: 78px; display: flex;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.fx-eqh span {
+    flex: 1; height: 100%; transform-origin: 50% 100%; will-change: transform;
+    background: linear-gradient(to top, rgba(99, 102, 241, .06), rgba(129, 140, 248, .26) 55%, rgba(192, 132, 252, .6));
+    -webkit-mask: url("../img/eq-bars.svg") calc(var(--o) * -1px) 100% / 960px 100% repeat-x;
+    mask: url("../img/eq-bars.svg") calc(var(--o) * -1px) 100% / 960px 100% repeat-x;
+    animation: fxBand var(--fx-beat) cubic-bezier(.15, .8, .3, 1) infinite;
+}
+[data-theme="light"] .fx-eqh span { background: linear-gradient(to top, rgba(124, 58, 237, .05), rgba(124, 58, 237, .18) 55%, rgba(219, 39, 119, .4)); }
+.fx-eqh .bass { animation-name: fxBass; }
+.fx-eqh .lo { animation-name: fxBass; animation-delay: calc(var(--fx-beat) * -.06); }
+.fx-eqh .mid { animation-name: fxMid; animation-duration: calc(var(--fx-beat) * 2); }
+.fx-eqh .hm { animation-name: fxMid; animation-duration: calc(var(--fx-beat) * 2); animation-delay: calc(var(--fx-beat) * -.5); }
+.fx-eqh .hi { animation-name: fxHi; animation-duration: calc(var(--fx-beat) / 2); }
+@keyframes fxBass { 0% { transform: scaleY(1); } 35% { transform: scaleY(.5); } 100% { transform: scaleY(.34); } }
+@keyframes fxMid { 0% { transform: scaleY(.45); } 25% { transform: scaleY(.85); } 50% { transform: scaleY(.4); } 75% { transform: scaleY(.7); } 100% { transform: scaleY(.45); } }
+@keyframes fxHi { 0% { transform: scaleY(.55); } 40% { transform: scaleY(.25); } 100% { transform: scaleY(.5); } }
+@keyframes fxBand { 0% { transform: scaleY(.9); } 100% { transform: scaleY(.4); } }
+.fx-hero::after { /* soft fade into the next section */
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 1; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+}
+.fx-spotlight {
+    position: absolute; left: 0; top: 0; width: 720px; height: 720px; margin: -360px 0 0 -360px; z-index: 0; pointer-events: none;
+    border-radius: 50%; opacity: 0; transition: opacity .6s ease; will-change: transform;
+    background: radial-gradient(circle, rgba(129, 140, 248, .16) 0%, rgba(168, 85, 247, .07) 35%, transparent 65%);
+}
+[data-theme="light"] .fx-spotlight { background: radial-gradient(circle, rgba(124, 58, 237, .1) 0%, rgba(8, 145, 178, .05) 35%, transparent 65%); }
+.fx-hero.fx-pointer .fx-spotlight { opacity: 1; }
+
+/* Headline shimmer: a light sweep every 7 s, then holds still (no repaint while idle) */
+.fx-shimmer {
+    background-image: linear-gradient(110deg, #ffffff 0%, #a5b4fc 30%, #818cf8 42%, #e9d5ff 50%, #818cf8 58%, #a5b4fc 70%, #c4b5fd 100%) !important;
+    background-size: 240% 100% !important; background-position: 0% 0;
+}
+/* the sweep itself is started every few seconds by landing-fx.js (nothing runs in between) */
+.fx-shimmer.fx-sweep { animation: fxShimmer 1.7s cubic-bezier(.45, 0, .2, 1) 1; }
+[data-theme="light"] .fx-shimmer {
+    background-image: linear-gradient(110deg, #7c3aed 0%, #6366f1 30%, #0891b2 42%, #f0abfc 50%, #0891b2 58%, #7c3aed 70%, #db2777 100%) !important;
+}
+@keyframes fxShimmer { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+/* Mini equalizer icon (eyebrow pill, chips) */
+.fx-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
+.fx-eq i { display: block; width: 3px; height: 100%; border-radius: 2px; background: linear-gradient(to top, #818cf8, #22d3ee); transform-origin: 50% 100%; animation: fxEq var(--fx-beat) ease-in-out infinite; }
+.fx-eq i:nth-child(2) { animation-delay: calc(var(--fx-beat) * -.25); animation-duration: calc(var(--fx-beat) * 2); }
+.fx-eq i:nth-child(3) { animation-delay: calc(var(--fx-beat) * -.6); }
+.fx-eq i:nth-child(4) { animation-delay: calc(var(--fx-beat) * -.4); animation-duration: calc(var(--fx-beat) * 1.5); }
+@keyframes fxEq { 0%, 100% { transform: scaleY(.3); } 18% { transform: scaleY(1); } 55% { transform: scaleY(.55); } }
+
+/* Primary CTA: beat-pulse ring + light sweep on hover */
+.fx-beat { position: relative; isolation: isolate; overflow: visible; }
+.fx-beat::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    box-shadow: 0 0 0 1.5px rgba(165, 180, 252, .7), 0 0 26px 4px rgba(129, 140, 248, .55);
+    animation: fxRing var(--fx-beat) cubic-bezier(.2, .7, .3, 1) infinite;
+}
+@keyframes fxRing { 0% { transform: scale(1); opacity: .9; } 80%, 100% { transform: scale(1.07, 1.22); opacity: 0; } }
+.fx-beat > span { position: relative; z-index: 1; }
+.fx-beat::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; overflow: hidden;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%);
+    background-size: 250% 100%; background-position: 120% 0; transition: background-position .7s ease;
+}
+.fx-beat:hover::before { background-position: -20% 0; }
+
+/* Floating glass "now playing" chips (desktop only) */
+.fx-chips { position: absolute; inset: 0; z-index: 1; pointer-events: none; contain: strict; }
+.fx-chip {
+    position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px;
+    background: var(--fx-chip-bg); border: 1px solid var(--fx-chip-br); box-shadow: 0 14px 40px rgba(0, 0, 0, .28);
+    font-size: .78rem; line-height: 1.25; color: var(--text); text-align: left; white-space: nowrap;
+    animation: fxFloat 7s ease-in-out infinite; contain: layout style paint;
+}
+.fx-chip b { display: block; font-weight: 700; font-size: .8rem; }
+/* fixed-size box so swapping the mood text never re-lays-out the chip */
+.fx-chip em { display: block; font-style: normal; color: var(--text-muted); font-size: .74rem; }
+.fx-chip em[data-fx-mood] { width: 24ch; height: 1.25em; overflow: hidden; contain: strict; transition: opacity .35s ease; will-change: opacity; }
+.fx-chip em.fx-swap { opacity: 0; }
+.fx-chip .fx-ico { font-size: 1.05rem; line-height: 1; }
+.fx-chip.c1 { left: max(2vw, calc(50% - 640px)); top: 120px; }
+.fx-chip.c2 { right: max(2vw, calc(50% - 640px)); top: 170px; animation-delay: -2.2s; }
+.fx-chip.c3 { left: max(3vw, calc(50% - 600px)); top: 330px; animation-delay: -4.1s; }
+.fx-chip.c4 { right: max(3vw, calc(50% - 610px)); top: 360px; animation-delay: -5.6s; }
+@keyframes fxFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -10px, 0); } }
+@media (max-width: 1180px) { .fx-chips { display: none; } }
+
+/* ---------- GENRE MARQUEE ---------- */
+.fx-marquee {
+    position: relative; overflow: hidden; padding: 6px 0 26px; user-select: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.fx-marquee-track { display: flex; width: max-content; animation: fxMarquee 46s linear infinite; will-change: transform; }
+.fx-marquee-group { display: flex; align-items: center; flex: none; }
+.fx-marquee-group span {
+    font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem, 3.4vw, 2.6rem); letter-spacing: -.02em;
+    padding: 0 .55em; color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--text) 38%, transparent);
+}
+.fx-marquee-group span:nth-child(4n+1) { color: var(--text); -webkit-text-stroke: 0; opacity: .92; }
+.fx-marquee-group i { font-style: normal; color: #a855f7; font-size: clamp(.9rem, 1.8vw, 1.3rem); }
+@keyframes fxMarquee { to { transform: translate3d(-50%, 0, 0); } }
+
+/* ---------- WAVEFORM DIVIDERS (static shape + a travelling "playhead" light) ---------- */
+.fx-divider {
+    position: relative; width: min(1180px, 92%); aspect-ratio: 15 / 1; max-height: 64px; margin: 8px auto; overflow: hidden;
+    -webkit-mask: url("../img/wave-divider.svg") center / 100% 100% no-repeat; mask: url("../img/wave-divider.svg") center / 100% 100% no-repeat;
+    background: var(--fx-wave-dim);
+}
+.fx-divider i {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 34%; will-change: transform;
+    background: linear-gradient(90deg, transparent, #6366f1 30%, #a855f7 50%, #22d3ee 70%, transparent);
+    animation: fxSweep 6.5s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+.fx-divider-lg { max-height: 110px; aspect-ratio: 11 / 1; margin: 24px auto 0; }
+@keyframes fxSweep { from { transform: translate3d(-110%, 0, 0); } to { transform: translate3d(310%, 0, 0); } }
+
+/* ---------- STATS STRIP ---------- */
+.fx-stats { padding: 12px 0 40px; }
+.fx-stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; border-radius: 20px;
+    background: var(--border); border: 1px solid var(--border);
+}
+.fx-stat { background: var(--surface-solid); padding: 26px 22px; text-align: center; position: relative; }
+.fx-stat b {
+    display: block; font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1;
+    letter-spacing: -.03em; font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, var(--text) 10%, #a5b4fc 60%, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+[data-theme="light"] .fx-stat b { background-image: linear-gradient(135deg, #0f172a 10%, #7c3aed 60%, #db2777); }
+.fx-stat span { display: block; margin-top: 8px; font-size: .84rem; color: var(--text-muted); }
+@media (max-width: 760px) { .fx-stats-grid { grid-template-columns: repeat(2, 1fr); } .fx-stat { padding: 20px 14px; } }
+
+/* ---------- PREMIUM CARDS: cursor spotlight, animated glow border, 3D tilt ---------- */
+@property --fx-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.fx-card { position: relative; }
+.fx-card::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0;
+    transition: opacity .35s ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c, #a855f7) 16%, transparent), transparent 55%);
+}
+.fx-card::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none; z-index: 4; opacity: 0;
+    background: conic-gradient(from var(--fx-a), transparent 0 55%, var(--c, #a855f7) 70%, #22d3ee 82%, transparent 95%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    transition: opacity .35s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .fx-card:hover::after, .fx-card:hover::before { opacity: 1; }
+    .fx-card:hover::before { animation: fxSpin 3.2s linear infinite; }
+    .fx-tilt:hover { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); }
+}
+@keyframes fxSpin { to { --fx-a: 360deg; } }
+
+/* ---------- GRAIN (desktop, not in lite mode) ---------- */
+html.fx-rich body::before {
+    content: ''; position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: .045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="light"] body::before { opacity: .03 !important; filter: invert(1); }
+
+/* ---------- pause infinite animations when off-screen ---------- */
+.fx-off, .fx-off *, .fx-off::before, .fx-off::after, .fx-off *::before, .fx-off *::after { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-shimmer, .fx-eq i, .fx-beat::after, .fx-chip, .fx-marquee-track, .fx-divider i, .fx-card::before,
+    .fx-ribbons, .fx-rib, .fx-eqh span { animation: none !important; }
+    .fx-eqh span { transform: scaleY(.6); }
+    .fx-eq i { transform: scaleY(.7); }
+    .fx-divider i { transform: translate3d(100%, 0, 0); }
+    .fx-tilt:hover { transform: translateY(-4px) !important; }
+    .fx-spotlight { display: none; }
+}
+
+/* Lite devices (phones, <=4 GB RAM, <=4 cores): fewer simultaneous animations */
+html.fx-lite .fx-chip { animation: none; }
+html.fx-lite .fx-rib.r3 { display: none; }

@@ -54,7 +54,7 @@
         const scrollTop = window.scrollY || document.documentElement.scrollTop;
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         if (scrollProgress) {
-            scrollProgress.style.width = Math.min(100, (scrollTop / maxScroll) * 100) + '%';
+            scrollProgress.style.transform = 'scaleX(' + Math.min(1, scrollTop / maxScroll).toFixed(4) + ')';
         }
         if (backToTop) {
             backToTop.classList.toggle('visible', scrollTop > 420);
