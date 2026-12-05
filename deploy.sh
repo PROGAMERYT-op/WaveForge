@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================================
-# WaveForge Studio v12.5.0 Emotion Studio — 1-Command GitHub Pages Deploy
+# WaveForge Studio v12.7.0 Emotion Studio — 1-Command GitHub Pages Deploy
 # Usage (inside your cloned WaveForge repo, e.g. GitHub Codespaces):
-#   unzip -o WaveForge-v12.5.0-EmotionStudio.zip && bash deploy.sh
+#   unzip -o WaveForge-v12.7.0-EmotionStudio.zip && bash deploy.sh
 # ============================================================================
 set -euo pipefail
 
-VERSION="v12.5.0"
+VERSION="v12.7.0"
 echo "🎵 Starting WaveForge Studio $VERSION deployment..."
 
 # If the ZIP was extracted into a sub-folder of the repo, copy files up to the repo root
@@ -39,7 +39,7 @@ REQUIRED=(
     index.html visualizer.html privacy.html terms.html sw.js sitemap.xml robots.txt
     assets/manifest.json
     assets/css/app.css assets/css/landing.css assets/css/landing-fx.css assets/css/legal.css
-    assets/js/app.js assets/js/ads.js assets/js/lyrics.js assets/js/webgl-fx.js assets/js/landing.js assets/js/landing-fx.js assets/js/legal.js
+    assets/js/app.js assets/js/song-analyzer.js assets/js/ads.js assets/js/lyrics.js assets/js/webgl-fx.js assets/js/landing.js assets/js/landing-fx.js assets/js/legal.js
     Visualizers/bars.js Visualizers/wave.js Visualizers/vinyl.js Visualizers/particles.js Visualizers/edge.js
     Visualizers/rainy.js Visualizers/cassette.js Visualizers/lasers.js Visualizers/terrain.js
     Visualizers/tunnel.js Visualizers/aurora.js Visualizers/synthwave.js Visualizers/phonk.js
@@ -59,7 +59,7 @@ git add -A
 if git diff --cached --quiet; then
     echo "ℹ️ No file changes detected to commit."
 else
-    COMMIT_MSG="feat($VERSION): premium music-themed homepage effects (CSS/GPU wave stage, beat-synced EQ, genre marquee, stats), lighter scroll progress"
+    COMMIT_MSG="feat($VERSION): Hardtekk Phonk handheld phone camera that moves with the song (section speed, bar re-framing, beat rocking, drop whips) + intro synced to drops up to 8 s; includes v12.6 AI Song Director"
     echo "📝 Committing: $COMMIT_MSG"
     git commit -m "$COMMIT_MSG"
     BRANCH=$(git rev-parse --abbrev-ref HEAD)

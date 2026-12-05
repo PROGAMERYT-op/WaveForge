@@ -3,7 +3,7 @@
 <head>
     <script>
         (function () {
-            var VER = '12.5.0';
+            var VER = '12.7.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -72,7 +72,7 @@
             "url": "https://progameryt-op.github.io/WaveForge/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.5.0",
+            "softwareVersion": "12.7.0",
             "isAccessibleForFree": true,
             "image": "https://progameryt-op.github.io/WaveForge/assets/img/og-image.png",
             "offers": {
@@ -108,7 +108,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.5.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.7.0">
 
     <!-- Fast WebCodecs export: mp4-muxer -->
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js" crossorigin="anonymous"></script>
@@ -196,6 +196,20 @@
     </div>
 
     <!-- TRENDING TEMPLATES GALLERY MODAL / BOTTOM SHEET -->
+    <div id="ai-report-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ai-report-title">
+        <div class="modal interactive ai-report" style="max-width: 820px;">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="modal-header">
+                <div>
+                    <span class="modal-eyebrow">AI SONG REPORT · ANALYZED ON YOUR DEVICE</span>
+                    <h2 id="ai-report-title">Your Song</h2>
+                </div>
+                <button type="button" id="btn-close-ai-report" class="close-icon-btn" aria-label="Close AI song report">✕</button>
+            </div>
+            <div id="ai-report-body" class="ai-report-body"></div>
+        </div>
+    </div>
+
     <div id="templates-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="templates-title">
         <div class="modal interactive" style="max-width: 780px;">
             <div class="sheet-handle" aria-hidden="true"></div>
@@ -263,7 +277,8 @@
                             <span class="status-dot" id="status-dot"></span>
                             <span id="status-text">Ready</span>
                         </span>
-                        <span class="status-pill mono-pill bpm-pill hidden" id="bpm-badge" title="Predicted BPM & detected drops">⚡ -- BPM</span>
+                        <span class="status-pill mono-pill bpm-pill hidden" id="bpm-badge" role="button" tabindex="0" title="Predicted BPM & detected drops">⚡ -- BPM</span>
+                        <span class="status-pill section-chip hidden" id="ai-section-chip" aria-live="polite" title="Current song section (AI)"></span>
                         <span class="status-pill mono-pill desktop-only-pill" id="fps-display">60 FPS</span>
                         <button type="button" class="status-pill mode-indicator-btn" id="top-mode-pill" title="Switch visualization mode (M)">
                             <span class="mode-name" id="mode-name">Hardtekk Phonk</span>
@@ -555,7 +570,19 @@
                     </div>
                     <div class="control-row" id="row-phonk-intro-dur">
                         <label for="set-phonk-intro-dur">Intro Beat-Drop Time</label>
-                        <input type="range" id="set-phonk-intro-dur" min="0" max="6" step="0.5" value="3.5" data-unit="s">
+                        <input type="range" id="set-phonk-intro-dur" min="0" max="8" step="0.5" value="3.5" data-unit="s">
+                    </div>
+
+                    <div class="control-row toggle-row">
+                        <label for="set-handheld">📱 Handheld Phone Camera (moves with the song)</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="set-handheld" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-row" id="row-handheld-int">
+                        <label for="set-handheld-int">Handheld Motion Strength</label>
+                        <input type="range" id="set-handheld-int" min="0" max="2" step="0.1" value="1" data-unit="×">
                     </div>
 
                     <div class="control-row toggle-row">
@@ -607,14 +634,23 @@
             <!-- TAB 2: VISUALS & PREDICTIVE CHOREOGRAPHY -->
             <div class="settings-pane" id="tab-visuals" role="tabpanel">
                 <div class="settings-group">
-                    <h3>Music Style Adaptation</h3>
+                    <h3>🧠 AI Auto-Director</h3>
                     <div class="control-row toggle-row">
-                        <label for="set-auto-style">Auto-Detect Music Style on Upload</label>
+                        <label for="set-auto-style">AI picks the look &amp; tunes every setting for each song</label>
                         <label class="toggle-switch">
                             <input type="checkbox" id="set-auto-style" checked>
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
+                    <div class="control-row toggle-row">
+                        <label for="set-ai-live">🎬 Live section direction (calm verses, bigger drops)</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="set-ai-live" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <button type="button" class="ai-report-open-btn" id="btn-open-ai-report" disabled>📊 Open AI Song Report</button>
+                    <p class="setting-hint ai-hint">Picking a template, style or visualizer yourself locks your look. The AI then only tunes timing and reactivity.</p>
                     <div class="style-picker-grid" style="margin-top:8px;" role="group" aria-label="Switch music style preset">
                         <button type="button" class="style-pill" data-style="sad-lofi">Sad Lo-Fi</button>
                         <button type="button" class="style-pill" data-style="lofi">Vinyl Lo-Fi</button>
@@ -873,7 +909,7 @@
             </div>
 
             <div class="version-info">
-                WaveForge Studio v12.0 • Free All-Genre Music Visualizer • 13 Engines • 4K MP4<br>
+                WaveForge Studio v12.7 • Free All-Genre Music Visualizer • 13 Engines • 4K MP4<br>
                 <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
                 <a href="index.html">Back to Home</a>
             </div>
@@ -1100,24 +1136,24 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.5.0"></script>
-    <script src="Visualizers/wave.js?v=12.5.0"></script>
-    <script src="Visualizers/vinyl.js?v=12.5.0"></script>
-    <script src="Visualizers/particles.js?v=12.5.0"></script>
-    <script src="Visualizers/edge.js?v=12.5.0"></script>
-    <script src="Visualizers/rainy.js?v=12.5.0"></script>
-    <script src="Visualizers/cassette.js?v=12.5.0"></script>
-    <script src="Visualizers/lasers.js?v=12.5.0"></script>
-    <script src="Visualizers/terrain.js?v=12.5.0"></script>
-    <script src="Visualizers/tunnel.js?v=12.5.0"></script>
-    <script src="Visualizers/aurora.js?v=12.5.0"></script>
-    <script src="Visualizers/synthwave.js?v=12.5.0"></script>
-    <script src="Visualizers/phonk.js?v=12.5.0"></script>
+    <script src="Visualizers/bars.js?v=12.7.0"></script>
+    <script src="Visualizers/wave.js?v=12.7.0"></script>
+    <script src="Visualizers/vinyl.js?v=12.7.0"></script>
+    <script src="Visualizers/particles.js?v=12.7.0"></script>
+    <script src="Visualizers/edge.js?v=12.7.0"></script>
+    <script src="Visualizers/rainy.js?v=12.7.0"></script>
+    <script src="Visualizers/cassette.js?v=12.7.0"></script>
+    <script src="Visualizers/lasers.js?v=12.7.0"></script>
+    <script src="Visualizers/terrain.js?v=12.7.0"></script>
+    <script src="Visualizers/tunnel.js?v=12.7.0"></script>
+    <script src="Visualizers/aurora.js?v=12.7.0"></script>
+    <script src="Visualizers/synthwave.js?v=12.7.0"></script>
+    <script src="Visualizers/phonk.js?v=12.7.0"></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.5.0"></script>
-    <script src="assets/js/webgl-fx.js?v=12.5.0"></script>
-    <script src="assets/js/lyrics.js?v=12.5.0"></script>
-    <script src="assets/js/app.js?v=12.5.0"></script>
+    <script src="assets/js/ads.js?v=12.7.0"></script>
+    <script src="assets/js/webgl-fx.js?v=12.7.0"></script>
+    <script src="assets/js/lyrics.js?v=12.7.0"></script>
+    <script src="assets/js/app.js?v=12.7.0"></script>
 </body>
 </html>

@@ -234,6 +234,167 @@
         ctx.restore();
     }
 
+    // ------------------------------------------------------------------
+    // HANDHELD PHONE CAMERA (v12.7): constant "someone filming the screen with a phone" motion.
+    // Speed & direction follow the song: slow drift in intros and breakdowns, speeding up through
+    // build-ups, rocking to the beat in drops, a new framing every few bars and a whip on every drop.
+    // It is a pure function of song time, so preview and export match frame for frame.
+    // ------------------------------------------------------------------
+    const HH_SPEED = { intro: 0.55, verse: 0.95, build: 1.0, drop: 2.5, chorus: 1.8, peak: 2.2, breakdown: 0.45, bridge: 0.7, outro: 0.5, main: 1.2, talk: 0.6, flow: 0.8 };
+    const HH_AMP = { intro: 0.75, verse: 0.9, build: 1.0, drop: 1.25, chorus: 1.1, peak: 1.2, breakdown: 0.7, bridge: 0.8, outro: 0.7, main: 1.0, talk: 0.7, flow: 0.85 };
+    const HH_ROCK = { drop: 1, chorus: 0.85, peak: 1, main: 0.45, verse: 0.3, bridge: 0.15 };
+    const HH_BARS = { drop: 2, chorus: 2, peak: 2, build: 2 }; // bars between re-frames (others: 4)
+    const hhCache = { ai: null, prof: null };
+
+    function hash01(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    function smooth01(x) { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); }
+    function lastIndexAtOrBefore(arr, t, key) {
+        let lo = 0, hi = arr.length - 1, ans = -1;
+        while (lo <= hi) { const mid = (lo + hi) >> 1; const v = key ? arr[mid][key] : arr[mid]; if (v <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+        return ans;
+    }
+
+    function buildHandheldProfile(ai) {
+        const rate = 30;
+        const dur = Math.max(1, ai.duration || 1);
+        const n = Math.ceil(dur * rate) + 2;
+        const sp = new Float32Array(n).fill(1.1), am = new Float32Array(n).fill(1), rk = new Float32Array(n);
+        const secs = ai.sections || [];
+        secs.forEach((sec) => {
+            const a = Math.max(0, Math.floor(sec.start * rate)), b = Math.min(n, Math.ceil(sec.end * rate));
+            for (let i = a; i < b; i++) {
+                const p = (i - a) / Math.max(1, b - a);
+                if (sec.type === 'build') { sp[i] = 0.9 + 1.25 * Math.pow(p, 1.5); am[i] = 0.9 + 0.35 * p; rk[i] = 0.7 * p; }
+                else { sp[i] = HH_SPEED[sec.type] || 1.1; am[i] = HH_AMP[sec.type] || 1; rk[i] = HH_ROCK[sec.type] || 0; }
+            }
+        });
+        // louder moments move a little faster
+        const tl = ai.timeline;
+        if (tl && tl.energy && tl.energy.length) {
+            let mx = 0; for (const v of tl.energy) if (v > mx) mx = v;
+            for (let i = 0; i < n; i++) { const e = tl.energy[Math.min(tl.energy.length - 1, Math.floor(i / rate / (tl.step || 0.25)))] / (mx || 1); sp[i] *= 0.75 + 0.5 * e; }
+        }
+        // ~0.5 s forward/backward smoothing so changes feel human, not switched
+        const k = 1 - Math.exp(-1 / (rate * 0.5));
+        [sp, am, rk].forEach((arr) => {
+            let v = arr[0]; for (let i = 0; i < n; i++) { v += (arr[i] - v) * k; arr[i] = v; }
+            v = arr[n - 1]; for (let i = n - 1; i >= 0; i--) { v += (arr[i] - v) * k; arr[i] = v; }
+        });
+        const phase = new Float32Array(n);
+        let ph = 0; for (let i = 0; i < n; i++) { phase[i] = ph; ph += sp[i] / rate; }
+
+        // Re-frame points: every 2 bars in drops/choruses/builds, every 4 bars elsewhere, and on every new section
+        const secAt = (t) => secs.find((q) => t >= q.start && t < q.end) || null;
+        const downs = (ai.tempo && ai.tempo.downbeats) || [];
+        const keyT = [0];
+        if (downs.length >= 2) {
+            let lastSec = null, bar = 0;
+            downs.forEach((d) => {
+                const q = secAt(d);
+                if (q !== lastSec) { lastSec = q; bar = 0; if (d - keyT[keyT.length - 1] > 1.2) keyT.push(d); return; }
+                bar++;
+                if (bar % (HH_BARS[q && q.type] || 4) === 0 && d - keyT[keyT.length - 1] > 1.2) keyT.push(d);
+            });
+        } else {
+            for (let t = 6; t < dur; t += 6) keyT.push(t);
+        }
+        // Each new framing heads the other way horizontally, so the phone visibly changes direction
+        let prevX = 0;
+        const targets = keyT.map((t, i) => {
+            if (i === 0) return { t, x: 0, y: 0, r: 0, ease: 2 };
+            const q = secAt(t);
+            const fast = q && ['drop', 'chorus', 'peak'].includes(q.type);
+            const x = (0.45 + 0.55 * hash01(i)) * (prevX > 0 ? -1 : 1);
+            prevX = x;
+            return { t, x, y: hash01(i + 50) * 2 - 1, r: hash01(i + 99) * 2 - 1, ease: fast ? 0.7 : (q && q.type === 'breakdown' ? 3 : 1.8) };
+        });
+        return { rate, n, sp, am, rk, phase, targets };
+    }
+
+    function handheldCamera(state, config, s, t, w, h, playing, kickEnv) {
+        const inten = typeof config.handheldIntensity === 'number' ? config.handheldIntensity : 1;
+        if (config.handheldCam === false || !(inten > 0)) return null;
+        const md = Math.min(w, h);
+        const aspect = Math.max(w, h) / md;
+        let x = 0, y = 0, r = 0, z = 0;
+        let amp = 1, rock = 0, whip = 0;
+        if (!playing) {
+            // Paused: a slow breathing drift, like a phone held still
+            x = Math.sin(t * 0.37) * 0.006 + Math.sin(t * 0.83 + 1) * 0.003;
+            y = Math.cos(t * 0.29) * 0.005;
+            r = Math.sin(t * 0.21) * 0.004;
+            amp = 0.6;
+        } else {
+            const ai = state.songAI;
+            let prof = null;
+            if (ai && ai.sections && ai.duration > 0) {
+                if (hhCache.ai !== ai) { hhCache.ai = ai; hhCache.prof = buildHandheldProfile(ai); }
+                prof = hhCache.prof;
+            }
+            let P;
+            if (prof) {
+                const f = Math.max(0, Math.min(prof.n - 1, s * prof.rate));
+                const i0 = Math.floor(f), i1 = Math.min(prof.n - 1, i0 + 1), fr = f - i0;
+                P = prof.phase[i0] + (prof.phase[i1] - prof.phase[i0]) * fr;
+                amp = prof.am[i0] + (prof.am[i1] - prof.am[i0]) * fr;
+                rock = prof.rk[i0] + (prof.rk[i1] - prof.rk[i0]) * fr;
+            } else {
+                P = s * 1.3; // no song map yet (e.g. microphone): steady handheld drift
+            }
+            // 1. Wandering sway (incommensurate sines, so it never visibly repeats)
+            x += amp * (0.008 * Math.sin(P * 0.83 + 0.4) + 0.0045 * Math.sin(P * 1.71 + 2.1) + 0.002 * Math.sin(P * 3.9 + 0.7));
+            y += amp * (0.007 * Math.sin(P * 0.67 + 1.3) + 0.004 * Math.sin(P * 1.93 + 0.2) + 0.0015 * Math.sin(P * 4.3 + 2.9));
+            r += amp * (0.007 * Math.sin(P * 0.51 + 0.9) + 0.003 * Math.sin(P * 1.37 + 1.7));
+            // 2. New framing every few bars, eased like a real hand
+            if (prof && prof.targets.length) {
+                const k = lastIndexAtOrBefore(prof.targets, s, 't');
+                if (k >= 0) {
+                    const cur = prof.targets[k], prev = prof.targets[Math.max(0, k - 1)];
+                    const e = k === 0 ? 1 : smooth01((s - cur.t) / cur.ease);
+                    const fx = prev.x + (cur.x - prev.x) * e, fy = prev.y + (cur.y - prev.y) * e, frr = prev.r + (cur.r - prev.r) * e;
+                    x += amp * 0.012 * fx; y += amp * 0.008 * fy; r += amp * 0.006 * frr;
+                }
+            }
+            // 3. Rocking to the beat: sways left/right on alternate beats with a small dip on each hit
+            const beats = ai && ai.tempo && ai.tempo.beats;
+            if (beats && beats.length > 1) {
+                const k = lastIndexAtOrBefore(beats, s);
+                if (k >= 0 && k < beats.length - 1) {
+                    const bp = (s - beats[k]) / Math.max(0.2, beats[k + 1] - beats[k]);
+                    const sway = Math.sin(Math.PI * (k + bp));
+                    x += rock * 0.006 * sway;
+                    r += rock * 0.008 * Math.sin(Math.PI * (k + bp) + 0.6);
+                    y += (0.0015 + rock * 0.004) * Math.exp(-(s - beats[k]) / 0.09);
+                }
+            } else if (kickEnv > 0) {
+                y += 0.003 * Math.min(1, kickEnv);
+            }
+            // 4. Whip on every drop: the "phone" jerks and re-centres
+            const drops = state.predDrops || [];
+            for (let i = 0; i < drops.length; i++) {
+                const age = s - drops[i];
+                if (age < 0 || age > 1) continue;
+                const dir = hash01(Math.round(drops[i] * 10)) > 0.5 ? 1 : -1;
+                const env = Math.exp(-age / 0.22);
+                r += dir * 0.03 * env * Math.cos(age * 14);
+                x += dir * 0.016 * Math.exp(-age / 0.18) * Math.cos(age * 11);
+                z += 0.035 * env;
+                whip = Math.max(whip, env);
+            }
+            // 5. Fine hand tremor
+            const trem = 0.0009 * (0.6 + Math.min(1, kickEnv) * 0.6);
+            x += trem * (Math.sin(s * 31.7) + 0.6 * Math.sin(s * 57.3 + 1.1));
+            y += trem * (Math.sin(s * 27.1 + 0.5) + 0.6 * Math.sin(s * 49.9 + 2.3));
+        }
+        x *= inten; y *= inten; r *= inten; z *= inten;
+        // Steady overscan from the largest possible move in this part of the song, so the frame edges never show
+        const bx = (0.0145 + 0.012) * amp + 0.006 * rock + 0.016 * whip + 0.003;
+        const by = (0.0125 + 0.008) * amp + 0.0055 * rock + 0.002;
+        const br = (0.010 + 0.006) * amp + 0.008 * rock + 0.03 * whip;
+        const over = 1 + inten * (2 * Math.max(bx * md / w, by * md / h) + br * aspect) + z + 0.004;
+        return { x: x * md, y: y * md, r, s: over };
+    }
+
     registry[12] = {
         name: 'Hardtekk Phonk',
         icon: '😈',
@@ -260,7 +421,13 @@
                 let bassNow = 0;
                 for (let i = 3; i < Math.min(18, freqData.length); i++) bassNow += freqData[i];
                 bassNow = (bassNow / 15) / 255;
+                const hhI = handheldCamera(state, config, songTime, t, w, h, state.isPlaying || state.exportTime !== null, 0);
+                ctx.fillStyle = '#020208';
+                ctx.fillRect(0, 0, w, h);
+                ctx.save();
+                if (hhI) { ctx.translate(cx + hhI.x, cy + hhI.y); ctx.rotate(hhI.r); ctx.scale(hhI.s, hhI.s); ctx.translate(-cx, -cy); }
                 renderHeadphoneIntro(ctx, w, h, cx, cy, songTime / introDur, waveColor, bassNow, resScale, shakeModeMul > 0);
+                ctx.restore();
                 return;
             }
 
@@ -322,9 +489,14 @@
             ctx.fillStyle = '#020208';
             ctx.fillRect(0, 0, w, h);
 
+            // Handheld phone camera: the whole scene moves like it is being filmed, in time with the song
+            const hh = handheldCamera(state, config, songTime, t, w, h, isActivePlayback, kickEnv);
+
             ctx.save();
-            ctx.translate(cx + shakeX, cy + shakeY);
-            ctx.scale(zoomPunch, zoomPunch);
+            ctx.translate(cx + shakeX + (hh ? hh.x : 0), cy + shakeY + (hh ? hh.y : 0));
+            if (hh) ctx.rotate(hh.r);
+            const zoomAll = zoomPunch * (hh ? hh.s : 1);
+            ctx.scale(zoomAll, zoomAll);
             ctx.translate(-cx, -cy);
 
             // 1. Background Artwork
@@ -585,6 +757,8 @@
             ctx.restore();
         }
     };
+
+    registry[12].handheld = handheldCamera; // exposed for tests
 
     function getTrackSongTime(engine, introDur) {
         if (engine.state && engine.state.exportTime !== null && engine.state.exportTime !== undefined) {

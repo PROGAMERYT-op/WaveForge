@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.5
+ * WaveForge Music Visualizer Studio v12.7
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -513,6 +513,8 @@
                 phonkBgTheme: 'mage',
                 shakeMode: 'extreme',
                 logoShakeIntensity: 18,
+                handheldCam: true,
+                handheldIntensity: 1,
                 logoGlowSize: 42,
                 logoParticles: true,
                 eqBass: 8,
@@ -684,6 +686,12 @@
         predArousal: 0.5,
         predValence: 0.5,
         userLockedStyle: false,
+        userLockedLook: false,
+        songAI: null,
+        aiDirected: false,
+        dirI: 1,
+        dirHue: 0,
+        dirSection: '',
         outroT: null
     };
 
@@ -754,7 +762,10 @@
         showSafeZones: false,
         lyricStyle: 'karaoke',
         shakeMode: 'punchy',
-        atmosphere: 'off'
+        atmosphere: 'off',
+        aiLiveDirection: true,
+        handheldCam: true,
+        handheldIntensity: 1
     };
 
     const DEFAULT_CONFIG = JSON.parse(JSON.stringify(CONFIG));
@@ -900,7 +911,8 @@
         eqBass: 'set-eq-bass', eqMid: 'set-eq-mid', eqTreble: 'set-eq-treble', overlayPosition: 'set-overlay-pos',
         aspectRatio: 'set-aspect', phonkIntroDuration: 'set-phonk-intro-dur', phonkBgTheme: 'set-phonk-bg',
         logoShakeIntensity: 'set-shake', logoGlowSize: 'set-glow-size', logoRayCount: 'set-ray-count',
-        logoLineThickness: 'set-line-thick', shakeMode: 'set-shake-mode', atmosphere: 'set-atmosphere'
+        logoLineThickness: 'set-line-thick', shakeMode: 'set-shake-mode', atmosphere: 'set-atmosphere',
+        handheldIntensity: 'set-handheld-int'
     };
 
     // Repairs invalid or out-of-range values so a bad preset can never stop the audio engine
@@ -1251,20 +1263,29 @@
             if (onboard) onboard.classList.add('hidden-card');
 
             // Offline Pre-Analysis: Listen to full track first, compute BPM, drops & predictive shake map!
-            if (CONFIG.predictiveEnabled) {
+            APP_STATE.aiDirected = false;
+            if (CONFIG.predictiveEnabled || CONFIG.autoStyleMatch) {
                 try {
-                    await PredictiveChoreographer.analyzeUrl(url, this.ctx);
+                    const ok = await PredictiveChoreographer.analyzeUrl(url, this.ctx);
+                    if (ok === false || this.fileURL !== url) return; // a newer track was loaded meanwhile
                 } catch (err) {
                     PredictiveChoreographer.clear();
+                    PredictiveChoreographer._setOverlay(false);
                 }
+                if (!CONFIG.predictiveEnabled) APP_STATE.hasPredictiveMap = false;
             } else {
                 PredictiveChoreographer.clear();
             }
 
-            // Auto-adapt visualizer settings to the detected music genre (e.g. zero shake for Sad Piano/Lo-Fi)
-            if (CONFIG.autoStyleMatch && APP_STATE.detectedStyle && !APP_STATE.userLockedStyle && typeof UI !== 'undefined' && UI.applyDetectedStyle) {
-                UI.applyDetectedStyle(APP_STATE.detectedStyle);
+            // AI Auto-Director: pick the look & tune every setting for this exact song
+            if (CONFIG.autoStyleMatch && typeof UI !== 'undefined') {
+                if (APP_STATE.songAI) {
+                    AutoDirector.direct(APP_STATE.songAI, { lookLocked: APP_STATE.userLockedLook || APP_STATE.userLockedStyle });
+                } else if (APP_STATE.detectedStyle && !APP_STATE.userLockedStyle && !APP_STATE.userLockedLook && UI.applyDetectedStyle) {
+                    UI.applyDetectedStyle(APP_STATE.detectedStyle);
+                }
             }
+            if (typeof UI !== 'undefined' && UI.renderSongReport) UI.renderSongReport();
 
             this.updateSettings();
             this.audioElement.play().then(() => {
@@ -1273,7 +1294,8 @@
                 const styleTxt = APP_STATE.detectedStyleLabel ? `${APP_STATE.detectedStyleLabel}` : 'Synced';
                 const bpmTxt = APP_STATE.predBpm ? ` · ${APP_STATE.predBpm} BPM` : '';
                 const dropTxt = APP_STATE.predDrops.length ? ` · ${APP_STATE.predDrops.length} ${APP_STATE.predDrops.length === 1 ? 'drop' : 'drops'}` : '';
-                UI.showToast(`${styleTxt}${bpmTxt}${dropTxt}`, 'success');
+                const aiTxt = APP_STATE.aiDirected ? ' — AI set everything up (tap the badge for the report)' : '';
+                UI.showToast(`${styleTxt}${bpmTxt}${dropTxt}${aiTxt}`, 'success');
             }).catch(() => {
                 APP_STATE.isPlaying = false;
                 UI.updatePlayButton();
@@ -1444,6 +1466,9 @@
             APP_STATE.predShake = APP_STATE.predZoom = APP_STATE.predBuildup = APP_STATE.predFlash = APP_STATE.predEnergy = 0;
             APP_STATE.predBpm = 0;
             APP_STATE.predDrops = [];
+            APP_STATE.songAI = null;
+            this._curveCtx = null;
+            if (typeof DirectorRuntime !== 'undefined') DirectorRuntime.clear();
             const bpmEl = document.getElementById('bpm-badge');
             if (bpmEl) bpmEl.classList.add('hidden');
             const markersEl = document.getElementById('seek-markers');
@@ -1463,7 +1488,9 @@
         },
 
         async analyzeUrl(url, audioCtx) {
-            this._setOverlay(true, '🧠 Listening to Track...', 'Decoding full audio waveform for mathematical prediction', 18);
+            const token = (this._token = (this._token || 0) + 1);
+            const title = '🧠 AI is listening to your song';
+            this._setOverlay(true, title, 'Decoding the full audio', 4);
             await new Promise(r => setTimeout(r, 16));
 
             let decoded = (APP_STATE.decodedAudioSrc === url && APP_STATE.decodedAudioBuffer)
@@ -1473,21 +1500,128 @@
             if (!decoded) {
                 const resp = await fetch(url);
                 const ab = await resp.arrayBuffer();
-                this._setOverlay(true, '🧠 Computing Bass & Transients...', 'Running full-song sub-bass & onset flux math', 45);
+                this._setOverlay(true, title, 'Decoding the full audio', 8);
                 await new Promise(r => setTimeout(r, 16));
                 decoded = await audioCtx.decodeAudioData(ab.slice(0));
+                if (token !== this._token) return false;
                 APP_STATE.decodedAudioBuffer = decoded;
                 APP_STATE.decodedAudioSrc = url;
             }
 
-            this._setOverlay(true, '⚡ Predicting Drops & Shake Map...', 'Calculating lookahead build-ups, BPM & impact physics', 75);
+            this._setOverlay(true, title, 'Mapping every kick and transient', 12);
             await new Promise(r => setTimeout(r, 16));
-
             this.analyzeBuffer(decoded);
+            APP_STATE.songAI = null;
 
-            this._setOverlay(true, '✨ Choreography Ready!', `${this.bpm} BPM • ${this.dropTimes.length} drops locked in`, 100);
-            await new Promise(r => setTimeout(r, 180));
-            this._setOverlay(false);
+            try {
+                const result = await SongAI.analyze(decoded, (p, stage) => {
+                    if (token === this._token) this._setOverlay(true, title, stage || 'Analyzing', 14 + p * 84);
+                });
+                if (token !== this._token) return false;
+                this.applyAI(result);
+            } catch (err) {
+                if (token !== this._token) return false;
+                console.warn('[WaveForge] Song AI unavailable, using quick analysis:', err && err.message);
+            }
+            this._syncIntro(this.dropTimes[0]);
+
+            const r = APP_STATE.songAI;
+            const done = r
+                ? `${r.genre.label} · ${Math.round(r.tempo.bpm) || '–'} BPM · ${r.key.name}`
+                : `${this.bpm} BPM • ${this.dropTimes.length} drops locked in`;
+            this._setOverlay(true, '✨ Song understood!', done, 100);
+            await new Promise(r2 => setTimeout(r2, 260));
+            if (token === this._token) this._setOverlay(false);
+            return true;
+        },
+
+        applyAI(r) {
+            if (!r || !this._curveCtx) return;
+            const { kickStrength, totalFrames, fps } = this._curveCtx;
+            const win = Math.round(fps * 0.09);
+            const snap = (t) => {
+                const f0 = Math.round(t * fps);
+                let best = f0, bv = 0.2;
+                for (let k = Math.max(0, f0 - win); k <= Math.min(totalFrames - 1, f0 + win); k++) {
+                    if (kickStrength[k] > bv) { bv = kickStrength[k]; best = k; }
+                }
+                return best;
+            };
+            // Calm, drum-less music has no "drops": its big moments become gentle swells instead
+            const calmSong = ['podcast', 'ambient', 'sad-lofi'].includes(r.genre && r.genre.id) && !((r.timbre && r.timbre.percussive) > 0.3);
+            const drops = calmSong ? [] : (r.drops || []);
+            const dropFrames = drops.map(snap).filter(f => f >= 0 && f < totalFrames);
+            const builds = (r.builds || []).filter(b => b.end > b.start);
+            const impacts = (r.impacts || []).filter(im => !drops.some(d => Math.abs(d - im.t) < 1));
+            const c = this._buildCurves(dropFrames, builds, impacts, true);
+            this.shake = c.shakeArr;
+            this.zoom = c.zoomArr;
+            this.buildup = c.buildupArr;
+            this.flash = c.flashArr;
+            this.energy = c.energyArr;
+            this.dropTimes = dropFrames.map(f => f / fps);
+            if (r.tempo && r.tempo.bpm > 0) this.bpm = Math.round(r.tempo.bpm);
+
+            APP_STATE.predBpm = this.bpm;
+            APP_STATE.predDrops = this.dropTimes.slice();
+            if (r.mood) {
+                APP_STATE.predArousal = r.mood.arousal;
+                APP_STATE.predValence = r.mood.valence;
+            }
+            const styleMap = { slowed: 'sad-lofi' };
+            const gid = r.genre && r.genre.id;
+            APP_STATE.detectedStyle = styleMap[gid] || (MUSIC_STYLES.some(s => s.id === gid) ? gid : APP_STATE.detectedStyle);
+            APP_STATE.detectedStyleLabel = (r.genre && r.genre.label) || APP_STATE.detectedStyleLabel;
+            APP_STATE.songAI = r;
+            DirectorRuntime.prepare(r);
+            this.renderSongMarkers();
+        },
+
+        renderSongMarkers() {
+            const r = APP_STATE.songAI;
+            const duration = this.duration;
+            const bpmEl = document.getElementById('bpm-badge');
+            if (bpmEl) {
+                const drops = this.dropTimes.length;
+                bpmEl.textContent = r
+                    ? `${r.genre.label} · ${this.bpm || '–'} BPM · ${r.key.name}${drops ? ' · ' + drops + (drops === 1 ? ' Drop' : ' Drops') : ''}`
+                    : `${APP_STATE.detectedStyleLabel} · ${this.bpm} BPM${drops ? ' · ' + drops + (drops === 1 ? ' Drop' : ' Drops') : ''}`;
+                bpmEl.classList.remove('hidden');
+                bpmEl.classList.toggle('ai-ready', Boolean(r));
+                bpmEl.title = r ? 'Open the AI Song Report' : '';
+            }
+            const markersEl = document.getElementById('seek-markers');
+            if (!markersEl || !(duration > 0)) return;
+            markersEl.innerHTML = '';
+            const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+            const seekTo = (t) => {
+                if (typeof audio !== 'undefined' && audio && audio.audioElement) {
+                    audio.audioElement.currentTime = Math.max(0, t);
+                    if (audio.audioElement.paused) audio.togglePlay();
+                }
+            };
+            if (r && r.sections) {
+                r.sections.forEach((sec) => {
+                    const meta = SECTION_META[sec.type] || SECTION_META.main;
+                    const band = document.createElement('span');
+                    band.className = 'section-band sec-' + sec.type;
+                    band.style.left = (sec.start / duration * 100) + '%';
+                    band.style.width = (Math.max(0, sec.end - sec.start) / duration * 100) + '%';
+                    band.style.setProperty('--sec-color', meta.color);
+                    band.title = `${meta.label} · ${fmt(sec.start)}–${fmt(sec.end)}`;
+                    markersEl.appendChild(band);
+                });
+            }
+            this.dropTimes.forEach((dt, idx) => {
+                const pin = document.createElement('button');
+                pin.type = 'button';
+                pin.className = 'drop-marker';
+                pin.style.left = (dt / duration * 100) + '%';
+                pin.title = `${r ? 'Drop' : 'Predicted Drop'} #${idx + 1} (${fmt(dt)}) — click to jump`;
+                pin.setAttribute('aria-label', pin.title);
+                pin.onclick = (e) => { e.stopPropagation(); seekTo(dt - 1.5); };
+                markersEl.appendChild(pin);
+            });
         },
 
         analyzeBuffer(audioBuffer) {
@@ -1747,7 +1881,51 @@
                 }
             }
 
-            // Step 3: Build crisp, zero-jitter choreography curves
+            // Step 3: Build crisp, zero-jitter choreography curves (re-run later with the AI song map)
+            this._curveCtx = { kickStrength, percussiveFactor, prefixBass, totalFrames, fps };
+            const { shakeArr, zoomArr, buildupArr, flashArr, energyArr } = this._buildCurves(dropFrames, null, null);
+
+            this.duration = duration;
+            this.totalFrames = totalFrames;
+            this.shake = shakeArr;
+            this.zoom = zoomArr;
+            this.buildup = buildupArr;
+            this.flash = flashArr;
+            this.energy = energyArr;
+            this.dropTimes = dropFrames.map(f => f / fps);
+            this.bpm = estBpm;
+
+            APP_STATE.hasPredictiveMap = true;
+            APP_STATE.predBpm = estBpm;
+            APP_STATE.predDrops = this.dropTimes.slice();
+
+            this.renderSongMarkers();
+        },
+
+        // Hardtekk intro reveal ends on the first drop (quick-analysis fallback; the AI path does this in AutoDirector)
+        _syncIntro(d0) {
+            if (d0 >= 1.5 && d0 <= 8.0) {
+                const snapped = Math.round(d0 * 2) / 2;
+                CONFIG.phonkIntroDuration = snapped;
+                const durEl = document.getElementById('set-phonk-intro-dur');
+                if (durEl) durEl.value = snapped;
+                if (typeof UI !== 'undefined' && UI.updateSliderLabels) {
+                    UI.updateSliderLabels();
+                    UI.syncAllRangeTracks();
+                }
+            }
+
+        },
+
+        _buildCurves(dropFrames, buildRanges, impacts, aiDrops) {
+            const { kickStrength, percussiveFactor, prefixBass, totalFrames, fps } = this._curveCtx;
+            // AI-confirmed drops are trusted even when the mix is soft; heuristic drops scale with punchiness
+            const dropPf = aiDrops ? Math.max(0.62, percussiveFactor) : percussiveFactor;
+            const winAvg = (pref, a, b) => {
+                const lo = Math.max(0, a);
+                const hi = Math.min(totalFrames, b);
+                return hi > lo ? (pref[hi] - pref[lo]) / (hi - lo) : 0;
+            };
             const shakeArr = new Float32Array(totalFrames);
             const zoomArr = new Float32Array(totalFrames);
             const buildupArr = new Float32Array(totalFrames);
@@ -1760,8 +1938,20 @@
                 for (let k = 1; k <= buildupLen; k++) {
                     const idx = df - k;
                     if (idx >= 0) {
-                        const ramp = Math.pow(1 - k / buildupLen, 1.8) * percussiveFactor;
+                        const ramp = Math.pow(1 - k / buildupLen, 1.8) * dropPf;
                         if (ramp > buildupArr[idx]) buildupArr[idx] = ramp;
+                    }
+                }
+            }
+
+            // AI song map: real build-ups ramp across the whole detected build section
+            if (buildRanges && buildRanges.length) {
+                const bPf = Math.max(0.55 * Math.min(1, percussiveFactor * 3), percussiveFactor);
+                for (const br of buildRanges) {
+                    const a = Math.max(0, Math.round(br.start * fps)), b = Math.min(totalFrames - 1, Math.round(br.end * fps));
+                    for (let f = a; f < b; f++) {
+                        const ramp = Math.pow((f - a) / Math.max(1, b - a), 1.6) * bPf;
+                        if (ramp > buildupArr[f]) buildupArr[f] = ramp;
                     }
                 }
             }
@@ -1776,8 +1966,8 @@
                 const kHit = kickStrength[f];
 
                 if (isDrop) {
-                    shakeEnv = Math.max(shakeEnv, 1.25 * percussiveFactor);
-                    flashEnv = Math.max(flashEnv, 1.0 * percussiveFactor);
+                    shakeEnv = Math.max(shakeEnv, 1.25 * dropPf);
+                    flashEnv = Math.max(flashEnv, 1.0 * dropPf);
                 } else if (kHit > 0) {
                     // Punchy kick hit scaled cleanly by local section energy
                     const scaledHit = kHit * (0.55 + 0.50 * energyArr[f]);
@@ -1798,56 +1988,21 @@
                 if (flashEnv < 0.015) flashEnv = 0;
             }
 
-            this.duration = duration;
-            this.totalFrames = totalFrames;
-            this.shake = shakeArr;
-            this.zoom = zoomArr;
-            this.buildup = buildupArr;
-            this.flash = flashArr;
-            this.energy = energyArr;
-            this.dropTimes = dropFrames.map(f => f / fps);
-            this.bpm = estBpm;
-
-            APP_STATE.hasPredictiveMap = true;
-            APP_STATE.predBpm = estBpm;
-            APP_STATE.predDrops = this.dropTimes.slice();
-
-            if (this.dropTimes.length > 0 && this.dropTimes[0] >= 1.5 && this.dropTimes[0] <= 6.0) {
-                const snapped = Math.round(this.dropTimes[0] * 2) / 2;
-                CONFIG.phonkIntroDuration = snapped;
-                const durEl = document.getElementById('set-phonk-intro-dur');
-                if (durEl) durEl.value = snapped;
-                if (typeof UI !== 'undefined' && UI.updateSliderLabels) {
-                    UI.updateSliderLabels();
-                    UI.syncAllRangeTracks();
+            // AI song map: softer hits on chorus / section entries (scaled down for calm, drum-less music)
+            if (impacts && impacts.length) {
+                const impPf = Math.max(0.3, percussiveFactor);
+                for (const im of impacts) {
+                    const f0 = Math.round(im.t * fps); if (f0 < 0 || f0 >= totalFrames || dropSet.has(f0)) continue;
+                    let env = 0.55 * im.strength * impPf;
+                    for (let f = f0; f < Math.min(totalFrames, f0 + Math.round(fps * 0.6)); f++) {
+                        if (env > flashArr[f]) flashArr[f] = env;
+                        if (env * 1.1 > shakeArr[f]) shakeArr[f] = Math.min(1.25, env * 1.1);
+                        if (env > zoomArr[f]) zoomArr[f] = Math.min(1.2, env);
+                        env *= 0.8;
+                    }
                 }
             }
-
-            const bpmEl = document.getElementById('bpm-badge');
-            if (bpmEl) {
-                bpmEl.textContent = `${detectedStyleLabel} · ${estBpm} BPM${this.dropTimes.length ? ' · ' + this.dropTimes.length + (this.dropTimes.length === 1 ? ' Drop' : ' Drops') : ''}`;
-                bpmEl.classList.remove('hidden');
-            }
-            const markersEl = document.getElementById('seek-markers');
-            if (markersEl && duration > 0) {
-                markersEl.innerHTML = '';
-                this.dropTimes.forEach((dt, idx) => {
-                    const pct = (dt / duration) * 100;
-                    const pin = document.createElement('button');
-                    pin.type = 'button';
-                    pin.className = 'drop-marker';
-                    pin.style.left = pct + '%';
-                    pin.title = `Predicted Drop #${idx + 1} (${Math.floor(dt / 60)}:${String(Math.floor(dt % 60)).padStart(2, '0')}) — click to jump`;
-                    pin.onclick = (e) => {
-                        e.stopPropagation();
-                        if (audio && audio.audioElement) {
-                            audio.audioElement.currentTime = Math.max(0, dt - 1.5);
-                            if (audio.audioElement.paused) audio.togglePlay();
-                        }
-                    };
-                    markersEl.appendChild(pin);
-                });
-            }
+            return { shakeArr, zoomArr, buildupArr, flashArr, energyArr };
         },
 
         sampleAt(timeSec) {
@@ -1874,6 +2029,395 @@
 
     window.__wfPredictive = PredictiveChoreographer;
     window.__wfState = APP_STATE;
+
+    // ============================================
+    // SONG AI (v12.6): full-song analysis in a Web Worker
+    // (beats, bars, key, loudness, structure, mood, genre)
+    // ============================================
+    const SongAI = {
+        SRC: 'assets/js/song-analyzer.js?v=12.7.0',
+        _seq: 0,
+
+        _mono(buf) {
+            const n = buf.length;
+            const out = new Float32Array(n);
+            const chs = Math.min(2, buf.numberOfChannels);
+            for (let c = 0; c < chs; c++) {
+                const d = buf.getChannelData(c);
+                for (let i = 0; i < n; i++) out[i] += d[i];
+            }
+            if (chs > 1) for (let i = 0; i < n; i++) out[i] *= 0.5;
+            return out;
+        },
+
+        _loadScript() {
+            if (window.WFSongAnalyzer) return Promise.resolve(window.WFSongAnalyzer);
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = this.SRC;
+                s.onload = () => window.WFSongAnalyzer ? resolve(window.WFSongAnalyzer) : reject(new Error('analyzer missing'));
+                s.onerror = () => reject(new Error('analyzer load failed'));
+                document.head.appendChild(s);
+            });
+        },
+
+        async _mainThread(samples, sr, onProgress) {
+            const api = await this._loadScript();
+            onProgress && onProgress(0.05, 'Listening to the full song');
+            await new Promise(r => setTimeout(r, 30));
+            return api.analyze(samples, sr, onProgress);
+        },
+
+        analyze(audioBuffer, onProgress) {
+            const samples = this._mono(audioBuffer);
+            const sr = audioBuffer.sampleRate;
+            const id = ++this._seq;
+            if (typeof Worker === 'undefined') return this._mainThread(samples, sr, onProgress);
+            return new Promise((resolve, reject) => {
+                let worker;
+                try { worker = new Worker(this.SRC); } catch (e) { this._mainThread(samples, sr, onProgress).then(resolve, reject); return; }
+                let done = false;
+                const finish = (fn, v) => { if (done) return; done = true; clearTimeout(timer); try { worker.terminate(); } catch (e) {} fn(v); };
+                const timer = setTimeout(() => finish(reject, new Error('analysis timeout')), 90000);
+                worker.onmessage = (e) => {
+                    const m = e.data || {};
+                    if (m.id !== id) return;
+                    if (m.type === 'progress') { if (onProgress) onProgress(m.p, m.stage); }
+                    else if (m.type === 'result') finish(resolve, m.result);
+                    else if (m.type === 'error') finish(reject, new Error(m.message));
+                };
+                worker.onerror = (err) => {
+                    if (done) return;
+                    done = true; clearTimeout(timer);
+                    try { worker.terminate(); } catch (e) {}
+                    if (err && err.preventDefault) err.preventDefault();
+                    // Worker blocked (file://, strict CSP, old browser) - run on the main thread instead
+                    this._mainThread(samples, sr, onProgress).then(resolve, reject);
+                };
+                try {
+                    worker.postMessage({ id, samples, sampleRate: sr }, [samples.buffer]);
+                } catch (e) {
+                    finish(reject, e);
+                }
+            });
+        }
+    };
+
+    const SECTION_META = {
+        intro: { label: 'Intro', color: '#64748b', I: 0.62 },
+        verse: { label: 'Verse', color: '#38bdf8', I: 0.8 },
+        build: { label: 'Build-up', color: '#f59e0b', I: 0.85 },
+        drop: { label: 'Drop', color: '#f43f5e', I: 1.22 },
+        chorus: { label: 'Chorus', color: '#a855f7', I: 1.08 },
+        breakdown: { label: 'Breakdown', color: '#22d3ee', I: 0.55 },
+        bridge: { label: 'Bridge', color: '#34d399', I: 0.7 },
+        outro: { label: 'Outro', color: '#475569', I: 0.6 },
+        main: { label: 'Main', color: '#818cf8', I: 1.0 },
+        talk: { label: 'Talk', color: '#94a3b8', I: 0.75 },
+        peak: { label: 'Peak', color: '#fb7185', I: 1.15 },
+        flow: { label: 'Flow', color: '#6366f1', I: 0.9 }
+    };
+
+    // ============================================
+    // LIVE SECTION DIRECTION (v12.6)
+    // Calmer intros & verses, rising build-ups, bigger drops - identical in preview and export
+    // ============================================
+    const DirectorRuntime = {
+        rate: 20,
+        I: null,
+        hue: null,
+        sections: [],
+        _secIdx: -1,
+
+        clear() {
+            this.I = this.hue = null;
+            this.sections = [];
+            this._secIdx = -1;
+            APP_STATE.dirI = 1;
+            APP_STATE.dirHue = 0;
+            APP_STATE.dirSection = '';
+            const chip = document.getElementById('ai-section-chip');
+            if (chip) chip.classList.add('hidden');
+        },
+
+        prepare(r) {
+            this.clear();
+            if (!r || !r.sections || !r.sections.length || !(r.duration > 0)) return;
+            const rate = this.rate;
+            const n = Math.max(2, Math.ceil(r.duration * rate) + 1);
+            const target = new Float32Array(n).fill(1);
+            const hue = new Float32Array(n);
+            // Songs with little dynamic range get gentler direction so nothing looks "wrong"
+            const lra = r.loudness && isFinite(r.loudness.lra) ? r.loudness.lra : 8;
+            const depth = Math.max(0.45, Math.min(1, lra / 9));
+            const hueAmt = r.mood && r.mood.arousal > 0.45 ? 30 : 0;
+            r.sections.forEach((s) => {
+                const meta = SECTION_META[s.type] || SECTION_META.main;
+                const a = Math.max(0, Math.floor(s.start * rate)), b = Math.min(n, Math.ceil(s.end * rate));
+                for (let i = a; i < b; i++) {
+                    const p = (i - a) / Math.max(1, b - a);
+                    let v = meta.I;
+                    if (s.type === 'build') v = 0.8 + 0.34 * Math.pow(p, 1.5);
+                    else if (s.type === 'outro') v = 0.8 - 0.3 * p;
+                    else if (s.type === 'intro') v = 0.58 + 0.12 * p;
+                    target[i] = 1 + (v - 1) * depth;
+                    if (s.type === 'drop' || s.type === 'peak') hue[i] = hueAmt;
+                }
+            });
+            // Smooth transitions (~0.6s), except snapping straight up on a drop hit
+            const I = new Float32Array(n);
+            const k = 1 - Math.exp(-1 / (rate * 0.6));
+            let v = target[0];
+            for (let i = 0; i < n; i++) {
+                const t = target[i];
+                v = (t > v + 0.25) ? t : v + (t - v) * k;
+                I[i] = v;
+            }
+            const H = new Float32Array(n);
+            let h = 0;
+            const kUp = 1 - Math.exp(-1 / (rate * 0.5)), kDn = 1 - Math.exp(-1 / (rate * 1.4));
+            for (let i = 0; i < n; i++) { h += (hue[i] - h) * (hue[i] > h ? kUp : kDn); H[i] = h; }
+            this.I = I;
+            this.hue = H;
+            this.sections = r.sections.slice();
+        },
+
+        sample(t, live) {
+            if (!this.I || CONFIG.aiLiveDirection === false) {
+                APP_STATE.dirI = 1;
+                APP_STATE.dirHue = 0;
+                return;
+            }
+            const f = Math.max(0, Math.min(this.I.length - 1, t * this.rate));
+            const i0 = Math.floor(f), i1 = Math.min(this.I.length - 1, i0 + 1), fr = f - i0;
+            const dI = this.I[i0] + (this.I[i1] - this.I[i0]) * fr;
+            APP_STATE.dirI = dI;
+            APP_STATE.dirHue = this.hue[i0] + (this.hue[i1] - this.hue[i0]) * fr;
+            // Scale the choreography itself so verses breathe and drops hit harder
+            const m = Math.min(1.25, dI);
+            APP_STATE.predShake *= m;
+            APP_STATE.predZoom *= m;
+            if (live) this._syncChip(t);
+        },
+
+        _syncChip(t) {
+            let idx = this._secIdx;
+            const secs = this.sections;
+            if (idx < 0 || idx >= secs.length || t < secs[idx].start || t >= secs[idx].end) {
+                idx = secs.findIndex(s => t >= s.start && t < s.end);
+            }
+            if (idx === this._secIdx) return;
+            this._secIdx = idx;
+            const chip = document.getElementById('ai-section-chip');
+            if (!chip) return;
+            if (idx < 0) { chip.classList.add('hidden'); return; }
+            const meta = SECTION_META[secs[idx].type] || SECTION_META.main;
+            APP_STATE.dirSection = secs[idx].type;
+            chip.textContent = meta.label;
+            chip.style.setProperty('--sec-color', meta.color);
+            chip.classList.remove('hidden');
+        },
+
+        fx(v) { return Math.max(0, Math.min(100, v * (APP_STATE.dirI || 1))); }
+    };
+
+    // ============================================
+    // AI AUTO-DIRECTOR (v12.6)
+    // Picks the look for each song and tunes every reactive setting, with reasons
+    // ============================================
+    const AutoDirector = {
+        last: null,
+
+        _tplFor(r, hasArt) {
+            const g = r.genre.id, mood = r.mood.id, bpm = r.tempo.bpm || 0;
+            const dark = ['dark', 'moody', 'melancholic'].includes(mood);
+            switch (g) {
+                case 'podcast': return ['podcast-clean-studio', 'Spoken word detected, so a clean, distraction-free studio look'];
+                case 'slowed': return ['edge-glow-slowed', 'Slowed + reverb sound, so your artwork framed by soft edge glow'];
+                case 'ambient':
+                    return dark
+                        ? ['ambient-constellation', 'Dark, floating ambience fits a slow star field']
+                        : ['aurora-dream-pop', 'Airy, dreamy sound fits drifting aurora light'];
+                case 'sad-lofi':
+                    if (hasArt) return ['edge-glow-slowed', 'Emotional piano with your cover art: artwork framed by soft glow'];
+                    return mood === 'melancholic' || mood === 'moody'
+                        ? ['rainy-sad-piano', 'Sad, gentle piano fits a rainy-window scene']
+                        : ['sad-lofi-piano', 'Soft emotional piano fits a calm wave'];
+                case 'lofi':
+                    if (hasArt) return ['midnight-vinyl-lofi', 'Lo-fi with cover art: your art on a spinning vinyl'];
+                    return mood === 'melancholic' ? ['sad-lofi-piano', 'Lo-fi with a sad mood fits a soft rainy wave']
+                        : (bpm >= 84 ? ['lofi-chill-wave', 'Laid-back lo-fi groove fits smooth chill bars'] : ['cozy-cassette-lofi', 'Warm, dusty lo-fi fits the cozy cassette']);
+                case 'hiphop':
+                    return hasArt && !dark
+                        ? ['vinyl-pop-single', 'Hip-hop / pop with cover art: a premium vinyl single look']
+                        : ['youtube-type-beat', 'Hip-hop / pop beat fits punchy type-beat bars'];
+                case 'party':
+                    return (bpm >= 125 && bpm <= 135 && dark)
+                        ? ['brazilian-funk', 'Dark club groove fits the neon funk tunnel']
+                        : ['party-club-lasers', 'Big club energy fits lasers and haze'];
+                case 'edm':
+                    return (mood === 'euphoric' || mood === 'uplifting')
+                        ? ['party-club-lasers', 'Euphoric EDM fits a full laser show']
+                        : ['topographic-techno', 'Driving techno fits the 3D terrain'];
+                case 'synthwave': return ['drift-phonk-crimson', 'Retro synths fit the outrun grid and sun'];
+                case 'phonk':
+                    if (bpm >= 125 && bpm <= 136 && !(r.timbre.fourOnFloor > 0.6)) return ['brazilian-funk', 'Funk-style phonk groove fits the neon tunnel'];
+                    return ['hardtekk-mage', 'Hard phonk energy fits the Hardtekk Mage scene'];
+                default: return ['youtube-type-beat', 'A safe all-round look'];
+            }
+        },
+
+        _clamp(v, a, b) { return Math.max(a, Math.min(b, v)); },
+
+        direct(r, opts) {
+            if (!r || !r.genre) return null;
+            opts = opts || {};
+            const c = this._clamp;
+            const dec = [];
+            const add = (icon, label, value, why) => dec.push({ icon, label, value, why });
+            const mood = r.mood || {}, tim = r.timbre || {}, loud = r.loudness || {}, tempo = r.tempo || {};
+            const arousal = c(mood.arousal || 0.5, 0, 1), valence = c(mood.valence || 0.5, 0, 1);
+            const perc = c(tim.percussive || 0, 0, 1);
+            const hasDrops = (APP_STATE.predDrops || []).length > 0;
+            const g = r.genre.id;
+            const calm = ['podcast', 'ambient', 'sad-lofi'].includes(g) || (perc < 0.15 && arousal < 0.35);
+            const hasArt = Boolean(APP_STATE.logoImg || APP_STATE.bgImg);
+            const locked = Boolean(opts.lookLocked);
+
+            let tpl = TRENDING_TEMPLATES.find(t => t.id === APP_STATE.activeTemplateId) || null;
+            if (!locked) {
+                const [tplId, why] = this._tplFor(r, hasArt);
+                const pick = TRENDING_TEMPLATES.find(t => t.id === tplId);
+                if (pick) {
+                    tpl = pick;
+                    const keep = { aspectRatio: CONFIG.aspectRatio };
+                    Object.assign(CONFIG, pick.settings, keep);
+                    if (VIS_MODS[pick.settings.mode]) APP_STATE.mode = pick.settings.mode;
+                    APP_STATE.activeTemplateId = pick.id;
+                    add('🎬', 'Look', pick.name, why + ` (${Math.round(r.genre.confidence * 100)}% ${r.genre.label.replace(/^\S+\s/, '')})`);
+                }
+            } else {
+                add('🔒', 'Look', tpl ? tpl.name : 'Your current look', 'You picked this look yourself, so the AI kept it and only tuned the timing and reactivity');
+            }
+            const base = (tpl && tpl.settings) || DEFAULT_CONFIG;
+
+            // Loudness-aware sensitivity: quiet masters get more gain, loud masters less
+            const baseSens = typeof base.sensitivity === 'number' ? base.sensitivity : 1.65;
+            if (isFinite(loud.lufs) && loud.lufs > -70) {
+                const f = Math.pow(10, (-14 - loud.lufs) / 40);
+                CONFIG.sensitivity = +c(baseSens * f, 0.8, 3.2).toFixed(2);
+                add('🎚️', 'Sensitivity', CONFIG.sensitivity.toFixed(2) + '×', `Song is ${loud.lufs.toFixed(1)} LUFS (${loud.lufs < -16 ? 'quiet' : loud.lufs > -10 ? 'very loud' : 'normal'}), so reactivity is balanced for it`);
+            }
+
+            // Motion smoothing: fast & tight for energetic drums, silky for calm music
+            CONFIG.smoothing = +c(0.9 - 0.18 * arousal - 0.1 * perc, 0.62, 0.92).toFixed(2);
+            add('🌊', 'Smoothing', CONFIG.smoothing.toFixed(2), arousal > 0.6 ? 'High energy: snappy, tight motion' : arousal < 0.35 ? 'Calm music: silky, flowing motion' : 'Medium energy: balanced motion');
+
+            // Beat trigger threshold: lower on clear kicks so every hit lands, higher on soft music to avoid false beats
+            const kickClarity = c((tim.fourOnFloor || 0) * 0.6 + perc * 0.8, 0, 1);
+            CONFIG.beatThreshold = +c(1.25 + 0.3 * (1 - kickClarity), 1.2, 1.6).toFixed(2);
+            CONFIG.beatEnabled = true;
+            add('🥁', 'Beat trigger', CONFIG.beatThreshold.toFixed(2), kickClarity > 0.5 ? 'Clear kick drum, so every hit triggers' : 'Soft drums, so only real accents trigger');
+
+            // Predictive choreography strength
+            CONFIG.predictiveIntensity = +c(0.45 + 0.85 * arousal + (hasDrops ? 0.15 : 0) - (calm ? 0.2 : 0), 0.3, 1.6).toFixed(2);
+            add('🔮', 'Choreography', CONFIG.predictiveIntensity.toFixed(2) + '×', hasDrops ? `${APP_STATE.predDrops.length} drop${APP_STATE.predDrops.length > 1 ? 's' : ''} found, so camera hits are timed to them` : 'No big drops, so motion follows the groove');
+
+            if (!locked) {
+                // Camera shake level, chosen per song but kept close to the look's own character
+                const levels = ['off', 'gentle', 'punchy', 'extreme'];
+                const tplLevel = Math.max(0, levels.indexOf(base.shakeMode || 'punchy'));
+                const score = perc * 0.45 + arousal * 0.45 + (hasDrops ? 0.15 : 0);
+                let lvl = score < 0.22 ? 0 : score < 0.42 ? 1 : score < 0.68 ? 2 : 3;
+                if (calm) lvl = Math.min(lvl, 1);
+                if (lvl === 3 && !['phonk', 'party', 'edm'].includes(g)) lvl = 2; // maximum shake is reserved for club / phonk energy
+                lvl = c(lvl, Math.max(0, tplLevel - 1), Math.min(3, tplLevel + 1));
+                if (g === 'podcast' || g === 'sad-lofi') lvl = 0;
+                CONFIG.shakeMode = levels[lvl];
+                add('📳', 'Camera shake', CONFIG.shakeMode, lvl === 0 ? 'Calm track, so the frame stays still' : lvl === 3 ? 'Hard-hitting drums, so the shake is maximum' : 'Shake matched to the drum punch');
+
+                // Mastering-safe EQ (this is audible): ease off bass on already bass-heavy mixes, add air to dark mixes
+                const baseBass = typeof base.eqBass === 'number' ? base.eqBass : 0;
+                const baseTreble = typeof base.eqTreble === 'number' ? base.eqTreble : 0;
+                const bassCut = Math.max(0, ((tim.bassShare || 0) - 0.5) * 10);
+                CONFIG.eqBass = Math.round(c(baseBass - bassCut, Math.min(0, baseBass), baseBass));
+                CONFIG.eqTreble = Math.round(c(baseTreble + ((tim.darkness || 0) > 0.65 && !['lofi', 'sad-lofi', 'slowed'].includes(g) ? 1 : 0), -12, 12));
+                add('🎛️', 'EQ', `Bass ${CONFIG.eqBass >= 0 ? '+' : ''}${CONFIG.eqBass} · Treble ${CONFIG.eqTreble >= 0 ? '+' : ''}${CONFIG.eqTreble} dB`, bassCut >= 1 ? 'Mix is already bass-heavy, so the boost is reduced to avoid distortion' : 'Mix is balanced, so the look\'s EQ is kept');
+
+                // Post FX scaled by energy
+                const fxScale = c(0.55 + 0.85 * arousal, 0.4, 1.4);
+                ['fxZoomBlur', 'fxChromatic'].forEach(k => { if (typeof base[k] === 'number') CONFIG[k] = Math.round(c(base[k] * fxScale, 0, 100)); });
+                if (typeof base.bloomIntensity === 'number') CONFIG.bloomIntensity = Math.round(c(base.bloomIntensity * (0.85 + 0.3 * valence), 0, 100));
+                add('✨', 'Effects', `Zoom-blur ${CONFIG.fxZoomBlur} · Chromatic ${CONFIG.fxChromatic} · Bloom ${CONFIG.bloomIntensity}`, `Scaled to energy ${Math.round(arousal * 100)}% and brightness of mood ${Math.round(valence * 100)}%`);
+
+                // Mood colour & atmosphere
+                let paletteWhy = 'The look\'s own colours suit this mood';
+                if (['lofi', 'sad-lofi', 'hiphop', 'ambient'].includes(g) && mood.id === 'melancholic') {
+                    CONFIG.palette = 'melancholy'; CONFIG.waveColor = '#818cf8';
+                    paletteWhy = 'Melancholic mood, so cool blue-violet tones';
+                } else if (['lofi', 'hiphop'].includes(g) && (mood.id === 'uplifting' || mood.id === 'euphoric')) {
+                    CONFIG.palette = 'sunset';
+                    paletteWhy = 'Warm, happy mood, so sunset tones';
+                }
+                if (hasArt && CONFIG.autoColorFromArt && typeof UI !== 'undefined' && UI._extractDominantColor) {
+                    const hex = UI._extractDominantColor(APP_STATE.logoImg || APP_STATE.bgImg);
+                    if (hex) { CONFIG.waveColor = hex; paletteWhy = 'Accent colour taken from your cover art'; }
+                }
+                add('🎨', 'Colours', CONFIG.palette + ' · ' + CONFIG.waveColor, paletteWhy);
+
+                if (mood.id === 'melancholic' && ['lofi', 'sad-lofi', 'hiphop'].includes(g) && APP_STATE.mode !== 4) CONFIG.atmosphere = 'rain';
+                add('🌫️', 'Atmosphere', CONFIG.atmosphere, CONFIG.atmosphere === 'off' ? 'Clean frame for this look' : `${CONFIG.atmosphere} matches the ${mood.label ? mood.label.toLowerCase() : 'mood'}`);
+
+                // Colour cycling only for euphoric dance music, timed to the tempo
+                const cycle = ['party', 'edm'].includes(g) && (mood.id === 'euphoric' || mood.id === 'energetic') && valence > 0.5;
+                CONFIG.hueCycle = cycle;
+                if (cycle) CONFIG.hueCycleSpeed = Math.round(c((tempo.bpm || 120) / 9, 8, 20));
+                if (cycle) add('🌈', 'Colour cycle', CONFIG.hueCycleSpeed + '°/s', 'Euphoric dance energy, so colours slowly cycle in time');
+
+                // Logo punch on the kick
+                if (typeof base.logoShakeIntensity === 'number' && base.logoShakeIntensity > 0) {
+                    CONFIG.logoShakeIntensity = Math.round(c(base.logoShakeIntensity * (0.5 + 0.8 * perc + 0.3 * arousal), 0, 40));
+                }
+            }
+
+            // Handheld phone camera strength follows the song's energy (Hardtekk Phonk scene)
+            if (APP_STATE.mode === 12 && !locked) {
+                CONFIG.handheldCam = true;
+                CONFIG.handheldIntensity = +c(0.6 + 0.8 * arousal, 0.5, 1.4).toFixed(1);
+                add('📱', 'Handheld camera', CONFIG.handheldIntensity + '×', 'The scene moves like a phone filming the screen: slow in calm parts, rocking to the beat in drops, a whip on every drop');
+            }
+
+            // Phonk intro is synced to the real first drop (or turned off when there is none early on)
+            if (APP_STATE.mode === 12) {
+                const d0 = (APP_STATE.predDrops || [])[0];
+                if (d0 >= 1.5 && d0 <= 8) {
+                    if (!locked) CONFIG.phonkIntroEnabled = true;
+                    CONFIG.phonkIntroDuration = Math.round(d0 * 2) / 2;
+                    add('⏱️', 'Intro', CONFIG.phonkIntroDuration + 's', 'The intro reveal ends exactly on the first drop');
+                } else if (!locked) {
+                    CONFIG.phonkIntroEnabled = false;
+                    add('⏱️', 'Intro', 'off', 'No drop in the first 8 seconds, so the intro reveal is skipped');
+                }
+            }
+
+            this.last = { decisions: dec, locked, genre: r.genre.id, template: tpl ? tpl.id : null, at: Date.now() };
+            APP_STATE.aiDirected = true;
+            this._refreshUI();
+            return this.last;
+        },
+
+        _refreshUI() {
+            if (typeof audio !== 'undefined' && audio.updateSettings) audio.updateSettings();
+            if (typeof UI === 'undefined') { persistConfig(); return; }
+            ['applyConfigToUI', 'updateModeDisplay', 'updateModeCards', 'updateSliderLabels', 'syncDependentSettings', 'syncEqPresetButtons', 'syncAllRangeTracks', 'syncWizardBar', 'syncStylePills'].forEach(fn => {
+                try { if (typeof UI[fn] === 'function') UI[fn](); } catch (e) {}
+            });
+            persistConfig();
+        }
+    };
+
+    window.__wfSongAI = SongAI;
+    window.__wfDirector = AutoDirector;
 
     // ============================================
     // BEAT DETECTOR
@@ -3273,6 +3817,7 @@
             if (!mod) return;
             if (APP_STATE.hasPredictiveMap && APP_STATE.exportTime !== null) {
                 PredictiveChoreographer.sampleAt(APP_STATE.exportTime);
+                DirectorRuntime.sample(APP_STATE.exportTime, false);
             }
 
             if (typeof viz !== 'undefined' && viz) data = viz.processData(data);
@@ -3356,7 +3901,7 @@
             APP_STATE.lastAtmoT = t;
             const resScale = Math.max(0.6, Math.min(w, h) / 500);
             const isActive = APP_STATE.isPlaying || APP_STATE.exportTime !== null;
-            const energy = APP_STATE.hasPredictiveMap && isActive ? (APP_STATE.predEnergy || 0.3) : (isActive ? 0.45 : 0.15);
+            const energy = (APP_STATE.hasPredictiveMap && isActive ? (APP_STATE.predEnergy || 0.3) : (isActive ? 0.45 : 0.15)) * (isActive ? (APP_STATE.dirI || 1) : 1);
 
             if (!APP_STATE.atmoCache || APP_STATE.atmoType !== type) {
                 APP_STATE.atmoType = type;
@@ -3482,8 +4027,9 @@
         get state() { return APP_STATE; }
         get palette() {
             const base = PALETTES[CONFIG.palette] || PALETTES.cyberpunk;
-            if (!CONFIG.hueCycle) return base;
-            const deg = Math.round((nowSec() * CONFIG.hueCycleSpeed) % 360 * 10) / 10;
+            const dirHue = (APP_STATE.dirHue > 0.5 && CONFIG.aiLiveDirection !== false) ? Math.round(APP_STATE.dirHue / 2) * 2 : 0;
+            if (!CONFIG.hueCycle && !dirHue) return base;
+            const deg = (CONFIG.hueCycle ? Math.round((nowSec() * CONFIG.hueCycleSpeed) % 360 * 10) / 10 : 0) + dirHue;
             const key = CONFIG.palette + '|' + deg;
             if (this._hueKey !== key) {
                 this._hueKey = key;
@@ -3613,10 +4159,10 @@
                     : (isBeat ? 1.0 : 0.15);
                 window.WaveForgeFX.apply(ctx, srcCanvas, w, h, {
                     time: nowSec(),
-                    chromatic: CONFIG.fxChromatic,
-                    glitch: CONFIG.fxGlitch,
+                    chromatic: DirectorRuntime.fx(CONFIG.fxChromatic),
+                    glitch: DirectorRuntime.fx(CONFIG.fxGlitch),
                     vhs: CONFIG.fxVhs,
-                    zoomBlur: CONFIG.fxZoomBlur,
+                    zoomBlur: DirectorRuntime.fx(CONFIG.fxZoomBlur),
                     kick: kickVal
                 });
             }
@@ -3638,8 +4184,9 @@
             }
 
             // Ambient Bloom FX driven by CONFIG.bloomIntensity
-            if (CONFIG.bloomIntensity > 65) {
-                const extraAlpha = ((CONFIG.bloomIntensity - 65) / 35) * (isBeat ? 0.16 : 0.08);
+            const bloomEff = DirectorRuntime.fx(CONFIG.bloomIntensity);
+            if (bloomEff > 65) {
+                const extraAlpha = ((bloomEff - 65) / 35) * (isBeat ? 0.16 : 0.08);
                 const bloomGrad = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.min(w, h) * 0.55);
                 bloomGrad.addColorStop(0, this.getColor(0));
                 bloomGrad.addColorStop(1, 'transparent');
@@ -3941,7 +4488,11 @@
             if (!mod) return;
 
             if (APP_STATE.hasPredictiveMap && APP_STATE.isPlaying) {
-                PredictiveChoreographer.sampleAt(audio.getCurrentTime());
+                const tNow = audio.getCurrentTime();
+                PredictiveChoreographer.sampleAt(tNow);
+                DirectorRuntime.sample(tNow, true);
+            } else if (APP_STATE.songAI && APP_STATE.isPlaying) {
+                DirectorRuntime.sample(audio.getCurrentTime(), true);
             } else if (!APP_STATE.isPlaying) {
                 APP_STATE.predShake = APP_STATE.predZoom = APP_STATE.predBuildup = APP_STATE.predFlash = 0;
             }
@@ -4019,6 +4570,7 @@
             this.setupDragDrop();
             this.setupKeyboard();
             this.setupSettings();
+            this.bindSongReport();
             this.applyConfigToUI();
             this.updateModeDisplay();
             this.updateModeCards();
@@ -4049,6 +4601,221 @@
             };
         },
 
+        // ---------------- AI Song Report (v12.6) ----------------
+        bindSongReport() {
+            const modal = document.getElementById('ai-report-modal');
+            if (!modal) return;
+            const open = () => this.openSongReport();
+            const badge = document.getElementById('bpm-badge');
+            if (badge) {
+                badge.addEventListener('click', () => { if (APP_STATE.songAI) open(); });
+                badge.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && APP_STATE.songAI) { e.preventDefault(); open(); } });
+            }
+            const btn = document.getElementById('btn-open-ai-report');
+            if (btn) btn.addEventListener('click', () => { this.toggleSettings(false); open(); });
+            const close = () => this.closeSongReport();
+            const closeBtn = document.getElementById('btn-close-ai-report');
+            if (closeBtn) closeBtn.addEventListener('click', close);
+            modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+        },
+
+        openSongReport() {
+            const modal = document.getElementById('ai-report-modal');
+            if (!modal || !APP_STATE.songAI) return;
+            this.renderSongReport();
+            modal.classList.add('open');
+            const loop = () => {
+                if (!modal.classList.contains('open')) { this._reportRaf = 0; return; }
+                this._drawReportTimeline();
+                this._reportRaf = requestAnimationFrame(loop);
+            };
+            if (!this._reportRaf) this._reportRaf = requestAnimationFrame(loop);
+        },
+
+        closeSongReport() {
+            const modal = document.getElementById('ai-report-modal');
+            if (modal) modal.classList.remove('open');
+        },
+
+        renderSongReport() {
+            const btn = document.getElementById('btn-open-ai-report');
+            const r = APP_STATE.songAI;
+            if (btn) btn.disabled = !r;
+            const body = document.getElementById('ai-report-body');
+            if (!body || !r) return;
+            const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+            const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+            const titleEl = document.getElementById('ai-report-title');
+            if (titleEl) titleEl.textContent = APP_STATE.trackTitleLabel || CONFIG.overlayTitle || 'Your Song';
+            const pct = (v) => Math.round((v || 0) * 100);
+            const genres = Object.entries(r.genre.scores || {}).slice(0, 4);
+            const bpm = Math.round(r.tempo.bpm || 0);
+            const tempoNote = !bpm ? 'No steady beat' : ((r.tempo.confidence || 0) < 0.4 ? 'Loose / rubato tempo' : (r.tempo.steady ? 'Steady tempo' : 'Changing tempo')) + ` · ${pct(r.tempo.confidence)}% sure`;
+            const keyNote = `${r.key.camelot ? 'Camelot ' + r.key.camelot : ''}${r.key.relative ? ' · or ' + r.key.relative : ''}`;
+            const lufs = r.loudness && isFinite(r.loudness.lufs) ? r.loudness.lufs : null;
+            const loudWord = lufs === null ? '' : lufs > -9 ? 'Very loud master' : lufs > -13 ? 'Streaming-loud master' : lufs > -18 ? 'Moderate level' : 'Quiet / dynamic';
+            const dec = (AutoDirector.last && AutoDirector.last.decisions) || [];
+            const counts = {};
+            (r.sections || []).forEach(s => { counts[s.type] = (counts[s.type] || 0) + 1; });
+            const legend = Object.keys(counts).map(type => {
+                const m = SECTION_META[type] || SECTION_META.main;
+                return `<span class="ai-legend-item"><i style="background:${m.color}"></i>${esc(m.label)}${counts[type] > 1 ? ' ×' + counts[type] : ''}</span>`;
+            }).join('');
+
+            body.innerHTML = `
+                <div class="ai-stats">
+                    <div class="ai-stat"><span class="ai-stat-k">Genre</span><strong>${esc(r.genre.label)}</strong><small>${pct(r.genre.confidence)}% match</small></div>
+                    <div class="ai-stat"><span class="ai-stat-k">Tempo</span><strong>${bpm ? bpm + ' BPM' : '—'}</strong><small>${esc(tempoNote)}</small></div>
+                    <div class="ai-stat"><span class="ai-stat-k">Key</span><strong>${esc(r.key.name)}</strong><small>${esc(keyNote)}</small></div>
+                    <div class="ai-stat"><span class="ai-stat-k">Loudness</span><strong>${lufs === null ? '—' : lufs.toFixed(1) + ' LUFS'}</strong><small>${esc(loudWord)}${r.loudness && isFinite(r.loudness.lra) ? ' · range ' + r.loudness.lra.toFixed(1) + ' LU' : ''}</small></div>
+                    <div class="ai-stat"><span class="ai-stat-k">Mood</span><strong>${esc(r.mood.emoji || '')} ${esc(r.mood.label)}</strong><small>Energy ${pct(r.mood.arousal)}% · Brightness ${pct(r.mood.valence)}%</small></div>
+                </div>
+
+                <section class="ai-block">
+                    <div class="ai-block-head"><h3>Song structure</h3><span>${(r.sections || []).length} sections · ${APP_STATE.predDrops.length} drop${APP_STATE.predDrops.length === 1 ? '' : 's'} · click to jump</span></div>
+                    <canvas id="ai-timeline" class="ai-timeline" height="120" aria-label="Song structure timeline. Click to jump to a moment."></canvas>
+                    <div class="ai-legend">${legend}</div>
+                </section>
+
+                <div class="ai-two-col">
+                    <section class="ai-block">
+                        <div class="ai-block-head"><h3>Genre match</h3></div>
+                        <div class="ai-genres">${genres.map(([id, p]) => `
+                            <div class="ai-genre-row"><span>${esc((r.genre.labels && r.genre.labels[id]) || id)}</span><div class="ai-bar"><i style="width:${Math.max(2, pct(p))}%"></i></div><b>${pct(p)}%</b></div>`).join('')}
+                        </div>
+                    </section>
+                    <section class="ai-block">
+                        <div class="ai-block-head"><h3>Mood map</h3></div>
+                        <div class="ai-mood-map" role="img" aria-label="Mood: ${esc(r.mood.label)}">
+                            <span class="ai-mood-ax ax-top">Energetic</span><span class="ai-mood-ax ax-bottom">Calm</span>
+                            <span class="ai-mood-ax ax-left">Dark</span><span class="ai-mood-ax ax-right">Bright</span>
+                            <i class="ai-mood-dot" style="left:${pct(r.mood.valence)}%;top:${100 - pct(r.mood.arousal)}%"></i>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="ai-block">
+                    <div class="ai-block-head"><h3>What the AI set up for you</h3><span>${AutoDirector.last ? (AutoDirector.last.locked ? 'Your look kept · timing tuned' : 'Look + every setting chosen') : 'Auto-Director is off'}</span></div>
+                    ${dec.length ? `<ul class="ai-decisions">${dec.map(d => `<li><span class="ai-dec-icon" aria-hidden="true">${esc(d.icon)}</span><div><b>${esc(d.label)}</b> <code>${esc(d.value)}</code><p>${esc(d.why)}</p></div></li>`).join('')}</ul>` : '<p class="ai-empty">Turn on the AI Auto-Director to let it choose the look and tune every setting for this song.</p>'}
+                </section>
+
+                <div class="ai-actions">
+                    <button type="button" class="btn-studio-primary ai-btn" id="ai-redirect">🎬 Re-direct everything with AI</button>
+                    <button type="button" class="ai-btn ai-btn-ghost" id="ai-keep-look">🔒 Keep my look, just sync</button>
+                    <label class="ai-live-toggle"><input type="checkbox" id="ai-live-toggle" ${CONFIG.aiLiveDirection !== false ? 'checked' : ''}> Live section direction</label>
+                </div>
+                <p class="ai-foot">Analyzed in ${(r.ms / 1000).toFixed(1)} s on your device · nothing is uploaded · ${r.tempo.beats ? r.tempo.beats.length : 0} beats and ${r.tempo.downbeats ? r.tempo.downbeats.length : 0} bars mapped${r.key.tuningCents ? ` · tuning ${r.key.tuningCents > 0 ? '+' : ''}${Math.round(r.key.tuningCents)} cents` : ''}</p>
+            `;
+
+            const cv = document.getElementById('ai-timeline');
+            if (cv) {
+                cv.addEventListener('click', (e) => {
+                    const rect = cv.getBoundingClientRect();
+                    const t = ((e.clientX - rect.left) / rect.width) * (r.duration || 0);
+                    if (audio && audio.audioElement && isFinite(t)) {
+                        audio.audioElement.currentTime = Math.max(0, t);
+                        if (audio.audioElement.paused) audio.togglePlay();
+                    }
+                });
+                this._reportTl = null;
+                this._drawReportTimeline();
+            }
+            const redirect = document.getElementById('ai-redirect');
+            if (redirect) redirect.onclick = () => {
+                APP_STATE.userLockedLook = false;
+                APP_STATE.userLockedStyle = false;
+                if (!CONFIG.autoStyleMatch) { CONFIG.autoStyleMatch = true; const el = document.getElementById('set-auto-style'); if (el) el.checked = true; }
+                const res = AutoDirector.direct(r, { lookLocked: false });
+                this.renderSongReport();
+                this.showToast(`🎬 AI re-directed: ${res && res.template ? (TRENDING_TEMPLATES.find(t => t.id === res.template) || {}).name || '' : ''}`, 'success');
+            };
+            const keep = document.getElementById('ai-keep-look');
+            if (keep) keep.onclick = () => {
+                APP_STATE.userLockedLook = true;
+                AutoDirector.direct(r, { lookLocked: true });
+                this.renderSongReport();
+                this.showToast('🔒 Look kept, timing & reactivity re-synced to this song', 'success');
+            };
+            const live = document.getElementById('ai-live-toggle');
+            if (live) live.onchange = () => {
+                CONFIG.aiLiveDirection = live.checked;
+                const el = document.getElementById('set-ai-live');
+                if (el) el.checked = live.checked;
+                persistConfig();
+            };
+        },
+
+        _drawReportTimeline() {
+            const cv = document.getElementById('ai-timeline');
+            const r = APP_STATE.songAI;
+            if (!cv || !r || !(r.duration > 0)) return;
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            const cssW = cv.clientWidth || 600, cssH = cv.clientHeight || 120;
+            const W = Math.round(cssW * dpr), H = Math.round(cssH * dpr);
+            if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; this._reportTl = null; }
+            const ctx = cv.getContext('2d');
+            const dur = r.duration;
+            const x = (t) => (t / dur) * W;
+            // Static layer cached in an offscreen canvas, playhead drawn per frame
+            if (!this._reportTl) {
+                const off = document.createElement('canvas');
+                off.width = W; off.height = H;
+                const o = off.getContext('2d');
+                const top = 18 * dpr, bandH = H - top - 4 * dpr;
+                (r.sections || []).forEach((s) => {
+                    const m = SECTION_META[s.type] || SECTION_META.main;
+                    o.globalAlpha = 0.22;
+                    o.fillStyle = m.color;
+                    o.fillRect(x(s.start), top, Math.max(1, x(s.end) - x(s.start)), bandH);
+                    o.globalAlpha = 1;
+                    o.fillRect(x(s.start), top, Math.max(1, x(s.end) - x(s.start) - 1 * dpr), 3 * dpr);
+                    const w = x(s.end) - x(s.start);
+                    if (w > 46 * dpr) {
+                        o.fillStyle = 'rgba(255,255,255,0.78)';
+                        o.font = `600 ${10 * dpr}px Inter, system-ui, sans-serif`;
+                        o.fillText(m.label, x(s.start) + 5 * dpr, top + 15 * dpr);
+                    }
+                });
+                const eRaw = (r.timeline && r.timeline.energy) || [];
+                const e = eRaw.map((_, i) => { let sum = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(eRaw.length - 1, i + 2); k++) { sum += eRaw[k]; n++; } return sum / n; });
+                const step = (r.timeline && r.timeline.step) || 0.25;
+                if (e.length) {
+                    let mx = 0; for (const v of e) if (v > mx) mx = v;
+                    const grad = o.createLinearGradient(0, top, 0, H);
+                    grad.addColorStop(0, 'rgba(168,85,247,0.55)');
+                    grad.addColorStop(1, 'rgba(56,189,248,0.04)');
+                    o.beginPath();
+                    o.moveTo(0, H);
+                    e.forEach((v, i) => o.lineTo(x(i * step), H - 4 * dpr - (v / (mx || 1)) * (bandH - 20 * dpr)));
+                    o.lineTo(x(e.length * step), H);
+                    o.closePath();
+                    o.fillStyle = grad;
+                    o.fill();
+                    o.beginPath();
+                    e.forEach((v, i) => { const yy = H - 4 * dpr - (v / (mx || 1)) * (bandH - 20 * dpr); if (i) o.lineTo(x(i * step), yy); else o.moveTo(0, yy); });
+                    o.strokeStyle = 'rgba(233,213,255,0.9)';
+                    o.lineWidth = 1.4 * dpr;
+                    o.stroke();
+                }
+                (APP_STATE.predDrops || []).forEach((d) => {
+                    o.fillStyle = '#f43f5e';
+                    o.fillRect(x(d) - 1 * dpr, top, 2 * dpr, bandH);
+                    o.beginPath();
+                    o.moveTo(x(d) - 5 * dpr, 2 * dpr); o.lineTo(x(d) + 5 * dpr, 2 * dpr); o.lineTo(x(d), 12 * dpr); o.closePath();
+                    o.fill();
+                });
+                this._reportTl = off;
+            }
+            ctx.clearRect(0, 0, W, H);
+            ctx.drawImage(this._reportTl, 0, 0);
+            const t = audio && audio.getCurrentTime ? audio.getCurrentTime() : 0;
+            if (t > 0) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x(t) - 1 * dpr, 0, 2 * dpr, H);
+            }
+        },
+
         isAnyModalOpen() {
             return [
                 this.els.settingsModal,
@@ -4056,7 +4823,8 @@
                 this.els.shareModal,
                 this.els.modeSelectorModal,
                 this.els.templatesModal,
-                this.els.shortcutsModal
+                this.els.shortcutsModal,
+                document.getElementById('ai-report-modal')
             ].some(m => m && m.classList.contains('open'));
         },
 
@@ -4081,6 +4849,7 @@
                 row.querySelectorAll('input, select').forEach(el => { el.disabled = disabled; });
             };
             setDisabled('row-phonk-intro-dur', !CONFIG.phonkIntroEnabled);
+            setDisabled('row-handheld-int', CONFIG.handheldCam === false);
             setDisabled('row-hue-speed', !CONFIG.hueCycle);
             setDisabled('row-beat-thresh', !CONFIG.beatEnabled);
             setDisabled('row-pred-intensity', !CONFIG.predictiveEnabled);
@@ -4197,6 +4966,7 @@
         applyTemplate(templateId) {
             const tpl = TRENDING_TEMPLATES.find(t => t.id === templateId);
             if (!tpl) return;
+            APP_STATE.userLockedLook = true; // the user chose this look: the AI keeps it and only tunes timing
 
             APP_STATE.activeTemplateId = tpl.id;
             Object.assign(CONFIG, tpl.settings);
@@ -4254,7 +5024,7 @@
             if (!st) return;
             const tpl = TRENDING_TEMPLATES.find(t => t.id === st.templateId);
             if (!tpl) return;
-            if (!fromAuto) APP_STATE.userLockedStyle = true;
+            if (!fromAuto) { APP_STATE.userLockedStyle = true; APP_STATE.userLockedLook = true; }
             APP_STATE.activeTemplateId = tpl.id;
             Object.assign(CONFIG, tpl.settings);
             if (VIS_MODS[tpl.settings.mode]) APP_STATE.mode = tpl.settings.mode;
@@ -4315,6 +5085,7 @@
                 card.appendChild(desc);
 
                 const selectMode = () => {
+                    APP_STATE.userLockedLook = true;
                     setMode(parseInt(key, 10));
                     this.showToast(mod.icon + ' ' + mod.name, 'info');
                     setTimeout(() => this.closeModeSelector(), 180);
@@ -4340,6 +5111,7 @@
                     pill.dataset.mode = key;
                     pill.textContent = mod.icon + ' ' + mod.name;
                     pill.onclick = () => {
+                        APP_STATE.userLockedLook = true;
                         setMode(parseInt(key, 10));
                         this.showToast(mod.icon + ' ' + mod.name, 'info');
                     };
@@ -4959,7 +5731,7 @@
                         if (expAspect) expAspect.value = val;
                     }
                     if (el.type === 'range') this.syncRangeTrack(el);
-                    if (configKey === 'phonkIntroEnabled' || configKey === 'hueCycle' || configKey === 'beatEnabled' || configKey === 'predictiveEnabled') {
+                    if (configKey === 'phonkIntroEnabled' || configKey === 'handheldCam' || configKey === 'hueCycle' || configKey === 'beatEnabled' || configKey === 'predictiveEnabled') {
                         this.syncDependentSettings();
                     }
                     if (configKey === 'eqBass' || configKey === 'eqMid' || configKey === 'eqTreble') {
@@ -4981,6 +5753,7 @@
             linkSetting('set-overlay-font', 'overlayFont', 'string');
             linkSetting('set-pred-enabled', 'predictiveEnabled', 'bool');
             linkSetting('set-auto-style', 'autoStyleMatch', 'bool');
+            linkSetting('set-ai-live', 'aiLiveDirection', 'bool');
             linkSetting('set-pred-intensity', 'predictiveIntensity', 'float');
             linkSetting('set-bg-opacity', 'bgOpacity', 'float');
             linkSetting('set-bg-speed', 'bgVideoSpeed', 'float');
@@ -5151,6 +5924,8 @@
 
             // Phonk / Hardtekk Intro & Backdrop bindings
             linkSetting('set-phonk-intro', 'phonkIntroEnabled', 'bool');
+            linkSetting('set-handheld', 'handheldCam', 'bool');
+            linkSetting('set-handheld-int', 'handheldIntensity', 'float');
             linkSetting('set-phonk-intro-dur', 'phonkIntroDuration', 'float');
             linkSetting('set-phonk-bg', 'phonkBgTheme', 'string');
 
@@ -5393,8 +6168,11 @@
             setChk('set-fx-vignette', CONFIG.fxVignette);
             setChk('set-fx-progress', CONFIG.fxProgressBar);
             setChk('set-phonk-intro', CONFIG.phonkIntroEnabled);
+            setChk('set-handheld', CONFIG.handheldCam !== false);
+            setVal('set-handheld-int', CONFIG.handheldIntensity);
             setChk('set-pred-enabled', CONFIG.predictiveEnabled);
             setChk('set-auto-style', CONFIG.autoStyleMatch);
+            setChk('set-ai-live', CONFIG.aiLiveDirection !== false);
             setChk('set-fx-player-card', CONFIG.fxPlayerCard);
             setChk('set-auto-color-art', CONFIG.autoColorFromArt);
             setChk('set-safe-zones', CONFIG.showSafeZones);
@@ -5601,7 +6379,7 @@
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v12.5.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.7.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

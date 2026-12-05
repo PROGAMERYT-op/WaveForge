@@ -1,10 +1,90 @@
-# WaveForge Studio v12.5.0 — Emotion Studio
+# WaveForge Studio v12.7.0 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io/WaveForge/)**
 
 ---
+
+## What's New in v12.7.0
+
+### 📱 Handheld phone camera in Hardtekk Phonk
+The Hardtekk Phonk scene now moves all the time, as if someone is filming the screen with their phone. The motion follows the song:
+- **Slow, floaty drift** in intros, breakdowns and outros.
+- **Speeds up through build-ups.**
+- **Fast and energetic in drops:** it rocks left and right on alternate beats, with a small dip on every hit.
+- **Changes direction every few bars** (every 2 bars in drops and choruses, every 4 elsewhere, and on every new section), eased like a real hand.
+- **A quick whip and re-centre on every drop.**
+- A fine hand tremor on top, so it never looks computer-perfect. When paused, it breathes gently.
+
+Speed and direction come from the AI song map (sections, beats, bars, drops and energy). The motion is calculated from song time, so the **exported video moves exactly like the preview.** A steady, slowly changing zoom keeps the frame edges hidden, and an automated check across whole songs found no frame where an edge showed.
+
+New controls in Settings → Hardtekk Phonk Ring Controls: **📱 Handheld Phone Camera** (on/off) and **Handheld Motion Strength** (0–2×). The Hardtekk Mage template turns it on, and the AI Auto-Director sets the strength from the song's energy.
+
+| Measured on a 140 BPM phonk track (9:16, 1080 px wide) | Intro / breakdown | Drop |
+|---|---|---|
+| Average camera speed | ~33 px/s | ~70 px/s |
+| Rotation speed | ~0.1°/s | ~2.2°/s |
+
+### 🎧 Intro reveal matches the real drop
+- The AirPods intro can now last up to **8 s** (was 6 s), so songs whose drop lands at 6–8 s are timed correctly.
+- The AI now times it to the first drop even when you picked the Hardtekk template yourself.
+- The quick pre-analysis no longer sets a guessed intro time before the AI has finished.
+
+### Housekeeping
+- Version, service-worker cache (`waveforge-v12.7.0`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.7.0`.
+- Includes everything from v12.6.0 below. If you never deployed v12.6.0, this release brings the AI Song Director too.
+
+## What's New in v12.6.0
+
+### 🧠 AI Song Director: it hears the whole song and sets everything up
+The old "auto-detect style" guessed a genre from a few loudness numbers. v12.6 replaces it with a real music-analysis engine that listens to the **entire song** before playback. It runs in a background Web Worker, so the page stays responsive. Everything happens on your device and nothing is uploaded.
+
+**What it understands**
+- **Every beat and bar.** Tempo comes from onset autocorrelation with a tempo prior. Beats are tracked with dynamic programming. Downbeats come from where the kick, chord changes, snare backbeat and energy jumps line up.
+- **Key and tuning.** A high-resolution chroma with tuning correction is matched against Krumhansl and Temperley key profiles, plus a bass-root check. The result is the key, its Camelot code and the relative key when the two are close.
+- **Loudness.** Real K-weighted LUFS and loudness range, the same measure streaming services use.
+- **Song structure.** Intro, verse, build-up, drop, chorus, breakdown, bridge and outro. Boundaries come from a self-similarity "novelty" analysis snapped to the bar grid. Labels come from loudness, brightness and drum density.
+- **Drops and build-ups,** each timed to the exact kick.
+- **Mood** (energy × brightness) and **genre** across 10 families: Podcast, Ambient, Sad Piano, Lo-Fi, Hip-Hop/Pop, Party/Club, EDM/Techno, Synthwave, Phonk and Slowed + Reverb.
+
+**What it sets up for you**
+- **The look:** the best template for the genre and mood. If cover art is loaded, it picks looks that show your art (Edge Glow, Vinyl). Your aspect ratio and title text are never changed.
+- **Every reactive setting, with a reason:**
+  - sensitivity, matched to the song's loudness (quiet masters get more gain)
+  - motion smoothing and beat trigger
+  - choreography strength and camera-shake level
+  - mastering-safe EQ (less bass boost on mixes that are already bass-heavy)
+  - effect strength, colours and atmosphere
+  - colour cycling for euphoric dance music
+  - the Hardtekk intro timed to the real first drop
+- **Your choices are respected.** If you pick a template, style or visualizer yourself, the AI keeps your look and only tunes timing and reactivity. You can re-direct with one click.
+
+**Live section direction (new)**
+- Intros and verses are calmer, build-ups rise, drops hit harder, and drops get a small colour lift.
+- It scales the camera hits, zoom-blur, chromatic, glitch, bloom and atmosphere. Transitions are smooth.
+- It is computed from the song map, so **the exported video matches the preview frame for frame.** It can be turned off in Settings → Visuals.
+
+**AI Song Report (new)**
+- Tap the badge at the top (or Settings → Visuals → *Open AI Song Report*).
+- It shows the genre match, BPM, key with Camelot code, LUFS, a mood map and a clickable song-structure timeline with drops (click to jump).
+- It also lists every setting the AI chose and why.
+- The seek bar shows coloured section bands under the track, and a live chip shows the current section (Intro, Build-up, Drop…).
+
+**Accuracy** (measured before release)
+
+| Test | Result |
+|---|---|
+| Tempo on 13 real CC-BY songs with a published BPM | 13/13 exact (librosa's default beat tracker: about 6/13) |
+| Genre on 15 real songs | top-1 10/15, top-3 15/15 |
+| Synthetic songs with known answers (EDM, phonk, lo-fi, pop, piano, ambient, speech, slowed) | correct BPM on all; beat F-score 0.9–1.0; downbeats 92–100%; EDM and phonk structure and drops exact |
+| Speed | ~1.5 s for a 4–5 minute song on a desktop, in the background |
+
+### Housekeeping
+- New file: `assets/js/song-analyzer.js`. It is in the service-worker precache and in `deploy.sh`'s required-files check. If Web Workers are blocked, it falls back to running on the main thread. If analysis fails, the previous quick analysis is used.
+- The settings group "Music Style Adaptation" is now **🧠 AI Auto-Director**, with a new *Live section direction* toggle (`aiLiveDirection`, saved with your settings).
+- The homepage "New" pill and feature list now describe the AI Song Director. The studio footer shows the current version.
+- Version, service-worker cache (`waveforge-v12.6.0`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.6.0`. Sitemap `lastmod` updated.
 
 ## What's New in v12.5.0
 
@@ -192,7 +272,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.5.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.7.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
