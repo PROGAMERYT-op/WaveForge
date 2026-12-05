@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.7
+ * WaveForge Music Visualizer Studio v12.7.2
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -703,6 +703,20 @@
             : performance.now() * 0.001;
     }
 
+    // Canvas text only uses a web font once it is loaded, so warm up the lyric / CTA faces up front.
+    const LYRIC_FONT_LOAD = {
+        'Cormorant Garamond': "italic 600 40px 'Cormorant Garamond'",
+        'Playfair Display': "italic 500 40px 'Playfair Display'",
+        'Caveat': "600 40px 'Caveat'"
+    };
+    function preloadLyricFont() {
+        if (!document.fonts || !document.fonts.load) return Promise.resolve();
+        const jobs = [document.fonts.load("600 40px 'Plus Jakarta Sans'")];
+        const f = typeof CONFIG !== 'undefined' ? CONFIG.lyricFont : null;
+        if (f && LYRIC_FONT_LOAD[f]) jobs.push(document.fonts.load(LYRIC_FONT_LOAD[f]));
+        return Promise.all(jobs).catch(() => {});
+    }
+
     const CONFIG = {
         fftSize: 2048,
         smoothing: 0.85,
@@ -765,7 +779,13 @@
         atmosphere: 'off',
         aiLiveDirection: true,
         handheldCam: true,
-        handheldIntensity: 1
+        handheldIntensity: 1,
+        lyricPosition: 'auto',
+        lyricFont: 'match',
+        lyricCase: 'normal',
+        colorGrade: 'off',
+        ctaEnabled: false,
+        ctaText: 'listen to the full song'
     };
 
     const DEFAULT_CONFIG = JSON.parse(JSON.stringify(CONFIG));
@@ -912,7 +932,8 @@
         aspectRatio: 'set-aspect', phonkIntroDuration: 'set-phonk-intro-dur', phonkBgTheme: 'set-phonk-bg',
         logoShakeIntensity: 'set-shake', logoGlowSize: 'set-glow-size', logoRayCount: 'set-ray-count',
         logoLineThickness: 'set-line-thick', shakeMode: 'set-shake-mode', atmosphere: 'set-atmosphere',
-        handheldIntensity: 'set-handheld-int'
+        handheldIntensity: 'set-handheld-int', lyricPosition: 'set-lyric-pos',
+        lyricFont: 'set-lyric-font', lyricCase: 'set-lyric-case', colorGrade: 'set-color-grade'
     };
 
     // Repairs invalid or out-of-range values so a bad preset can never stop the audio engine
@@ -950,6 +971,7 @@
         }
         CONFIG.overlayTitle = CONFIG.overlayTitle.slice(0, 60);
         CONFIG.overlayArtist = CONFIG.overlayArtist.slice(0, 60);
+        CONFIG.ctaText = CONFIG.ctaText.slice(0, 40);
     }
 
     // ============================================
@@ -2035,7 +2057,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.7.0',
+        SRC: 'assets/js/song-analyzer.js?v=12.7.2',
         _seq: 0,
 
         _mono(buf) {
@@ -2964,6 +2986,7 @@
         async startRecording() {
             if (APP_STATE.isRecording) return;
             this._clearUnlockGate(true);
+            await Promise.race([preloadLyricFont(), new Promise((r) => setTimeout(r, 2500))]);
 
             const aspectSelect = document.getElementById('export-aspect');
             if (aspectSelect) {
@@ -3804,13 +3827,13 @@
             // During the ending CTA, hide the song's title / artist / lyrics / player card so they
             // don't show through behind the WaveForge card (restored right after this frame).
             if (typeof APP_STATE.outroT === 'number' && !this._inOutroFrame) {
-                const keep = { t: CONFIG.overlayTitle, a: CONFIG.overlayArtist, p: CONFIG.fxPlayerCard, l: CONFIG.lyricStyle };
-                CONFIG.overlayTitle = ''; CONFIG.overlayArtist = ''; CONFIG.fxPlayerCard = false; CONFIG.lyricStyle = 'off';
+                const keep = { t: CONFIG.overlayTitle, a: CONFIG.overlayArtist, p: CONFIG.fxPlayerCard, l: CONFIG.lyricStyle, c: CONFIG.ctaEnabled };
+                CONFIG.overlayTitle = ''; CONFIG.overlayArtist = ''; CONFIG.fxPlayerCard = false; CONFIG.lyricStyle = 'off'; CONFIG.ctaEnabled = false;
                 this._inOutroFrame = true;
                 try { return this.renderFrame(ctx, width, height, data, isBeat, progressRatio); }
                 finally {
                     this._inOutroFrame = false;
-                    CONFIG.overlayTitle = keep.t; CONFIG.overlayArtist = keep.a; CONFIG.fxPlayerCard = keep.p; CONFIG.lyricStyle = keep.l;
+                    CONFIG.overlayTitle = keep.t; CONFIG.overlayArtist = keep.a; CONFIG.fxPlayerCard = keep.p; CONFIG.lyricStyle = keep.l; CONFIG.ctaEnabled = keep.c;
                 }
             }
             const mod = VIS_MODS[APP_STATE.mode];
@@ -3889,6 +3912,203 @@
     // STACKABLE MOOD ATMOSPHERE ENGINE (v12.0)
     // Works across ALL 13 visualizers in both live preview & 4K offline export
     // ============================================
+    // v12.7.2 mood layers: night storm, colour grades and the "full song" call-to-action.
+    const MoodFX = {
+        // ⛈️ Night Storm atmosphere (v12.7.2): two depth layers of wind-driven rain, drops sliding down the
+        // "window" with wet trails, cold mist pooling low, and rare soft lightning. Lightning timing is a pure
+        // function of song time, so the preview and the export flash on the same frames.
+        drawStorm(ctx, w, h, pts, t, dt, resScale, energy) {
+            const wind = 0.2;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < pts.length; i++) {
+                const p = pts[i];
+                const near = i % 4 === 0;
+                const speed = near ? 1.55 + p.sp * 1.2 : 0.95 + p.sp * 0.9;
+                p.y += speed * dt;
+                p.x -= speed * wind * 0.55 * dt * (h / w);
+                if (p.y > 1.08) { p.y = -0.08 - Math.random() * 0.1; p.x = Math.random() * 1.2; }
+                if (p.x < -0.1) p.x += 1.2;
+                const px = p.x * w, py = p.y * h;
+                const len = (near ? 34 + p.r * 9 : 16 + p.r * 5) * resScale;
+                ctx.strokeStyle = near ? 'rgba(214, 232, 255, 0.85)' : 'rgba(170, 200, 240, 0.7)';
+                ctx.globalAlpha = p.a * (near ? 0.55 : 0.36);
+                ctx.lineWidth = Math.max(0.7, (near ? 1.7 : 0.9) * resScale);
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(px - len * wind, py + len);
+                ctx.stroke();
+            }
+
+            // Drops on the glass: slow, wobbly slides that leave a faint wet trail
+            if (!APP_STATE.glassDrops) {
+                APP_STATE.glassDrops = [];
+                for (let i = 0; i < 26; i++) {
+                    APP_STATE.glassDrops.push({ x: Math.random(), y: Math.random(), r: 0.5 + Math.random(), sp: Math.random(), ph: Math.random() * 6.28, hold: Math.random() * 3 });
+                }
+            }
+            const minD = Math.min(w, h);
+            ctx.globalAlpha = 1;
+            for (const d of APP_STATE.glassDrops) {
+                if (d.hold > 0) d.hold -= dt;
+                else d.y += (0.012 + d.sp * 0.05) * dt * (1 + 0.6 * Math.sin(t * 1.7 + d.ph));
+                d.x += Math.sin(t * 0.9 + d.ph) * 0.0009 * dt * 60 * 0.016;
+                if (d.y > 1.06) { d.y = -0.04; d.x = Math.random(); d.hold = Math.random() * 2.5; }
+                const rr = minD * 0.006 * d.r;
+                const dx = d.x * w, dy = d.y * h;
+                const trail = ctx.createLinearGradient(dx, dy - rr * 7, dx, dy);
+                trail.addColorStop(0, 'rgba(200, 220, 255, 0)');
+                trail.addColorStop(1, 'rgba(200, 220, 255, 0.07)');
+                ctx.strokeStyle = trail;
+                ctx.lineWidth = rr * 0.7;
+                ctx.beginPath();
+                ctx.moveTo(dx, dy - rr * 7);
+                ctx.lineTo(dx, dy);
+                ctx.stroke();
+                const g = ctx.createRadialGradient(dx - rr * 0.3, dy - rr * 0.35, rr * 0.1, dx, dy, rr);
+                g.addColorStop(0, 'rgba(255, 255, 255, 0.4)');
+                g.addColorStop(0.45, 'rgba(190, 215, 255, 0.16)');
+                g.addColorStop(1, 'rgba(10, 20, 40, 0.38)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.ellipse(dx, dy, rr * 0.85, rr, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Cold mist pooling at the bottom and a little at the top
+            const mist = ctx.createLinearGradient(0, h * 0.55, 0, h);
+            mist.addColorStop(0, 'rgba(120, 150, 200, 0)');
+            mist.addColorStop(1, 'rgba(120, 150, 200, 0.2)');
+            ctx.fillStyle = mist;
+            ctx.fillRect(0, h * 0.55, w, h * 0.45);
+            const top = ctx.createLinearGradient(0, 0, 0, h * 0.25);
+            top.addColorStop(0, 'rgba(90, 120, 170, 0.14)');
+            top.addColorStop(1, 'rgba(90, 120, 170, 0)');
+            ctx.fillStyle = top;
+            ctx.fillRect(0, 0, w, h * 0.25);
+
+            // Rare, distant lightning (double flicker), deterministic from song time
+            const SEG = 11;
+            const seg = Math.floor(t / SEG);
+            const hsh = Math.abs(Math.sin(seg * 127.1 + 311.7) * 43758.5453) % 1;
+            if (hsh < 0.6) {
+                const at = seg * SEG + 2 + hsh * 12;
+                const lt = t - at;
+                if (lt >= 0 && lt < 0.9) {
+                    const flash = Math.max(0, 1 - lt / 0.12) * 0.9 + (lt > 0.18 ? Math.max(0, 1 - (lt - 0.18) / 0.6) * 0.6 : 0);
+                    ctx.globalCompositeOperation = 'screen';
+                    const lg = ctx.createRadialGradient(w * (0.2 + hsh), 0, 0, w * (0.2 + hsh), 0, Math.max(w, h) * 0.9);
+                    lg.addColorStop(0, `rgba(205, 222, 255, ${0.34 * flash})`);
+                    lg.addColorStop(1, `rgba(150, 175, 230, ${0.08 * flash})`);
+                    ctx.fillStyle = lg;
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.globalCompositeOperation = 'source-over';
+                }
+            }
+        },
+
+        // Colour grades (v12.7.2), applied to the whole picture before the vignette and the text overlays.
+        applyColorGrade(ctx, w, h) {
+            const g = CONFIG.colorGrade;
+            ctx.save();
+            if (g === 'sad-blue') {
+                ctx.globalCompositeOperation = 'saturation';
+                ctx.globalAlpha = 0.5;
+                ctx.fillStyle = '#808080';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'soft-light';
+                ctx.globalAlpha = 0.55;
+                ctx.fillStyle = '#1d4f9c';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'multiply';
+                ctx.globalAlpha = 0.28;
+                ctx.fillStyle = '#7f9cc8';
+                ctx.fillRect(0, 0, w, h);
+            } else if (g === 'noir') {
+                ctx.globalCompositeOperation = 'saturation';
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#808080';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'soft-light';
+                ctx.globalAlpha = 0.35;
+                ctx.fillStyle = '#202020';
+                ctx.fillRect(0, 0, w, h);
+            } else if (g === 'warm-fade') {
+                ctx.globalCompositeOperation = 'saturation';
+                ctx.globalAlpha = 0.3;
+                ctx.fillStyle = '#808080';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'soft-light';
+                ctx.globalAlpha = 0.5;
+                ctx.fillStyle = '#c27a3a';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'screen';
+                ctx.globalAlpha = 0.08;
+                ctx.fillStyle = '#3a2a20';
+                ctx.fillRect(0, 0, w, h);
+            }
+            ctx.restore();
+        },
+
+        // "Listen to the full song" call-to-action (v12.7.2): a frosted pill plus a glowing, gently
+        // bouncing double arrow that points down at the Shorts/Reels related-video link. Time-based, so the
+        // export matches the preview. Sits in the last third, above the platform UI.
+        drawFullSongCta(ctx, bounds) {
+            const { fx, fy, fw, fh } = bounds;
+            const isVert = fh > fw;
+            const minDim = Math.min(fw, fh);
+            const t = nowSec();
+            const fs = Math.max(13, Math.round(minDim * (isVert ? 0.04 : 0.032)));
+            const text = CONFIG.ctaText;
+            ctx.save();
+            ctx.font = `600 ${fs}px 'Plus Jakarta Sans', 'Inter', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const tw = Math.min(fw * 0.82, ctx.measureText(text).width);
+            const padX = fs * 0.95, ph = fs * 2.05;
+            const cx = fx + fw / 2;
+            const cy = fy + fh * (isVert ? 0.805 : 0.8);
+            const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = fs * 0.8;
+            ctx.fillStyle = 'rgba(8, 12, 22, 0.55)';
+            ctx.beginPath();
+            const rx = cx - tw / 2 - padX, ry = cy - ph / 2, rw = tw + padX * 2;
+            if (ctx.roundRect) ctx.roundRect(rx, ry, rw, ph, ph / 2); else ctx.rect(rx, ry, rw, ph);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.22 + pulse * 0.16})`;
+            ctx.lineWidth = Math.max(1, fs * 0.06);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(160, 200, 255, 0.55)';
+            ctx.shadowBlur = fs * 0.5;
+            ctx.fillText(text, cx, cy + fs * 0.03, fw * 0.82);
+
+            // Double chevron, bouncing down toward the link below
+            const bounce = Math.abs(Math.sin(t * 2.6)) * fs * 0.38;
+            const aw = fs * 0.78, ah = fs * 0.46;
+            const ay = cy + ph / 2 + fs * 0.62 + bounce;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(2, fs * 0.15);
+            ctx.shadowColor = 'rgba(170, 210, 255, 0.95)';
+            ctx.shadowBlur = fs * 0.7;
+            for (let k = 0; k < 2; k++) {
+                const y0 = ay + k * ah * 1.25;
+                ctx.globalAlpha = k === 0 ? 0.6 + 0.4 * pulse : 1;
+                ctx.beginPath();
+                ctx.moveTo(cx - aw, y0);
+                ctx.lineTo(cx, y0 + ah);
+                ctx.lineTo(cx + aw, y0);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+    };
+
     const AtmosphereEngine = {
         render(ctx, w, h, engine, isBeat) {
             const type = CONFIG.atmosphere || 'off';
@@ -3906,7 +4126,7 @@
             if (!APP_STATE.atmoCache || APP_STATE.atmoType !== type) {
                 APP_STATE.atmoType = type;
                 APP_STATE.atmoCache = [];
-                const count = type === 'haze' ? 4 : (type === 'rain' ? 65 : 44);
+                const count = type === 'haze' ? 4 : (type === 'rain' ? 65 : (type === 'storm' ? 170 : 44));
                 for (let i = 0; i < count; i++) {
                     APP_STATE.atmoCache.push({
                         x: Math.random(),
@@ -3940,6 +4160,8 @@
                     ctx.lineTo(px - len * 0.12, py + len);
                     ctx.stroke();
                 }
+            } else if (type === 'storm') {
+                MoodFX.drawStorm(ctx, w, h, pts, t, dt, resScale, energy);
             } else if (type === 'dust') {
                 ctx.fillStyle = '#fde68a';
                 for (let i = 0; i < pts.length; i++) {
@@ -4219,6 +4441,8 @@
                 ctx.restore();
             }
 
+            if (CONFIG.colorGrade && CONFIG.colorGrade !== 'off') MoodFX.applyColorGrade(ctx, w, h);
+
             if (CONFIG.fxVignette) {
                 const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.72);
                 vig.addColorStop(0, 'rgba(0,0,0,0)');
@@ -4320,12 +4544,18 @@
                     : (audio ? audio.getCurrentTime() : 0);
                 window.WaveForgeLyrics.renderOnCanvas(ctx, bounds, lyricTime, {
                     style: CONFIG.lyricStyle || 'karaoke',
+                    position: CONFIG.lyricPosition || 'auto',
                     font: CONFIG.overlayFont || 'Plus Jakarta Sans',
+                    lyricFont: CONFIG.lyricFont || 'match',
+                    lyricCase: CONFIG.lyricCase || 'normal',
+                    ctaActive: !!(CONFIG.ctaEnabled && CONFIG.ctaText),
                     accent: this.getColor(0),
                     beatPulse: CONFIG.overlayBeatPulse,
                     isBeat
                 });
             }
+
+            if (CONFIG.ctaEnabled && CONFIG.ctaText) MoodFX.drawFullSongCta(ctx, bounds);
 
             // P1: Glassmorphism Music Player Card Overlay (Live + 4K Export)
             if (CONFIG.fxPlayerCard) {
@@ -4571,6 +4801,7 @@
             this.setupKeyboard();
             this.setupSettings();
             this.bindSongReport();
+            preloadLyricFont();
             this.applyConfigToUI();
             this.updateModeDisplay();
             this.updateModeCards();
@@ -4850,6 +5081,7 @@
             };
             setDisabled('row-phonk-intro-dur', !CONFIG.phonkIntroEnabled);
             setDisabled('row-handheld-int', CONFIG.handheldCam === false);
+            setDisabled('row-cta-text', !CONFIG.ctaEnabled);
             setDisabled('row-hue-speed', !CONFIG.hueCycle);
             setDisabled('row-beat-thresh', !CONFIG.beatEnabled);
             setDisabled('row-pred-intensity', !CONFIG.predictiveEnabled);
@@ -5731,7 +5963,7 @@
                         if (expAspect) expAspect.value = val;
                     }
                     if (el.type === 'range') this.syncRangeTrack(el);
-                    if (configKey === 'phonkIntroEnabled' || configKey === 'handheldCam' || configKey === 'hueCycle' || configKey === 'beatEnabled' || configKey === 'predictiveEnabled') {
+                    if (configKey === 'phonkIntroEnabled' || configKey === 'ctaEnabled' || configKey === 'handheldCam' || configKey === 'hueCycle' || configKey === 'beatEnabled' || configKey === 'predictiveEnabled') {
                         this.syncDependentSettings();
                     }
                     if (configKey === 'eqBass' || configKey === 'eqMid' || configKey === 'eqTreble') {
@@ -5915,6 +6147,14 @@
             linkSetting('set-overlay-title', 'overlayTitle', 'string');
             linkSetting('set-overlay-artist', 'overlayArtist', 'string');
             linkSetting('set-overlay-pos', 'overlayPosition', 'string');
+            linkSetting('set-lyric-pos', 'lyricPosition', 'string');
+            linkSetting('set-lyric-font', 'lyricFont', 'string');
+            linkSetting('set-lyric-case', 'lyricCase', 'string');
+            linkSetting('set-color-grade', 'colorGrade', 'string');
+            linkSetting('set-cta', 'ctaEnabled', 'bool');
+            linkSetting('set-cta-text', 'ctaText', 'string');
+            const lfEl = document.getElementById('set-lyric-font');
+            if (lfEl) lfEl.addEventListener('change', () => preloadLyricFont());
             linkSetting('set-overlay-pulse', 'overlayBeatPulse', 'bool');
             linkSetting('set-fx-scanlines', 'fxScanlines', 'bool');
             linkSetting('set-fx-vignette', 'fxVignette', 'bool');
@@ -6135,6 +6375,12 @@
             setVal('set-overlay-artist', CONFIG.overlayArtist);
             setVal('set-overlay-font', CONFIG.overlayFont || 'New Rocker');
             setVal('set-overlay-pos', CONFIG.overlayPosition);
+            setVal('set-lyric-pos', CONFIG.lyricPosition || 'auto');
+            setVal('set-lyric-font', CONFIG.lyricFont || 'match');
+            setVal('set-lyric-case', CONFIG.lyricCase || 'normal');
+            setVal('set-color-grade', CONFIG.colorGrade || 'off');
+            setChk('set-cta', !!CONFIG.ctaEnabled);
+            setVal('set-cta-text', CONFIG.ctaText || '');
             setVal('set-bg-fit', CONFIG.bgFit || 'auto');
             const outroEl = document.getElementById('export-outro');
             if (outroEl) outroEl.checked = !!CONFIG.exportOutro;
@@ -6379,7 +6625,7 @@
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v12.7.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.7.2 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

@@ -248,7 +248,17 @@
                 const tw = title ? ctx.measureText(title.toUpperCase()).width : 0;
                 if (tw > maxW) size *= maxW / tw;
                 const subSize = Math.max(10, size * 0.36);
-                const ty = cy - (sub ? subSize * 0.55 : 0);
+                // Title placement follows Settings → Text Position. When synced lyrics would sit in the
+                // middle of the frame, a centred title moves up so the two never overlap.
+                const fb = engine.getActiveFrameBounds ? engine.getActiveFrameBounds(w, h, state.exportTime !== null && state.exportTime !== undefined) : { fx: 0, fy: 0, fw: w, fh: h };
+                const pos = config.overlayPosition || 'center';
+                const lyr = window.WaveForgeLyrics;
+                const lyricsOn = lyr && lyr.lines && lyr.lines.length > 0 && config.lyricStyle && config.lyricStyle !== 'off';
+                const lyrPos = config.lyricPosition && config.lyricPosition !== 'auto' ? config.lyricPosition : (config.lyricStyle === 'kinetic' ? 'center' : 'lower');
+                let anchorY = cy;
+                if (pos === 'top-center' || (pos === 'center' && lyricsOn && lyrPos === 'center')) anchorY = fb.fy + fb.fh * 0.14;
+                else if (pos === 'bottom-center' || pos === 'bottom-left') anchorY = fb.fy + fb.fh * (lyricsOn && (lyrPos === 'lower' || lyrPos === 'bottom') ? 0.5 : (config.ctaEnabled ? 0.62 : 0.7));
+                const ty = anchorY - (sub ? subSize * 0.55 : 0);
                 ctx.translate(cx, ty); ctx.scale(pulse, pulse);
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 if (title) {

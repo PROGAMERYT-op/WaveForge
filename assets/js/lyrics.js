@@ -224,6 +224,25 @@
         return rows.slice(0, 3);
     }
 
+    // Emotional lyric fonts (v12.7.2): style / weight / optical size so every face reads the same size.
+    const LYRIC_FONTS = {
+        'Cormorant Garamond': { st: 'italic', w: '600', k: 1.24 },
+        'Playfair Display': { st: 'italic', w: '500', k: 1.04 },
+        'Caveat': { st: 'normal', w: '600', k: 1.32 }
+    };
+
+    function fontSpec(face) {
+        if (LYRIC_FONTS[face]) return LYRIC_FONTS[face];
+        const w = (face === 'Anton' || face === 'Bebas Neue' || face === 'New Rocker') ? '400' : '700';
+        return { st: 'normal', w, k: 1 };
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+        else ctx.rect(x, y, w, h);
+    }
+
     function renderOnCanvas(ctx, bounds, timeSec, opts) {
         if (!state.lines.length || !opts || opts.style === 'off') return;
         const idx = getActiveIndex(timeSec);
@@ -232,52 +251,98 @@
         const active = state.lines[idx];
         const next = idx + 1 < state.lines.length ? state.lines[idx + 1] : null;
         const minDim = Math.min(bounds.fw, bounds.fh);
-        const fontFace = opts.font || 'Plus Jakarta Sans';
+        const fontFace = (opts.lyricFont && opts.lyricFont !== 'match') ? opts.lyricFont : (opts.font || 'Plus Jakarta Sans');
+        const spec = fontSpec(fontFace);
         const accent = opts.accent || '#6366f1';
         const style = opts.style || 'karaoke';
+        const lower = opts.lyricCase === 'lower';
+        const txt = lower ? active.text.toLowerCase() : active.text;
 
         const elapsed = Math.max(0, timeSec - active.start);
         const dur = Math.max(0.4, active.end - active.start);
-        const fadeIn = Math.min(1, elapsed / 0.18);
-        const fadeOut = Math.min(1, Math.max(0, (active.end - timeSec + 0.15) / 0.22));
+        const fadeIn = Math.min(1, elapsed / (style === 'cinematic' ? 0.35 : 0.18));
+        const fadeOut = Math.min(1, Math.max(0, (active.end - timeSec + 0.15) / (style === 'cinematic' ? 0.4 : 0.22)));
         const alpha = Math.max(0, Math.min(1, Math.min(fadeIn, fadeOut)));
         if (alpha <= 0.01) return;
 
-        const baseSize = Math.max(16, Math.round(minDim * (style === 'kinetic' ? 0.056 : 0.044)));
-        const maxW = bounds.fw * 0.84;
+        const baseSize = Math.max(16, Math.round(minDim * (style === 'kinetic' ? 0.056 : style === 'cinematic' ? 0.06 : 0.044) * spec.k));
+        const maxW = bounds.fw * (style === 'cinematic' ? 0.8 : 0.84);
         const cx = bounds.fx + bounds.fw / 2;
-        const cy = style === 'kinetic'
-            ? bounds.fy + bounds.fh * 0.50
-            : bounds.fy + bounds.fh * 0.72;
+        // Position: 'upper' third (open sky), 'center', 'lower' third, 'bottom' (last third, just above the
+        // Shorts/Reels UI) or 'auto' (kinetic = center, others = lower). All stay inside the vertical safe zone.
+        const pos = opts.position && opts.position !== 'auto' ? opts.position : (style === 'kinetic' ? 'center' : 'lower');
+        const POS_Y = { upper: 0.30, center: 0.50, lower: 0.72, bottom: 0.74 };
 
         ctx.save();
+        ctx.font = `${spec.st} ${spec.w} ${baseSize}px '${fontFace}', 'Inter', sans-serif`;
+        let rows = wrapText(ctx, txt, maxW);
+        if (rows.length > 1) {
+            // Balance the rows (no lonely last word): narrowest width that still needs the same row count.
+            let lo = maxW * 0.4, hi = maxW;
+            for (let k = 0; k < 7; k++) {
+                const mid = (lo + hi) / 2;
+                if (wrapText(ctx, txt, mid).length <= rows.length) hi = mid; else lo = mid;
+            }
+            rows = wrapText(ctx, txt, hi);
+        }
+        const lineH = baseSize * (spec.k > 1.1 ? 1.12 : 1.24);
+        const totalH = rows.length * lineH;
+        let cy = bounds.fy + bounds.fh * (POS_Y[pos] || 0.72);
+        // Keep lower / bottom lyrics in the last third but clear of the "listen to the full song" CTA and
+        // the platform UI underneath it.
+        if (pos === 'lower' || pos === 'bottom') {
+            const floor = bounds.fy + bounds.fh * (opts.ctaActive ? 0.755 : 0.8);
+            const ceil = bounds.fy + bounds.fh * 0.67;
+            cy = Math.max(ceil + totalH / 2, Math.min(cy, floor - totalH / 2));
+        }
+
         ctx.globalAlpha = alpha;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        const popScale = (opts.beatPulse && opts.isBeat) ? 1.04 : (0.97 + fadeIn * 0.03);
-        ctx.translate(cx, cy + (1 - fadeIn) * 8);
+        const popScale = style === 'cinematic' ? 1 : ((opts.beatPulse && opts.isBeat) ? 1.04 : (0.97 + fadeIn * 0.03));
+        ctx.translate(cx, cy + (1 - fadeIn) * (style === 'cinematic' ? 5 : 8));
         ctx.scale(popScale, popScale);
-
-        const weight = (fontFace === 'Anton' || fontFace === 'Bebas Neue' || fontFace === 'New Rocker') ? '400' : '700';
-        ctx.font = `${weight} ${baseSize}px '${fontFace}', 'Inter', sans-serif`;
-        const rows = wrapText(ctx, active.text, maxW);
-        const lineH = baseSize * 1.24;
-        const totalH = rows.length * lineH;
 
         if (style === 'subtitle') {
             const padX = Math.round(baseSize * 0.6);
             const padY = Math.round(baseSize * 0.35);
             const widest = Math.max(...rows.map(r => ctx.measureText(r).width));
             ctx.fillStyle = 'rgba(9, 9, 11, 0.72)';
-            const rx = -widest / 2 - padX;
-            const ry = -totalH / 2 - padY;
-            const rw = widest + padX * 2;
-            const rh = totalH + padY * 2;
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, 10);
-            else ctx.rect(rx, ry, rw, rh);
+            roundRectPath(ctx, -widest / 2 - padX, -totalH / 2 - padY, widest + padX * 2, totalH + padY * 2, 10);
             ctx.fill();
+        }
+
+        if (style === 'cinematic') {
+            // Soft, film-subtitle look: no neon, a wide dark shadow for readability on any background,
+            // and the words drift in one after another across the first ~65% of the line.
+            ctx.textAlign = 'left';
+            const words = [];
+            rows.forEach((row, rIdx) => {
+                const parts = row.split(' ');
+                const rowW = ctx.measureText(row).width;
+                const space = ctx.measureText(' ').width;
+                let x = -rowW / 2;
+                const y = -totalH / 2 + (rIdx + 0.5) * lineH;
+                parts.forEach((wd) => { words.push({ wd, x, y }); x += ctx.measureText(wd).width + space; });
+            });
+            const reveal = Math.min(1, elapsed / Math.max(0.5, Math.min(dur * 0.65, 0.45 * words.length + 0.4))) * words.length;
+            ctx.fillStyle = '#f4f7fb';
+            words.forEach((w, i) => {
+                const a = Math.max(0, Math.min(1, (reveal - i) * 1.4 + 0.15));
+                if (a <= 0) return;
+                ctx.globalAlpha = alpha * a;
+                ctx.shadowColor = 'rgba(0, 6, 20, 0.9)';
+                ctx.shadowBlur = baseSize * 0.55;
+                ctx.shadowOffsetY = baseSize * 0.06;
+                ctx.fillText(w.wd, w.x, w.y + (1 - a) * baseSize * 0.18);
+                ctx.shadowColor = 'rgba(170, 205, 255, 0.35)';
+                ctx.shadowBlur = baseSize * 0.4;
+                ctx.shadowOffsetY = 0;
+                ctx.fillText(w.wd, w.x, w.y + (1 - a) * baseSize * 0.18);
+            });
+            ctx.restore();
+            return;
         }
 
         if (style === 'karaoke' || style === 'kinetic') {
@@ -299,9 +364,10 @@
             ctx.shadowBlur = 4;
             ctx.shadowColor = 'rgba(0,0,0,0.8)';
             ctx.globalAlpha = alpha * 0.42;
-            ctx.font = `500 ${Math.round(baseSize * 0.64)}px 'Inter', sans-serif`;
+            ctx.font = `500 ${Math.round(baseSize * 0.64 / spec.k)}px 'Inter', sans-serif`;
             ctx.fillStyle = '#e4e4e7';
-            const nextTxt = next.text.length > 48 ? next.text.slice(0, 46) + '…' : next.text;
+            const nt = lower ? next.text.toLowerCase() : next.text;
+            const nextTxt = nt.length > 48 ? nt.slice(0, 46) + '…' : nt;
             ctx.fillText(nextTxt, 0, totalH / 2 + baseSize * 0.78);
         }
 

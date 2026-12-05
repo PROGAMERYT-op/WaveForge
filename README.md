@@ -1,10 +1,35 @@
-# WaveForge Studio v12.7.0 — Emotion Studio
+# WaveForge Studio v12.7.2 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io/WaveForge/)**
 
 ---
+
+## What's New in v12.7.2 — Sad-Edit Toolkit
+- **Emotional lyric fonts:** new *Lyric Font* setting with Cormorant Italic (sad / emotional), Playfair Italic (cinematic) and Caveat (handwritten), each sized optically to match. A *Lyric Letter Case* option gives the all-lowercase aesthetic. The fonts are preloaded before every export, so the video never falls back to a default font.
+- **🎬 Cinematic Soft lyric style:** words drift in one by one with a soft, dark film-subtitle shadow (no neon glow). Wrapped lines are balanced, so there's no lonely last word.
+- **Bottom Third lyric position:** lyrics sit in the last third of the frame, just above the Shorts/Reels UI. Lower and Bottom lyrics automatically stay clear of the CTA.
+- **"Full Song" arrow CTA (Style & Text):** a frosted *listen to the full song* pill with a glowing, bouncing double arrow pointing at the Shorts related-video link. The text is editable. It is hidden during the WaveForge outro.
+- **⛈️ Night Storm atmosphere:**
+  - Two depth layers of wind-driven rain.
+  - Drops on the window that slide down with wet trails.
+  - Cold mist.
+  - Rare, soft lightning that is timed from the song, so the preview and the export flash on the same frames.
+- **Colour Grade setting:** 💙 Sad Blue (cold, faded, 2am), 🖤 Noir and 🧡 Warm Fade. The grade applies under the text, so lyrics stay crisp white.
+- Edge Glow's bottom title moves up when the CTA or bottom lyrics are on.
+- Version, service-worker cache (`waveforge-v12.7.2`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.7.2`.
+
+## What's New in v12.7.1
+
+### 🎤 Lyrics and titles no longer collide
+- **New "Lyric Position" setting** (Lyrics panel): *Auto*, *Upper Third (open sky)*, *Center* or *Lower Third*. Upper and lower stay inside the vertical-video safe zone, clear of the Shorts, Reels and TikTok buttons and captions. *Auto* keeps the old behaviour: Kinetic in the centre, other styles in the lower third.
+- **Edge Glow now follows Settings → Text Position** for its big italic title. *Top Center* puts it in the top sky. *Bottom Center* puts it in the lower part of the frame, above the Shorts UI.
+- If the title is set to *Center* and lyrics would also appear in the centre, Edge Glow moves the title to the top automatically, so the two never overlap.
+- Recommended for slowed + reverb Shorts: Edge Glow with title *Top Center*, lyric style *Kinetic Center Stage* and lyric position *Upper Third*.
+
+### Housekeeping
+- Version, service-worker cache (`waveforge-v12.7.1`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.7.1`.
 
 ## What's New in v12.7.0
 
@@ -272,7 +297,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.7.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.7.2`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 

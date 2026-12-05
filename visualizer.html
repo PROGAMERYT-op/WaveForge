@@ -3,7 +3,7 @@
 <head>
     <script>
         (function () {
-            var VER = '12.7.0';
+            var VER = '12.7.2';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -42,7 +42,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,800;1,700;1,900&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=New+Rocker&family=Orbitron:wght@700;900&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,800;1,700;1,900&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=New+Rocker&family=Orbitron:wght@700;900&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&display=swap">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://progameryt-op.github.io/WaveForge/visualizer.html">
 
@@ -72,7 +72,7 @@
             "url": "https://progameryt-op.github.io/WaveForge/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.7.0",
+            "softwareVersion": "12.7.2",
             "isAccessibleForFree": true,
             "image": "https://progameryt-op.github.io/WaveForge/assets/img/og-image.png",
             "offers": {
@@ -108,7 +108,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.7.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.7.2">
 
     <!-- Fast WebCodecs export: mp4-muxer -->
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js" crossorigin="anonymous"></script>
@@ -442,6 +442,17 @@
                         <label for="set-overlay-artist">Artist / Producer Tag</label>
                         <input type="text" id="set-overlay-artist" class="text-input" placeholder="e.g. @YourChannelName" maxlength="60">
                     </div>
+                    <div class="control-row toggle-row">
+                        <label for="set-cta">"Full Song" Arrow (points at the Shorts related-video link)</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="set-cta">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-row" id="row-cta-text">
+                        <label for="set-cta-text">Arrow Text</label>
+                        <input type="text" id="set-cta-text" class="text-input" placeholder="listen to the full song" maxlength="40">
+                    </div>
                     <div class="control-row">
                         <label for="set-overlay-font">Trending Font Style</label>
                         <select id="set-overlay-font">
@@ -486,7 +497,36 @@
                             <option value="karaoke" selected>Karaoke Glow (Active + Next)</option>
                             <option value="subtitle">Minimal Subtitle Box</option>
                             <option value="kinetic">Kinetic Center Stage</option>
+                            <option value="cinematic">🎬 Cinematic Soft (word-by-word, sad / slowed)</option>
                             <option value="off">Hidden</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-pos">Lyric Position</label>
+                        <select id="set-lyric-pos">
+                            <option value="auto" selected>Auto (by style)</option>
+                            <option value="upper">Upper Third (open sky)</option>
+                            <option value="center">Center</option>
+                            <option value="lower">Lower Third</option>
+                            <option value="bottom">Bottom Third (just above Shorts UI)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-font">Lyric Font</label>
+                        <select id="set-lyric-font">
+                            <option value="match" selected>Same as title font</option>
+                            <option value="Cormorant Garamond">🥀 Cormorant Italic (sad / emotional)</option>
+                            <option value="Playfair Display">🎞️ Playfair Italic (cinematic)</option>
+                            <option value="Caveat">✍️ Caveat (handwritten diary)</option>
+                            <option value="Montserrat">Montserrat (clean bold)</option>
+                            <option value="Inter">Inter (minimal)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-case">Lyric Letter Case</label>
+                        <select id="set-lyric-case">
+                            <option value="normal" selected>As written</option>
+                            <option value="lower">all lowercase (aesthetic)</option>
                         </select>
                     </div>
                     <textarea id="set-lyrics-text" class="lyrics-textarea" rows="4" placeholder="[00:02.00] First lyric line&#10;[00:06.50] Second lyric line&#10;Or paste plain text &amp; tap Stamp while playing..."></textarea>
@@ -686,10 +726,20 @@
                         <select id="set-atmosphere">
                             <option value="off" selected>Off (Clean)</option>
                             <option value="rain">🌧️ Rain &amp; Glass Droplets (Sad / Lo-Fi)</option>
+                            <option value="storm">⛈️ Night Storm (heavy rain, window drops, mist, distant lightning)</option>
                             <option value="dust">✨ Warm Lo-Fi Dust (Cozy / Vinyl)</option>
                             <option value="embers">🔥 Rising Embers (Phonk / Dramatic)</option>
                             <option value="haze">🌫️ Club Haze &amp; Glow (Party / EDM)</option>
                             <option value="snow">❄️ Snowfall / Starlight (Ambient)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-color-grade">Color Grade</label>
+                        <select id="set-color-grade">
+                            <option value="off" selected>Off (original colours)</option>
+                            <option value="sad-blue">💙 Sad Blue (cold, faded, 2am)</option>
+                            <option value="noir">🖤 Noir (black &amp; white, soft contrast)</option>
+                            <option value="warm-fade">🧡 Warm Fade (nostalgic film)</option>
                         </select>
                     </div>
                     <div class="control-row" id="row-pred-intensity">
@@ -1136,24 +1186,24 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.7.0"></script>
-    <script src="Visualizers/wave.js?v=12.7.0"></script>
-    <script src="Visualizers/vinyl.js?v=12.7.0"></script>
-    <script src="Visualizers/particles.js?v=12.7.0"></script>
-    <script src="Visualizers/edge.js?v=12.7.0"></script>
-    <script src="Visualizers/rainy.js?v=12.7.0"></script>
-    <script src="Visualizers/cassette.js?v=12.7.0"></script>
-    <script src="Visualizers/lasers.js?v=12.7.0"></script>
-    <script src="Visualizers/terrain.js?v=12.7.0"></script>
-    <script src="Visualizers/tunnel.js?v=12.7.0"></script>
-    <script src="Visualizers/aurora.js?v=12.7.0"></script>
-    <script src="Visualizers/synthwave.js?v=12.7.0"></script>
-    <script src="Visualizers/phonk.js?v=12.7.0"></script>
+    <script src="Visualizers/bars.js?v=12.7.2"></script>
+    <script src="Visualizers/wave.js?v=12.7.2"></script>
+    <script src="Visualizers/vinyl.js?v=12.7.2"></script>
+    <script src="Visualizers/particles.js?v=12.7.2"></script>
+    <script src="Visualizers/edge.js?v=12.7.2"></script>
+    <script src="Visualizers/rainy.js?v=12.7.2"></script>
+    <script src="Visualizers/cassette.js?v=12.7.2"></script>
+    <script src="Visualizers/lasers.js?v=12.7.2"></script>
+    <script src="Visualizers/terrain.js?v=12.7.2"></script>
+    <script src="Visualizers/tunnel.js?v=12.7.2"></script>
+    <script src="Visualizers/aurora.js?v=12.7.2"></script>
+    <script src="Visualizers/synthwave.js?v=12.7.2"></script>
+    <script src="Visualizers/phonk.js?v=12.7.2"></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.7.0"></script>
-    <script src="assets/js/webgl-fx.js?v=12.7.0"></script>
-    <script src="assets/js/lyrics.js?v=12.7.0"></script>
-    <script src="assets/js/app.js?v=12.7.0"></script>
+    <script src="assets/js/ads.js?v=12.7.2"></script>
+    <script src="assets/js/webgl-fx.js?v=12.7.2"></script>
+    <script src="assets/js/lyrics.js?v=12.7.2"></script>
+    <script src="assets/js/app.js?v=12.7.2"></script>
 </body>
 </html>
