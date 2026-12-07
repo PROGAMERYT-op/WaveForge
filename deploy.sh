@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================================
-# WaveForge Studio v12.7.2 Emotion Studio — 1-Command GitHub Pages Deploy
+# WaveForge Studio v12.7.4 Emotion Studio — 1-Command GitHub Pages Deploy
 # Usage (inside your cloned WaveForge repo, e.g. GitHub Codespaces):
-#   unzip -o WaveForge-v12.7.2-EmotionStudio.zip && bash deploy.sh
+#   unzip -o WaveForge-v12.7.4-EmotionStudio.zip && bash deploy.sh
 # ============================================================================
 set -euo pipefail
 
-VERSION="v12.7.2"
+VERSION="v12.7.4"
 echo "🎵 Starting WaveForge Studio $VERSION deployment..."
 
 # If the ZIP was extracted into a sub-folder of the repo, copy files up to the repo root
@@ -59,7 +59,7 @@ git add -A
 if git diff --cached --quiet; then
     echo "ℹ️ No file changes detected to commit."
 else
-    COMMIT_MSG="feat($VERSION): sad-edit toolkit — emotional lyric fonts + Cinematic word-by-word lyrics, Bottom Third lyric position, Full Song arrow CTA for the Shorts related-video link, Night Storm atmosphere and Sad Blue / Noir / Warm Fade colour grades"
+    COMMIT_MSG="feat($VERSION): official YouTube channel (@WaveForge_Official) linked in header, footer, studio and structured data; FAQ facts refreshed; includes v12.7.3 preset lock and v12.7.2 sad-edit toolkit"
     echo "📝 Committing: $COMMIT_MSG"
     git commit -m "$COMMIT_MSG"
     BRANCH=$(git rev-parse --abbrev-ref HEAD)

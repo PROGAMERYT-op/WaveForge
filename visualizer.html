@@ -3,7 +3,7 @@
 <head>
     <script>
         (function () {
-            var VER = '12.7.2';
+            var VER = '12.7.4';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -66,13 +66,21 @@
     "@context": "https://schema.org",
     "@graph": [
         {
+            "@type": "Organization",
+            "@id": "https://progameryt-op.github.io/WaveForge/#org",
+            "name": "WaveForge Studio",
+            "url": "https://progameryt-op.github.io/WaveForge/",
+            "sameAs": ["https://www.youtube.com/@WaveForge_Official", "https://github.com/PROGAMERYT-op/WaveForge"]
+        },
+        {
             "@type": "WebApplication",
             "@id": "https://progameryt-op.github.io/WaveForge/#app",
+            "author": { "@id": "https://progameryt-op.github.io/WaveForge/#org" },
             "name": "WaveForge Studio",
             "url": "https://progameryt-op.github.io/WaveForge/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.7.2",
+            "softwareVersion": "12.7.4",
             "isAccessibleForFree": true,
             "image": "https://progameryt-op.github.io/WaveForge/assets/img/og-image.png",
             "offers": {
@@ -108,7 +116,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.7.2">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.7.4">
 
     <!-- Fast WebCodecs export: mp4-muxer -->
     <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js" crossorigin="anonymous"></script>
@@ -961,7 +969,8 @@
             <div class="version-info">
                 WaveForge Studio v12.7 • Free All-Genre Music Visualizer • 13 Engines • 4K MP4<br>
                 <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
-                <a href="index.html">Back to Home</a>
+                <a href="index.html">Back to Home</a> •
+                <a href="https://www.youtube.com/@WaveForge_Official" target="_blank" rel="noopener me" title="Official WaveForge YouTube channel">▶ Official YouTube (@WaveForge_Official)</a>
             </div>
         </div>
     </div>
@@ -1186,24 +1195,24 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.7.2"></script>
-    <script src="Visualizers/wave.js?v=12.7.2"></script>
-    <script src="Visualizers/vinyl.js?v=12.7.2"></script>
-    <script src="Visualizers/particles.js?v=12.7.2"></script>
-    <script src="Visualizers/edge.js?v=12.7.2"></script>
-    <script src="Visualizers/rainy.js?v=12.7.2"></script>
-    <script src="Visualizers/cassette.js?v=12.7.2"></script>
-    <script src="Visualizers/lasers.js?v=12.7.2"></script>
-    <script src="Visualizers/terrain.js?v=12.7.2"></script>
-    <script src="Visualizers/tunnel.js?v=12.7.2"></script>
-    <script src="Visualizers/aurora.js?v=12.7.2"></script>
-    <script src="Visualizers/synthwave.js?v=12.7.2"></script>
-    <script src="Visualizers/phonk.js?v=12.7.2"></script>
+    <script src="Visualizers/bars.js?v=12.7.4"></script>
+    <script src="Visualizers/wave.js?v=12.7.4"></script>
+    <script src="Visualizers/vinyl.js?v=12.7.4"></script>
+    <script src="Visualizers/particles.js?v=12.7.4"></script>
+    <script src="Visualizers/edge.js?v=12.7.4"></script>
+    <script src="Visualizers/rainy.js?v=12.7.4"></script>
+    <script src="Visualizers/cassette.js?v=12.7.4"></script>
+    <script src="Visualizers/lasers.js?v=12.7.4"></script>
+    <script src="Visualizers/terrain.js?v=12.7.4"></script>
+    <script src="Visualizers/tunnel.js?v=12.7.4"></script>
+    <script src="Visualizers/aurora.js?v=12.7.4"></script>
+    <script src="Visualizers/synthwave.js?v=12.7.4"></script>
+    <script src="Visualizers/phonk.js?v=12.7.4"></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.7.2"></script>
-    <script src="assets/js/webgl-fx.js?v=12.7.2"></script>
-    <script src="assets/js/lyrics.js?v=12.7.2"></script>
-    <script src="assets/js/app.js?v=12.7.2"></script>
+    <script src="assets/js/ads.js?v=12.7.4"></script>
+    <script src="assets/js/webgl-fx.js?v=12.7.4"></script>
+    <script src="assets/js/lyrics.js?v=12.7.4"></script>
+    <script src="assets/js/app.js?v=12.7.4"></script>
 </body>
 </html>

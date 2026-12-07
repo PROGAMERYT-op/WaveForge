@@ -1,10 +1,28 @@
-# WaveForge Studio v12.7.2 — Emotion Studio
+# WaveForge Studio v12.7.4 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io/WaveForge/)**
 
 ---
+
+## What's New in v12.7.4
+- **Official YouTube channel linked:** [@WaveForge_Official](https://www.youtube.com/@WaveForge_Official) now appears in:
+  - the landing-page header (YouTube icon)
+  - the mobile menu
+  - the footer, with a clear "only official channel, not affiliated with waveforge.net" note
+  - the studio footer
+  - a new FAQ entry
+- Both pages' structured data now has a `WaveForge Studio` Organization with `sameAs` links to the YouTube channel and the GitHub repo. This helps search engines connect the channel and the site.
+- **Fact refresh:**
+  - The AirPods-intro FAQ now matches the app: it auto-syncs to the first drop, the slider runs 0–8 s, and the setting lives under Settings → Style & Text.
+  - The hero copy lists all four export shapes (16:9, 9:16, 1:1, 4:5) up to 4K.
+- Version, service-worker cache (`waveforge-v12.7.4`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.7.4`.
+
+## What's New in v12.7.3
+- **Presets keep their look:** after you import a `.wfpreset.json` or open a shared `#p=` preset link, loading a song no longer lets the AI Auto-Director swap the template, colours or atmosphere. The AI still re-tunes timing and sensitivity to the new song. To hand control back, use *AI re-direct* in the AI Song Report.
+- **Presets save playback speed:** a preset exported at 0.85× (slowed) comes back at 0.85×, from both files and links.
+- Version, service-worker cache (`waveforge-v12.7.3`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.7.3`.
 
 ## What's New in v12.7.2 — Sad-Edit Toolkit
 - **Emotional lyric fonts:** new *Lyric Font* setting with Cormorant Italic (sad / emotional), Playfair Italic (cinematic) and Caveat (handwritten), each sized optically to match. A *Lyric Letter Case* option gives the all-lowercase aesthetic. The fonts are preloaded before every export, so the video never falls back to a default font.
@@ -297,7 +315,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.7.2`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.7.4`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 

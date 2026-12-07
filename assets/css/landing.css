@@ -456,3 +456,13 @@ a:focus-visible, button:focus-visible {
     .wf-preview-poster { transition: none; }
     .tpl-landing-card:hover .wf-preview-poster, .mode-showcase-card:hover .wf-preview-poster { transform: none; }
 }
+
+/* v12.7.4 official YouTube channel */
+.icon-btn.yt-link { color: #ff3b3b; text-decoration: none; }
+.icon-btn.yt-link:hover { color: #ff0000; }
+.footer-official { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 18px 0; margin-bottom: 14px; border-bottom: 1px solid var(--border, rgba(255,255,255,.08)); }
+.footer-official p { margin: 0; flex: 1 1 320px; font-size: 0.8rem; color: var(--text-subtle); line-height: 1.5; }
+.yt-official { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; text-decoration: none; color: var(--text, #fff); background: rgba(255, 0, 0, 0.1); border: 1px solid rgba(255, 60, 60, 0.35); font-size: 0.88rem; transition: background var(--transition, .2s), transform var(--transition, .2s); }
+.yt-official svg { color: #ff3b3b; flex: none; }
+.yt-official:hover { background: rgba(255, 0, 0, 0.18); transform: translateY(-1px); }
+@media (max-width: 640px) { .nav-actions .icon-btn.yt-link { display: none; } }

@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.7.2
+ * WaveForge Music Visualizer Studio v12.7.4
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -911,6 +911,11 @@
                         if (typeof parsed.mode === 'number' && VIS_MODS[parsed.mode]) {
                             APP_STATE.mode = parsed.mode;
                         }
+                        // A shared preset is a deliberate look: keep it when a song is loaded (the AI
+                        // still tunes timing/sensitivity), and restore its playback speed.
+                        APP_STATE.userLockedLook = true;
+                        APP_STATE.presetLoaded = true;
+                        if ([0.75, 0.85, 1, 1.15, 1.25].includes(parsed.playbackSpeed)) APP_STATE.playbackSpeed = parsed.playbackSpeed;
                     }
                 } catch (e) {}
             }
@@ -2057,7 +2062,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.7.2',
+        SRC: 'assets/js/song-analyzer.js?v=12.7.4',
         _seq: 0,
 
         _mono(buf) {
@@ -4802,6 +4807,7 @@
             this.setupSettings();
             this.bindSongReport();
             preloadLyricFont();
+            if (APP_STATE.playbackSpeed !== 1) { try { this.setPlaybackSpeed(APP_STATE.playbackSpeed); } catch (e) {} }
             this.applyConfigToUI();
             this.updateModeDisplay();
             this.updateModeCards();
@@ -5677,7 +5683,7 @@
         getShareablePresetUrl() {
             const base = 'https://progameryt-op.github.io/WaveForge/visualizer.html';
             try {
-                const payload = { ...CONFIG, mode: APP_STATE.mode };
+                const payload = { ...CONFIG, mode: APP_STATE.mode, playbackSpeed: APP_STATE.playbackSpeed || 1 };
                 const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
                     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
                 return `${base}#p=${b64}`;
@@ -6234,7 +6240,7 @@
             // Streamlined v9.0 settings (removed High Contrast & FPS toggle clutter)
 
             document.getElementById('btn-export-preset').onclick = () => {
-                const preset = { ...CONFIG, mode: APP_STATE.mode };
+                const preset = { ...CONFIG, mode: APP_STATE.mode, playbackSpeed: APP_STATE.playbackSpeed || 1 };
                 const blob = new Blob([JSON.stringify(preset, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -6447,6 +6453,10 @@
                         if (preset.mode !== undefined && VIS_MODS[preset.mode]) {
                             APP_STATE.mode = preset.mode;
                         }
+                        // Keep the imported look when a song is loaded afterwards (AI still tunes timing)
+                        APP_STATE.userLockedLook = true;
+                        APP_STATE.presetLoaded = true;
+                        if (SPEED_STEPS.includes(preset.playbackSpeed)) this.setPlaybackSpeed(preset.playbackSpeed);
                         if (audio) audio.updateSettings();
                         this.applyConfigToUI();
                         this.updateModeDisplay();
@@ -6625,7 +6635,7 @@
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v12.7.2 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.7.4 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
