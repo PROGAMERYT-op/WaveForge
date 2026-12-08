@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================================
-# WaveForge Studio v12.7.4 Emotion Studio — 1-Command GitHub Pages Deploy
+# WaveForge Studio v12.7.5 Emotion Studio — 1-Command GitHub Pages Deploy
 # Usage (inside your cloned WaveForge repo, e.g. GitHub Codespaces):
-#   unzip -o WaveForge-v12.7.4-EmotionStudio.zip && bash deploy.sh
+#   unzip -o WaveForge-v12.7.5-EmotionStudio.zip && bash deploy.sh
 # ============================================================================
 set -euo pipefail
 
-VERSION="v12.7.4"
+VERSION="v12.7.5"
 echo "🎵 Starting WaveForge Studio $VERSION deployment..."
 
 # If the ZIP was extracted into a sub-folder of the repo, copy files up to the repo root
@@ -36,7 +36,7 @@ done
 
 echo "✅ Verifying required files..."
 REQUIRED=(
-    index.html visualizer.html privacy.html terms.html sw.js sitemap.xml robots.txt
+    index.html visualizer.html privacy.html terms.html sw.js sitemap.xml robots.txt CNAME
     assets/manifest.json
     assets/css/app.css assets/css/landing.css assets/css/landing-fx.css assets/css/legal.css
     assets/js/app.js assets/js/song-analyzer.js assets/js/ads.js assets/js/lyrics.js assets/js/webgl-fx.js assets/js/landing.js assets/js/landing-fx.js assets/js/legal.js
@@ -59,7 +59,7 @@ git add -A
 if git diff --cached --quiet; then
     echo "ℹ️ No file changes detected to commit."
 else
-    COMMIT_MSG="feat($VERSION): official YouTube channel (@WaveForge_Official) linked in header, footer, studio and structured data; FAQ facts refreshed; includes v12.7.3 preset lock and v12.7.2 sad-edit toolkit"
+    COMMIT_MSG="feat($VERSION): custom domain waveforgestudio.in (CNAME, canonical/OG/JSON-LD/sitemap/robots/share links/export ending CTA); includes v12.7.4 official YouTube links"
     echo "📝 Committing: $COMMIT_MSG"
     git commit -m "$COMMIT_MSG"
     BRANCH=$(git rev-parse --abbrev-ref HEAD)

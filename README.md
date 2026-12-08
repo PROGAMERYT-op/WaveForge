@@ -1,10 +1,18 @@
-# WaveForge Studio v12.7.4 — Emotion Studio
+# WaveForge Studio v12.7.5 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
-Live demo: **[progameryt-op.github.io/WaveForge](https://progameryt-op.github.io/WaveForge/)**
+Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.7.5
+- **New home: [waveforgestudio.in](https://waveforgestudio.in/).** The site now runs on its own domain through GitHub Pages.
+  - Added a `CNAME` file (`waveforgestudio.in`). `deploy.sh` now refuses to deploy without it, so an update can't silently remove the custom domain.
+  - Canonical links, Open Graph and Twitter tags, JSON-LD (Organization, WebSite, WebApplication, FAQ), `sitemap.xml`, `robots.txt` and the preset share links all point to `https://waveforgestudio.in/`.
+  - The 8 s **Ending CTA** in exported videos now shows `waveforgestudio.in`.
+  - Old `progameryt-op.github.io/WaveForge/` links keep working: GitHub Pages redirects them to the new domain.
+- Version, service-worker cache (`waveforge-v12.7.5`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.7.5`.
 
 ## What's New in v12.7.4
 - **Official YouTube channel linked:** [@WaveForge_Official](https://www.youtube.com/@WaveForge_Official) now appears in:
@@ -315,7 +323,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.7.4`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.7.5`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
@@ -398,8 +406,8 @@ var config = {
 
 ## SEO Checklist
 
-- Submit `https://progameryt-op.github.io/WaveForge/sitemap.xml` in **Google Search Console** (the verification file `google03211852ec5dc6cc.html` is included).
-- `robots.txt` only works at the root of a domain. On a GitHub *project* site (`/WaveForge/`), crawlers read `progameryt-op.github.io/robots.txt` instead, so submit the sitemap in Search Console directly.
+- Submit `https://waveforgestudio.in/sitemap.xml` in **Google Search Console** (the verification file `google03211852ec5dc6cc.html` is included).
+- `robots.txt` and `sitemap.xml` are served from the domain root (`https://waveforgestudio.in/robots.txt`), so crawlers find the sitemap automatically. Submitting it in Search Console is still faster.
 - Check the structured data with Google's [Rich Results Test](https://search.google.com/test/rich-results) after deploying.
 
 ---
