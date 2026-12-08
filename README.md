@@ -1,10 +1,27 @@
-# WaveForge Studio v12.7.5 — Emotion Studio
+# WaveForge Studio v12.7.7 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.7.7
+- **Google AdSense is live** (publisher `ca-pub-3069890543088675`):
+  - **AdSense tag:** in the `<head>` of the landing, privacy and terms pages, so Auto ads can place in-page ads there.
+  - **Studio:** gets only the `google-adsense-account` verification meta tag and no ad code. It is also an excluded page in the AdSense dashboard.
+  - **`ads.txt`:** added at the site root, and `deploy.sh` now requires it.
+  - **`assets/js/ads.js`:** has the publisher ID and reuses the `<head>` tag. The reserved manual ad spaces still collapse until a Display ad unit ID is set in `slot`.
+- **Recommended AdSense dashboard settings:** overlay formats (anchor, vignette, side rail) off, in-page formats on, intent-driven formats off, `visualizer.html` excluded.
+- Version, service-worker cache (`waveforge-v12.7.7`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.7.7`.
+
+## What's New in v12.7.6
+- **Adsterra removed, Google AdSense ready.**
+  - Removed every Adsterra banner, the native ad, both "Sponsored" smartlinks and the disabled Social Bar script.
+  - `assets/js/ads.js` is now a small AdSense manager for manual ad units. It stays switched off, loading nothing and collapsing every ad space, until a publisher ID and an ad unit ID are added.
+- **Ad spaces are AdSense-policy safe:** 3 on the landing page and 1 each on the privacy and terms pages. The ads in the export window and the studio welcome screen are gone, because AdSense doesn't allow ads in pop-ups or on screens without content.
+- **Privacy Policy and Terms updated** with Google AdSense's required disclosures: third-party cookies, opt-out links to Ads Settings and aboutads.info, and how Google uses partner-site data.
+- Version, service-worker cache (`waveforge-v12.7.6`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.7.6`. Includes the v12.7.5 custom-domain switch.
 
 ## What's New in v12.7.5
 - **New home: [waveforgestudio.in](https://waveforgestudio.in/).** The site now runs on its own domain through GitHub Pages.
@@ -323,7 +340,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.7.5`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.7.7`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
@@ -360,7 +377,7 @@ assets/
   js/app.js           Studio engine: audio, emotion AI, beat detection, export, UI
   js/lyrics.js        Synced lyrics + Whisper auto-lyrics
   js/webgl-fx.js      WebGL2 post-FX shaders
-  js/ads.js           Adsterra ad manager (lazy slots, Smartlink, Social Bar switch)
+  js/ads.js           Google AdSense manager (lazy manual ad units, off until IDs are set)
   js/landing.js, legal.js
   js/landing-fx.js    Homepage premium effects (spotlight, mood chip, count-up, card hover, off-screen pausing)
   css/                app.css, landing.css, landing-fx.css (homepage effects), legal.css
@@ -373,24 +390,32 @@ Visualizers/          One file per visualization mode (see Visualizers/README.md
 deploy.sh             1-command commit & push to GitHub Pages
 ```
 
-## Monetization (Adsterra)
+## Monetization (Google AdSense)
 
 All ad settings live at the top of `assets/js/ads.js`:
 
 ```js
 var config = {
-    enabled: true,                      // master switch for every ad
-    banner:    { key: '369c…', src: 'https://bauval.org/22/369c…', width: 320, height: 50 },
-    native:    { key: '7d56…', src: 'https://bauval.org/21/7d56…' },
-    smartlink: 'https://araplhn.org/4/f28b…',
-    socialBar: { enabled: false, src: 'https://bauval.org/14/8bb5…' }  // Popunder / Social Bar
+    client: 'ca-pub-3069890543088675',   // publisher ID
+    slot: ''      // ad unit ID of a responsive Display ad, e.g. '1234567890'
 };
 ```
 
-- **Add an ad slot anywhere:** `<div class="wf-ad wf-ad-banner" data-wf-ad="banner"></div>` (or `data-wf-ad="native"`; only one native slot per page). Add `data-wf-ad-manual` to a slot inside a hidden modal, and mount it when the modal opens with `WaveForgeAds.startModalAdRefresh(el)`.
-- **Sponsored link:** `<a class="wf-sponsor-link" data-wf-smartlink hidden>Our sponsor</a>`. It gets the Smartlink URL and is shown automatically.
-- **Popunder / Social Bar:** set `socialBar.enabled: true` to opt in. It then loads only on pages whose `<body>` has `data-wf-allow-social` (landing, privacy and terms; never the studio), 4 seconds after load. Turning it on may bring back the Safe Browsing warnings, which would hurt traffic and SEO more than the extra earnings.
-- Ads never refresh on a timer, because most ad networks don't allow that.
+- **Auto ads:** the AdSense tag is in the `<head>` of `index.html`, `privacy.html` and `terms.html`, never in `visualizer.html`. Ad formats are chosen in the AdSense dashboard.
+- **Manual units:** while `slot` is empty, the reserved ad spaces collapse.
+- **Ad spaces:**
+  - landing page: 3 (between sections)
+  - privacy and terms pages: 1 each
+- **Add an ad space:** `<div class="wf-ad wf-ad-banner" data-wf-ad="responsive"></div>`. Add `data-wf-ad-slot="…"` to use a different ad unit there.
+- `adsbygoogle.js` loads only when an ad space is about to scroll into view, and unfilled units collapse.
+- **Policy rules this setup follows:**
+  - No ads on the visualizer canvas, in exported videos, in pop-ups or modals (the export window and the welcome screen), or on screens without content.
+  - No "Sponsored" links that ask people to click.
+  - Never click your own ads.
+- **Also needed:**
+  - `ads.txt` at the site root, containing `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`
+  - the `google-adsense-account` meta tag
+  - AdSense's free consent message for EEA/UK visitors (AdSense → Privacy & messaging)
 
 ## Adding a hover preview for a new template or mode
 

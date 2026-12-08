@@ -196,18 +196,14 @@ main { max-width: 820px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
     .section h2 { font-size: 1.2rem; }
     .nav-inner { padding: 0.75rem 1rem; }
 }/* ============================================
-   AD SLOTS (v12.0.1) — lazy-loaded Adsterra units, see assets/js/ads.js
+   AD SLOTS (v12.7.7) — lazy-loaded Google AdSense units, see assets/js/ads.js
    ============================================ */
 .wf-ad { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; max-width: 100%; overflow: hidden; }
 .wf-ad::before { content: 'Advertisement'; display: block; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; margin-bottom: 4px; line-height: 1; }
-.wf-ad-banner, .wf-ad[data-wf-ad="banner"], .wf-ad[data-wf-ad="responsive"] { min-height: 62px; width: 100%; }
-.wf-ad-native { min-height: 140px; width: 100%; }
-.wf-ad-native > div { width: 100%; }
-.wf-ad-frame { overflow: hidden; line-height: 0; }
-.wf-ad-frame iframe { display: block; border: 0; background: transparent; }
+.wf-ad-banner, .wf-ad[data-wf-ad="responsive"] { min-height: 100px; width: 100%; }
+.wf-ad ins.adsbygoogle { width: 100%; min-height: 50px; }
+.wf-ad ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
 .wf-ad.wf-ad-empty { display: none !important; }
 .wf-ad-section:has(.wf-ad-empty) { display: none !important; }
-.wf-sponsor-link { font-size: 0.72rem; opacity: 0.75; }
-.wf-sponsor-link[hidden], .wf-ad[hidden] { display: none !important; }
-.wf-sponsor-link::after { content: ' · Sponsored'; opacity: 0.7; }
+.wf-ad[hidden] { display: none !important; }
 .wf-ad { margin: 0.5rem auto 1.75rem; max-width: 760px; }

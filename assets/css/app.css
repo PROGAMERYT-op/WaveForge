@@ -875,7 +875,6 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
 .modal-ad-box { background: rgba(9, 9, 11, 0.65); border: 1px solid var(--panel-border); border-radius: 10px; padding: 10px; }
 .modal-ad-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .ad-badge { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.1em; color: var(--text-subtle); background: rgba(255, 255, 255, 0.05); padding: 2px 6px; border-radius: 4px; }
-.smartlink-inline-cta { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-decoration: none; }
 .modal-ad-slot { min-height: 50px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 
 .high-contrast { --bg-color: #000000; --panel-bg: rgba(0, 0, 0, 0.96); --accent-color: #facc15; }
@@ -1189,20 +1188,16 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
     padding: 8px 10px;
 }
 /* ============================================
-   AD SLOTS (v12.0.1) — lazy-loaded Adsterra units, see assets/js/ads.js
+   AD SLOTS (v12.7.7) — lazy-loaded Google AdSense units, see assets/js/ads.js
    ============================================ */
 .wf-ad { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; max-width: 100%; overflow: hidden; }
 .wf-ad::before { content: 'Advertisement'; display: block; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; margin-bottom: 4px; line-height: 1; }
-.wf-ad-banner, .wf-ad[data-wf-ad="banner"], .wf-ad[data-wf-ad="responsive"] { min-height: 62px; width: 100%; }
-.wf-ad-native { min-height: 140px; width: 100%; }
-.wf-ad-native > div { width: 100%; }
-.wf-ad-frame { overflow: hidden; line-height: 0; }
-.wf-ad-frame iframe { display: block; border: 0; background: transparent; }
+.wf-ad-banner, .wf-ad[data-wf-ad="responsive"] { min-height: 100px; width: 100%; }
+.wf-ad ins.adsbygoogle { width: 100%; min-height: 50px; }
+.wf-ad ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
 .wf-ad.wf-ad-empty { display: none !important; }
 .wf-ad-section:has(.wf-ad-empty) { display: none !important; }
-.wf-sponsor-link { font-size: 0.72rem; opacity: 0.75; }
-.wf-sponsor-link[hidden], .wf-ad[hidden] { display: none !important; }
-.wf-sponsor-link::after { content: ' · Sponsored'; opacity: 0.7; }
+.wf-ad[hidden] { display: none !important; }
 .wf-ad { color: rgba(255, 255, 255, 0.6); }
 .studio-onboarding .wf-ad { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 #export-ad-slot { margin: 12px auto 4px; }

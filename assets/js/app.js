@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.7.5
+ * WaveForge Music Visualizer Studio v12.7.7
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -2062,7 +2062,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.7.5',
+        SRC: 'assets/js/song-analyzer.js?v=12.7.7',
         _seq: 0,
 
         _mono(buf) {
@@ -2893,10 +2893,6 @@
             }
             document.getElementById('export-modal').classList.add('open');
             this._refreshEngineNote();
-            if (window.WaveForgeAds) {
-                // Lazy-mount the export banner (users wait here while the video renders).
-                window.WaveForgeAds.startModalAdRefresh('export-ad-slot');
-            }
         },
 
         hideModal() {
@@ -2906,9 +2902,6 @@
             }
             this._clearUnlockGate(true);
             document.getElementById('export-modal').classList.remove('open');
-            if (window.WaveForgeAds) {
-                window.WaveForgeAds.stopModalAdRefresh();
-            }
         },
 
         downloadBaseName() {
@@ -6635,7 +6628,7 @@
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v12.7.5 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.7.7 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
