@@ -2,25 +2,79 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://waveforgestudio.in/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://waveforgestudio.in/visualizer.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://waveforgestudio.in/slowed-reverb-video-maker.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://waveforgestudio.in/lyric-video-maker.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://waveforgestudio.in/youtube-music-visualizer.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://waveforgestudio.in/spotify-canvas-maker.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://waveforgestudio.in/album-cover-video-maker.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://waveforgestudio.in/lofi-video-maker.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://waveforgestudio.in/phonk-edit-maker.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://waveforgestudio.in/waveform-video-generator.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://waveforgestudio.in/about.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://waveforgestudio.in/privacy.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://waveforgestudio.in/terms.html</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>

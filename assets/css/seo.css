@@ -1,0 +1,104 @@
+/* ==========================================================================
+   WaveForge v12.8.0 — Guide / landing pages (slowed + reverb, lyric video,
+   YouTube visualizer, Spotify Canvas). Builds on landing.css.
+   ========================================================================== */
+.seo-nav-links { display: flex; gap: 4px; align-items: center; }
+.seo-nav-links a {
+    color: var(--text-muted); text-decoration: none; font-size: 0.84rem; font-weight: 500;
+    padding: 6px 10px; border-radius: 8px; transition: color var(--transition), background var(--transition);
+}
+.seo-nav-links a:hover { color: var(--text); background: var(--surface); }
+.seo-nav-links a[aria-current="page"] { color: var(--text); background: var(--accent-soft); }
+
+.seo-hero { text-align: left; padding: 56px 0 44px; }
+.seo-hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 44px; align-items: center; }
+.seo-hero .lead { margin: 0 0 26px; }
+.seo-hero .hero-actions, .seo-hero .hero-trust { justify-content: flex-start; }
+.seo-hero h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
+.seo-crumbs { display: flex; gap: 8px; font-size: 0.78rem; color: var(--text-subtle); margin-bottom: 14px; }
+.seo-crumbs a { color: var(--text-muted); text-decoration: none; }
+.seo-crumbs a:hover { color: var(--text); }
+.seo-hero-media {
+    display: block; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-lg); aspect-ratio: 16 / 9; background: var(--surface-solid);
+    transition: transform var(--transition), border-color var(--transition);
+}
+.seo-hero-media:hover { transform: translateY(-3px); border-color: var(--accent); }
+.seo-hero-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.seo-steps { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 0 0 30px; padding: 0; }
+.seo-step {
+    display: flex; gap: 16px; align-items: flex-start; padding: 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+}
+.seo-step-n {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; color: #fff; background: var(--btn-primary-bg);
+}
+.seo-step h3 { font-family: var(--font-display); font-size: 1.02rem; margin-bottom: 6px; }
+.seo-step p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+.seo-center { text-align: center; }
+
+.seo-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.seo-feat { padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.seo-feat-ico { font-size: 1.4rem; display: block; margin-bottom: 10px; }
+.seo-feat h3 { font-family: var(--font-display); font-size: 1rem; margin-bottom: 6px; }
+.seo-feat p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.55; }
+
+.seo-narrow { max-width: 820px; }
+.seo-tips { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.seo-tips li {
+    position: relative; padding: 14px 16px 14px 44px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-md); color: var(--text-muted); font-size: 0.92rem; line-height: 1.6;
+}
+.seo-tips li::before { content: '✦'; position: absolute; left: 17px; top: 14px; color: var(--accent-text); }
+.seo-tips strong { color: var(--text); }
+
+.seo-faqs { display: grid; gap: 10px; }
+.seo-faq { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.seo-faq[open] { border-color: color-mix(in srgb, var(--accent) 42%, transparent); }
+.seo-faq summary {
+    cursor: pointer; list-style: none; padding: 16px 48px 16px 20px; position: relative;
+    font-weight: 600; font-size: 0.95rem; color: var(--text);
+}
+.seo-faq summary::-webkit-details-marker { display: none; }
+.seo-faq summary::after { content: '+'; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 1.25rem; color: var(--accent-text); transition: transform 0.2s ease; }
+.seo-faq[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.seo-faq summary:focus-visible { outline: none; box-shadow: inset var(--focus-ring); }
+.seo-faq p { padding: 0 20px 18px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.65; }
+
+.seo-rels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.seo-rel {
+    display: flex; flex-direction: column; gap: 6px; padding: 18px; text-decoration: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    transition: border-color var(--transition), transform var(--transition);
+}
+.seo-rel:hover { border-color: var(--accent); transform: translateY(-2px); }
+.seo-rel strong { color: var(--text); font-family: var(--font-display); font-size: 0.98rem; }
+.seo-rel span { color: var(--text-muted); font-size: 0.82rem; line-height: 1.5; }
+
+/* Guide pages never hide content behind scroll animations: everything is visible to readers
+   and to search engines from the first paint */
+.seo-page .reveal { opacity: 1; transform: none; transition: none; }
+
+@media (max-width: 1080px) { .seo-nav-links { display: none; } .seo-rels { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 960px) {
+    .seo-hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    .seo-feats { grid-template-columns: repeat(2, 1fr); }
+    .seo-steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+    .seo-hero { padding: 36px 0 28px; }
+    .seo-feats, .seo-rels { grid-template-columns: 1fr; }
+    .seo-step { padding: 16px; }
+}
+
+/* About page */
+.seo-hero-about { text-align: left; }
+.seo-hero-about .lead { max-width: none; }
+.seo-prose h2 { font-family: var(--font-display); font-size: clamp(1.3rem, 2.4vw, 1.6rem); margin: 34px 0 10px; }
+.seo-prose h2:first-child { margin-top: 0; }
+.seo-prose p, .seo-prose li { color: var(--text-muted); font-size: 0.98rem; line-height: 1.75; margin-bottom: 12px; }
+.seo-prose strong { color: var(--text); }
+.seo-prose ul { padding-left: 1.2rem; }
+.seo-prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }

@@ -22,7 +22,8 @@
         mobileMenu.classList.toggle('open', open);
         mobileToggle.classList.toggle('open', open);
         mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        // inert (not aria-hidden) so the closed drawer's links can't be reached by Tab or screen readers
+        if (open) mobileMenu.removeAttribute('inert'); else mobileMenu.setAttribute('inert', '');
         if (mobileBackdrop) {
             mobileBackdrop.classList.toggle('open', open);
             mobileBackdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -50,6 +51,14 @@
     const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
     const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
 
+    // Layout reads happen once per animation frame (never during load), so the
+    // browser isn't forced into extra synchronous layouts (v12.8.0 forced-reflow fix)
+    let scrollQueued = false;
+    function queueScroll() {
+        if (scrollQueued) return;
+        scrollQueued = true;
+        requestAnimationFrame(() => { scrollQueued = false; onScroll(); });
+    }
     function onScroll() {
         const scrollTop = window.scrollY || document.documentElement.scrollTop;
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -68,8 +77,8 @@
             a.classList.toggle('active-link', a.getAttribute('href') === '#' + activeId);
         });
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    window.addEventListener('scroll', queueScroll, { passive: true });
+    if (window.scrollY > 0) queueScroll();   // restored scroll position (back/forward)
 
     if (backToTop) {
         backToTop.addEventListener('click', () => {
@@ -134,7 +143,10 @@
         let previewPalette = 'synthwave';
         let logicalW = 1120;
         let logicalH = 340;
-        let canvasVisible = true;
+        // Off-screen until the IntersectionObserver says otherwise, so the preview
+        // animation never runs during page load (v12.8.0 main-thread fix)
+        let canvasVisible = !('IntersectionObserver' in window);
+        let canvasSized = false;
         let rafId = null;
 
         function resizePreviewCanvas() {
@@ -145,10 +157,15 @@
             canvas.width = Math.round(logicalW * dpr);
             canvas.height = Math.round(logicalH * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            canvasSized = true;
         }
 
-        resizePreviewCanvas();
-        window.addEventListener('resize', resizePreviewCanvas);
+        let resizeQueued = false;
+        window.addEventListener('resize', () => {
+            if (resizeQueued || !canvasSized) return;
+            resizeQueued = true;
+            requestAnimationFrame(() => { resizeQueued = false; resizePreviewCanvas(); });
+        });
 
         const PALETTES = {
             synthwave: ['#a855f7', '#00f5d4', '#ff2a85', '#ffffff'],
@@ -345,6 +362,7 @@
 
         function startPreviewLoop() {
             if (!rafId && canvasVisible && !document.hidden) {
+                if (!canvasSized) resizePreviewCanvas();
                 rafId = requestAnimationFrame(renderPreview);
             }
         }

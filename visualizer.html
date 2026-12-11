@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" prefix="og: http://ogp.me/ns#">
 <head>
+    <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.7.7';
+            var VER = '12.8.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -22,20 +23,30 @@
         })();
     </script>
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DG4Q2KJ2JD"></script>
+    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.0 speed fix) -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-DG4Q2KJ2JD');
+        (function () {
+            var done = false;
+            function loadGA() {
+                if (done) return; done = true;
+                var s = document.createElement('script');
+                s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-DG4Q2KJ2JD';
+                document.head.appendChild(s);
+            }
+            function later() { ('requestIdleCallback' in window) ? requestIdleCallback(loadGA, { timeout: 2500 }) : setTimeout(loadGA, 1200); }
+            if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { window.addEventListener(t, loadGA, { once: true, passive: true }); });
+        })();
     </script>
 
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="google-adsense-account" content="ca-pub-3069890543088675">
 
-    <title>WaveForge Studio 12.0 | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
+    <title>WaveForge Studio | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
     <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 13 audio-reactive visualizers, 16 emotion &amp; genre templates, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
     <meta name="keywords" content="free music visualizer, online audio visualizer, music video maker, lo-fi visualizer, spotify canvas maker, phonk visualizer, edm visualizer, 4k mp4 audio visualizer, tiktok music visualizer, 9:16 audio visualizer">
     <meta name="author" content="WaveForge">
@@ -43,21 +54,24 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,800;1,700;1,900&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=New+Rocker&family=Orbitron:wght@700;900&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&display=swap">
+    <!-- Lyric / title fonts for the canvas: loaded without blocking the first paint (v12.8.0).
+         The studio UI fonts are self-hosted in app.css. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Montserrat:ital,wght@0,800;1,700;1,900&family=New+Rocker&family=Orbitron:wght@700;900&family=Syne:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Montserrat:ital,wght@0,800;1,700;1,900&family=New+Rocker&family=Orbitron:wght@700;900&family=Syne:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&display=swap"></noscript>
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://waveforgestudio.in/visualizer.html">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://waveforgestudio.in/visualizer.html">
-    <meta property="og:title" content="WaveForge Studio 12.0 — Free 4K Online Music Visualizer">
+    <meta property="og:title" content="WaveForge Studio — Free 4K Online Music Visualizer">
     <meta property="og:description" content="Pre-analyzes your music to predict drops, shakes &amp; flashes automatically. 16 emotion &amp; genre templates, trending fonts &amp; 4K MP4 export.">
-    <meta property="og:site_name" content="WaveForge">
+    <meta property="og:site_name" content="WaveForge Studio">
     <meta property="og:locale" content="en_US">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="WaveForge Studio — free online 4K music visualizer">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="WaveForge Studio 12.0 — Free 4K Online Music Visualizer">
+    <meta name="twitter:title" content="WaveForge Studio — Free 4K Online Music Visualizer">
     <meta name="twitter:description" content="13 audio-reactive visualizers, 16 emotion &amp; genre templates and watermark-free 4K MP4 export, right in your browser.">
     <meta name="twitter:image" content="https://waveforgestudio.in/assets/img/twitter-card.png">
     <meta property="og:image" content="https://waveforgestudio.in/assets/img/og-image.png">
@@ -81,7 +95,7 @@
             "url": "https://waveforgestudio.in/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.7.7",
+            "softwareVersion": "12.8.0",
             "isAccessibleForFree": true,
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
             "offers": {
@@ -112,23 +126,23 @@
     </script>
 
     <link rel="manifest" href="assets/manifest.json">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.7.7">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.8.0">
 
-    <!-- Fast WebCodecs export: mp4-muxer -->
-    <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/webm-muxer@5.1.3/build/webm-muxer.js" crossorigin="anonymous"></script>
+    <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.0) -->
 </head>
 <body>
     <!-- VISUALLY-HIDDEN FILE INPUTS AT BODY ROOT (Guarantees 100% reliable click triggers on Mobile Safari/Android/Desktop) -->
-    <input type="file" id="file-input" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.json,.wfpreset,video/mp4,video/webm" class="visually-hidden" tabindex="-1">
-    <input type="file" id="logo-bg-input" accept="image/*,video/mp4,video/webm,video/quicktime" class="visually-hidden" tabindex="-1">
-    <input type="file" id="logo-img-input" accept="image/*" class="visually-hidden" tabindex="-1">
-    <input type="file" id="lyrics-file-input" accept=".lrc,.srt,.txt" class="visually-hidden" tabindex="-1">
+    <input type="file" id="file-input" aria-label="Upload audio, video or preset file" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.json,.wfpreset,video/mp4,video/webm" class="visually-hidden" tabindex="-1">
+    <input type="file" id="logo-bg-input" aria-label="Upload background image or video" accept="image/*,video/mp4,video/webm,video/quicktime" class="visually-hidden" tabindex="-1">
+    <input type="file" id="logo-img-input" aria-label="Upload logo or cover image" accept="image/*" class="visually-hidden" tabindex="-1">
+    <input type="file" id="lyrics-file-input" aria-label="Upload lyrics file (.lrc, .srt or .txt)" accept=".lrc,.srt,.txt" class="visually-hidden" tabindex="-1">
 
     <main class="visually-hidden" role="main">
         <article>
@@ -155,7 +169,7 @@
     </div>
 
     <!-- ZEN MODE EXIT PILL -->
-    <button type="button" id="btn-exit-zen" class="zen-exit-pill hidden" aria-label="Show studio controls" title="Exit Zen Mode (H)">
+    <button type="button" id="btn-exit-zen" class="zen-exit-pill hidden" aria-label="Show controls" title="Exit Zen Mode (H)">
         <span>👁 Show Controls</span>
     </button>
 
@@ -308,6 +322,9 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
                         <span class="btn-text">Settings</span>
                     </button>
+                    <button type="button" id="btn-thumbnail" class="top-icon-btn icon-only-btn" aria-label="Thumbnail maker" title="Thumbnail Maker: YouTube / Shorts cover from your visualizer (B)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+                    </button>
                     <button type="button" id="btn-share" class="top-icon-btn icon-only-btn" aria-label="Share preset link" title="Share Custom Preset Link">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                     </button>
@@ -357,12 +374,12 @@
                 <!-- Row 3: Single-Row Ergonomic Transport Controls -->
                 <div class="transport-controls">
                     <div class="transport-group left-group">
-                        <button type="button" id="btn-upload" class="dock-btn" aria-label="Upload audio file" title="Upload Audio File">
+                        <button type="button" id="btn-upload" class="dock-btn" aria-label="Music: upload an audio file" title="Upload Audio File">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                             <span class="dock-lbl">Music</span>
                         </button>
 
-                        <button type="button" id="dock-btn-templates" class="dock-btn desktop-only-btn" aria-label="Trending templates" title="6 Unique Viral Templates (T)">
+                        <button type="button" id="dock-btn-templates" class="dock-btn desktop-only-btn" aria-label="Templates: trending templates" title="6 Unique Viral Templates (T)">
                             <span style="font-size:15px;line-height:1;" aria-hidden="true">🔥</span>
                             <span class="dock-lbl">Templates</span>
                         </button>
@@ -390,12 +407,12 @@
                     </div>
 
                     <div class="transport-group right-group">
-                        <button type="button" id="btn-mode" class="dock-btn" aria-label="Change visualization mode" title="All 13 Pro Modes (M)">
+                        <button type="button" id="btn-mode" class="dock-btn" aria-label="Modes: change visualization mode" title="All 13 Pro Modes (M)">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                             <span class="dock-lbl">Modes</span>
                         </button>
 
-                        <button type="button" id="btn-random" class="dock-btn" aria-label="Randomize visual style" title="Randomize Mode &amp; Palette (R)">
+                        <button type="button" id="btn-random" class="dock-btn" aria-label="Mix: randomize visual style" title="Randomize Mode &amp; Palette (R)">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
                             <span class="dock-lbl">Mix</span>
                         </button>
@@ -955,6 +972,18 @@
                 </div>
 
                 <div class="settings-group">
+                    <h3>⚡ Performance</h3>
+                    <div class="control-row toggle-row">
+                        <label for="set-lite-preview">Lite Preview Mode <span class="lite-state" id="lite-preview-state"></span></label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="set-lite-preview">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="setting-hint">Smoother live preview on phones and older laptops: 30 FPS preview at a lighter resolution. Turns on automatically on low-power devices. Your exported videos always render at full quality.</p>
+                </div>
+
+                <div class="settings-group">
                     <h3>Export Options</h3>
                     <div class="control-row toggle-row">
                         <label for="set-watermark">Add “Made with WaveForge” badge</label>
@@ -967,9 +996,10 @@
             </div>
 
             <div class="version-info">
-                WaveForge Studio v12.7 • Free All-Genre Music Visualizer • 13 Engines • 4K MP4<br>
+                WaveForge Studio v12.8 • Free All-Genre Music Visualizer • 13 Engines • 4K MP4<br>
                 <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
                 <a href="index.html">Back to Home</a> •
+                <a href="about.html">About</a> •
                 <a href="https://www.youtube.com/@WaveForge_Official" target="_blank" rel="noopener me" title="Official WaveForge YouTube channel">▶ Official YouTube (@WaveForge_Official)</a>
             </div>
         </div>
@@ -1030,11 +1060,70 @@
                 <div class="shortcut-row"><span>Toggle Loop</span><kbd>L</kbd></div>
                 <div class="shortcut-row"><span>Zen Mode (Hide / Show UI)</span><kbd>H</kbd></div>
                 <div class="shortcut-row"><span>Save PNG Screenshot</span><kbd>C</kbd></div>
+                <div class="shortcut-row"><span>Thumbnail Maker</span><kbd>B</kbd></div>
                 <div class="shortcut-row"><span>Toggle fullscreen</span><kbd>F</kbd></div>
                 <div class="shortcut-row"><span>Seek ±5 seconds</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
                 <div class="shortcut-row"><span>Adjust volume ±10%</span><span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
                 <div class="shortcut-row"><span>Show this shortcuts guide</span><kbd>?</kbd></div>
                 <div class="shortcut-row"><span>Close dialogs</span><kbd>Esc</kbd></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THUMBNAIL MAKER MODAL (v12.8.0) -->
+    <div id="thumb-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="thumb-title">
+        <div class="modal interactive thumb-modal">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="modal-header">
+                <div>
+                    <span class="modal-eyebrow">CREATOR TOOLS</span>
+                    <h2 id="thumb-title">Thumbnail Maker</h2>
+                </div>
+                <button type="button" id="btn-close-thumb" class="close-icon-btn" aria-label="Close thumbnail maker">✕</button>
+            </div>
+            <div class="thumb-stage" id="thumb-stage">
+                <canvas id="thumb-canvas" width="1280" height="720" aria-label="Thumbnail preview"></canvas>
+                <div class="thumb-busy hidden" id="thumb-busy">Rendering frame…</div>
+            </div>
+            <p class="setting-hint">Uses the frame at the current playback position. Pause on a moment you like, then press <b>Capture this moment</b>.</p>
+            <div class="thumb-grid">
+                <div class="control-row">
+                    <label for="thumb-text">Big text</label>
+                    <input type="text" id="thumb-text" class="text-input" maxlength="48" placeholder="Song title">
+                </div>
+                <div class="control-row">
+                    <label for="thumb-sub">Small text</label>
+                    <input type="text" id="thumb-sub" class="text-input" maxlength="48" placeholder="slowed + reverb">
+                </div>
+                <div class="control-row">
+                    <label for="thumb-style">Style</label>
+                    <select id="thumb-style">
+                        <option value="bold">Bold (big title, high contrast)</option>
+                        <option value="cinematic">Cinematic (letterbox, elegant)</option>
+                        <option value="neon">Neon glow (centered)</option>
+                        <option value="clean">Clean (no text)</option>
+                    </select>
+                </div>
+                <div class="control-row">
+                    <label for="thumb-size">Size</label>
+                    <select id="thumb-size">
+                        <option value="1280x720">YouTube video · 1280×720</option>
+                        <option value="1080x1920">Shorts / Reels / TikTok cover · 1080×1920</option>
+                        <option value="1080x1080">Square · 1080×1080</option>
+                    </select>
+                </div>
+                <div class="control-row toggle-row">
+                    <label for="thumb-pop">Punchy colors (brighter, more contrast)</label>
+                    <label class="toggle-switch"><input type="checkbox" id="thumb-pop" checked><span class="toggle-slider"></span></label>
+                </div>
+                <div class="control-row toggle-row">
+                    <label for="thumb-hide-overlays">Hide the video's own title &amp; lyrics</label>
+                    <label class="toggle-switch"><input type="checkbox" id="thumb-hide-overlays" checked><span class="toggle-slider"></span></label>
+                </div>
+            </div>
+            <div class="button-group thumb-actions">
+                <button type="button" id="btn-thumb-capture" class="wiz-step-btn">📸 Capture this moment</button>
+                <button type="button" id="btn-thumb-download" class="btn-studio-primary"><span>⬇️ Download JPG</span></button>
             </div>
         </div>
     </div>
@@ -1122,6 +1211,7 @@
                     <div class="export-start-row">
                         <input type="number" id="export-start-time" class="text-input" min="0" step="0.5" value="0" style="min-width:86px;width:90px;">
                         <button type="button" id="btn-export-drop1" class="wiz-step-btn" title="Start right before your predicted Drop #1">⚡ Drop #1</button>
+                        <button type="button" id="btn-export-autoshort" class="wiz-step-btn autoshort-btn" title="Find the most energetic hook of your song and set up a vertical Short">🎯 Auto Shorts</button>
                     </div>
                 </div>
                 <div class="control-row toggle-row">
@@ -1131,6 +1221,14 @@
                         <span class="toggle-slider"></span>
                     </label>
                 </div>
+                <div class="control-row toggle-row">
+                    <label for="export-loop" title="The last frame and sound flow straight back into the first, so the video can repeat forever without a jump">🔁 Seamless Loop (Spotify Canvas, lofi &amp; study loops)</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="export-loop">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <p class="setting-hint autoshort-note hidden" id="autoshort-note" aria-live="polite"></p>
                 <div class="control-row toggle-row">
                     <label for="export-silent">🔇 Silent Export (No Audio — Spotify Canvas)</label>
                     <label class="toggle-switch">
@@ -1170,6 +1268,9 @@
                     <button type="button" id="btn-download-ready" class="btn-unlock-timer">
                         <span>⬇️ Download Video Now</span>
                     </button>
+                    <button type="button" id="btn-ready-thumbnail" class="btn-ready-thumb">
+                        <span>🖼️ Make a Matching Thumbnail</span>
+                    </button>
                 </div>
             </div>
 
@@ -1192,24 +1293,24 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.7.7"></script>
-    <script src="Visualizers/wave.js?v=12.7.7"></script>
-    <script src="Visualizers/vinyl.js?v=12.7.7"></script>
-    <script src="Visualizers/particles.js?v=12.7.7"></script>
-    <script src="Visualizers/edge.js?v=12.7.7"></script>
-    <script src="Visualizers/rainy.js?v=12.7.7"></script>
-    <script src="Visualizers/cassette.js?v=12.7.7"></script>
-    <script src="Visualizers/lasers.js?v=12.7.7"></script>
-    <script src="Visualizers/terrain.js?v=12.7.7"></script>
-    <script src="Visualizers/tunnel.js?v=12.7.7"></script>
-    <script src="Visualizers/aurora.js?v=12.7.7"></script>
-    <script src="Visualizers/synthwave.js?v=12.7.7"></script>
-    <script src="Visualizers/phonk.js?v=12.7.7"></script>
+    <script src="Visualizers/bars.js?v=12.8.0" defer></script>
+    <script src="Visualizers/wave.js?v=12.8.0" defer></script>
+    <script src="Visualizers/vinyl.js?v=12.8.0" defer></script>
+    <script src="Visualizers/particles.js?v=12.8.0" defer></script>
+    <script src="Visualizers/edge.js?v=12.8.0" defer></script>
+    <script src="Visualizers/rainy.js?v=12.8.0" defer></script>
+    <script src="Visualizers/cassette.js?v=12.8.0" defer></script>
+    <script src="Visualizers/lasers.js?v=12.8.0" defer></script>
+    <script src="Visualizers/terrain.js?v=12.8.0" defer></script>
+    <script src="Visualizers/tunnel.js?v=12.8.0" defer></script>
+    <script src="Visualizers/aurora.js?v=12.8.0" defer></script>
+    <script src="Visualizers/synthwave.js?v=12.8.0" defer></script>
+    <script src="Visualizers/phonk.js?v=12.8.0" defer></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.7.7"></script>
-    <script src="assets/js/webgl-fx.js?v=12.7.7"></script>
-    <script src="assets/js/lyrics.js?v=12.7.7"></script>
-    <script src="assets/js/app.js?v=12.7.7"></script>
+    <script src="assets/js/ads.js?v=12.8.0" defer></script>
+    <script src="assets/js/webgl-fx.js?v=12.8.0" defer></script>
+    <script src="assets/js/lyrics.js?v=12.8.0" defer></script>
+    <script src="assets/js/app.js?v=12.8.0" defer></script>
 </body>
 </html>

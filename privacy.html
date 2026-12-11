@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
     <script>
         (function () {
             try {
@@ -11,22 +12,31 @@
     </script>
 
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DG4Q2KJ2JD"></script>
+    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.0 speed fix) -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-DG4Q2KJ2JD');
+        (function () {
+            var done = false;
+            function loadGA() {
+                if (done) return; done = true;
+                var s = document.createElement('script');
+                s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-DG4Q2KJ2JD';
+                document.head.appendChild(s);
+            }
+            function later() { ('requestIdleCallback' in window) ? requestIdleCallback(loadGA, { timeout: 2500 }) : setTimeout(loadGA, 1200); }
+            if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { window.addEventListener(t, loadGA, { once: true, passive: true }); });
+        })();
     </script>
 
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-adsense-account" content="ca-pub-3069890543088675">
-    <!-- Google AdSense (Auto ads: in-page only; the studio page is excluded) -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3069890543088675" crossorigin="anonymous"></script>
     <meta name="color-scheme" content="light dark">
 
-    <title>Privacy Policy — WaveForge</title>
+    <title>Privacy Policy — WaveForge Studio</title>
     <meta name="description" content="WaveForge Privacy Policy. Learn how we protect your data and respect your privacy while using our free music visualizer.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://waveforgestudio.in/privacy.html">
@@ -35,18 +45,19 @@
 
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://waveforgestudio.in/privacy.html">
-    <meta property="og:title" content="Privacy Policy — WaveForge">
+    <meta property="og:title" content="Privacy Policy — WaveForge Studio">
     <meta property="og:description" content="How WaveForge handles your data and protects your privacy.">
-    <meta property="og:site_name" content="WaveForge">
+    <meta property="og:site_name" content="WaveForge Studio">
     <meta property="og:image" content="https://waveforgestudio.in/assets/img/og-image.png">
 
+    <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="assets/css/legal.css?v=12.7.7">
+    <link rel="stylesheet" href="assets/css/legal.css?v=12.8.0">
+    <!-- Google AdSense (Auto ads: in-page only). Deferred, after the stylesheet, so it never measures an unstyled page (v12.8.0) -->
+    <script defer src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3069890543088675" crossorigin="anonymous"></script>
 
 </head>
 <body>
@@ -215,8 +226,10 @@
 
     <footer class="footer">
         <p>© <span id="year">2026</span> WaveForge. All rights reserved.</p>
+        <nav class="footer-links footer-tools-legal" aria-label="Free tools"><a href="slowed-reverb-video-maker.html">Slowed + Reverb</a><a href="lyric-video-maker.html">Lyric Videos</a><a href="youtube-music-visualizer.html">YouTube Visualizer</a><a href="spotify-canvas-maker.html">Spotify Canvas</a><a href="album-cover-video-maker.html">Album Cover Video</a><a href="lofi-video-maker.html">Lo-Fi Videos</a><a href="phonk-edit-maker.html">Phonk Edits</a><a href="waveform-video-generator.html">Waveform Videos</a></nav>
         <div class="footer-links">
             <a href="index.html">Home</a>
+            <a href="about.html">About</a>
             <a href="privacy.html">Privacy Policy</a>
             <a href="terms.html">Terms of Service</a>
             <a href="visualizer.html">Launch app</a>
@@ -228,7 +241,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
     </button>
 
-    <script src="assets/js/ads.js?v=12.7.7"></script>
-    <script src="assets/js/legal.js?v=12.7.7"></script>
+    <script src="assets/js/ads.js?v=12.8.0" defer></script>
+    <script src="assets/js/legal.js?v=12.8.0" defer></script>
 </body>
 </html>

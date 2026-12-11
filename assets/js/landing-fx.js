@@ -13,7 +13,7 @@
     const reduce = mq('(prefers-reduced-motion: reduce)');
     const finePointer = mq('(hover: hover) and (pointer: fine)');
     const nav = navigator;
-    let lite = innerWidth < 760 || (nav.deviceMemory && nav.deviceMemory <= 4) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4);
+    let lite = mq('(max-width: 759px)') || (nav.deviceMemory && nav.deviceMemory <= 4) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4);
     root.classList.add(lite ? 'fx-lite' : 'fx-rich');
 
 
@@ -53,7 +53,9 @@
         if (shim && !reduce) {
             shim.addEventListener('animationend', () => shim.classList.remove('fx-sweep'));
             const sweep = () => { if (visible && !document.hidden) shim.classList.add('fx-sweep'); };
-            setTimeout(sweep, 900); setInterval(sweep, 7000);
+            // first sweep only after the page has settled (keeps load-time paint work at zero)
+            const startSweeps = () => setTimeout(() => { sweep(); setInterval(sweep, 8000); }, 3500);
+            if (document.readyState === 'complete') startSweeps(); else addEventListener('load', startSweeps, { once: true });
         }
 
         const mood = hero.querySelector('[data-fx-mood]');
@@ -85,10 +87,13 @@
             };
             requestAnimationFrame(step);
         }), { threshold: 0.6 });
-        nums.forEach((b) => {
-            const r = b.getBoundingClientRect();
-            if (r.top > innerHeight) { b.textContent = (b.dataset.pre || '') + '0'; io.observe(b); }   // only count what's below the fold
-        });
+        // Only count what starts below the fold. The first observer callback says where each
+        // number is without a synchronous layout read during load (v12.8.0 forced-reflow fix).
+        const first = new IntersectionObserver((es) => es.forEach((e) => {
+            first.unobserve(e.target);
+            if (!e.isIntersecting && e.boundingClientRect.top > 0) { e.target.textContent = (e.target.dataset.pre || '') + '0'; io.observe(e.target); }
+        }));
+        nums.forEach((b) => first.observe(b));
     }
 
     // ---------------------------------------------------------------- premium cards

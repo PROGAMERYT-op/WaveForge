@@ -1,10 +1,75 @@
-# WaveForge Studio v12.7.7 — Emotion Studio
+# WaveForge Studio v12.8.0 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.8.0 — Creator Tools + PageSpeed fixes
+
+### New in the studio
+- **🖼️ Thumbnail Maker** (top bar image button, or press `B`):
+  - Renders the frame at the playhead through the export renderer at full size, not as a screenshot.
+  - Sizes: YouTube 1280×720, Shorts / Reels / TikTok cover 1080×1920, square 1080×1080.
+  - Four text styles: **Bold**, **Cinematic**, **Neon glow**, **Clean**.
+  - "Punchy colors" toggle, and the video's own title and lyrics can be hidden.
+  - Saves a JPG under YouTube's 2 MB limit.
+  - Also offered on the "video is ready" card after an export.
+- **🎯 Auto Shorts** (Export window):
+  - Uses the AI song analysis (energy timeline, drops, choruses) to find the best 10–60 s window.
+  - Rewards a drop or chorus that lands in the first third and avoids starting in silence.
+  - Then sets 9:16 and the start time, and lands the hook about 1.2 s into the clip.
+- **🔁 Seamless Loop export** (Export window, fast engine):
+  - Renders a short tail past the clip end, then crossfades it into the opening: equal-power for the audio, alpha for the video.
+  - The last frame then flows into the first, so Spotify Canvases and lo-fi loops repeat without a jump.
+  - 1-Click Spotify Canvas now turns it on.
+  - The tail renders on its own canvas, with warmed-up motion trails, so neither history is disturbed.
+- **⚡ Lite Preview Mode** (Settings → Performance):
+  - Turns on by itself on phones and low-memory devices; it's a device setting, not saved in presets.
+  - 30 FPS preview, at most 1.25× pixel density, and no backdrop blur.
+  - Exports always render at full quality.
+  - Any paused preview also runs at 30 FPS.
+
+### New guide pages (SEO) and search appearance
+- Eight guide pages: `slowed-reverb-video-maker.html`, `lyric-video-maker.html`, `youtube-music-visualizer.html`, `spotify-canvas-maker.html`, `album-cover-video-maker.html`, `lofi-video-maker.html`, `phonk-edit-maker.html`, `waveform-video-generator.html`.
+- **About page** (`about.html`, AboutPage JSON-LD): what the studio does, privacy, funding and contact.
+- **Homepage "Free Tools" section** (`#tools`, in the nav) links every guide and About. Strong internal links help Google choose sitelinks.
+- **Site name:** "WaveForge Studio" is used everywhere:
+  - the homepage `<title>`
+  - `og:site_name` on every page
+  - WebSite JSON-LD `name`, with `alternateName` "WaveForge" / "waveforgestudio.in"
+  - breadcrumbs, and every guide title ends in "| WaveForge Studio"
+- **Logo and favicon:** the Organization logo is now the square `icon-512.png`, and a root `favicon.ico` (48/32/16 px) is linked from every page.
+- Each has a how-to, features, creator tips and an FAQ, plus WebPage + HowTo + FAQPage + BreadcrumbList JSON-LD.
+- Each opens the matching template.
+- Linked from every footer ("Free tools") and listed in `sitemap.xml`.
+- Styles in `assets/css/seo.css`.
+
+### PageSpeed / Lighthouse fixes
+- **Desktop layout shift (CLS 0.48 → 0.004).**
+  - Cause: the `async` AdSense tag measured the page before its CSS had arrived, so the browser recorded an unstyled layout.
+  - Fix: the tag is now `defer` and placed after the stylesheets (index, privacy, terms). It is still a normal `<head>` tag, so AdSense review works as before.
+- **Google Analytics** queues events immediately; the gtag library loads after the page has rendered (idle) or on the first interaction.
+- **Self-hosted UI fonts** (Inter, Plus Jakarta Sans, JetBrains Mono, Space Grotesk; latin subset, SIL OFL in `assets/fonts/OFL.txt`).
+  - The two above-the-fold fonts are preloaded.
+  - The studio's canvas lyric and title fonts still come from Google Fonts, but no longer block the first paint.
+- **Studio loading:**
+  - All 17 scripts are `defer`red, in order.
+  - The MP4 / WebM muxers download only when you export.
+  - The live preview loop starts after `load`, and one frame is drawn immediately.
+- **Back/forward cache:** the audio `MediaStreamDestination` is created only for realtime recording and released afterwards.
+- **Main-thread work on the homepage:**
+  - Fixed forced reflows in `landing.js` / `landing-fx.js`.
+  - The hero preview canvas only animates while visible.
+  - The headline shimmer starts after load.
+- **Images:** 400 px template previews with `srcset` / `sizes`.
+- **Accessibility:**
+  - Contrast fixes: primary buttons `#4f46e5`, accent text `#818cf8`, muted text `#8e8e98`.
+  - The closed mobile menu is `inert`, which fixes both "aria-hidden contains focusable" and Agentic Browsing's "accessibility tree".
+  - Logo, dock button and file input names match their visible text.
+  - The studio `<title>` no longer says "12.0".
+- Version, service-worker cache (`waveforge-v12.8.0`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.8.0`.
 
 ## What's New in v12.7.7
 - **Google AdSense is live** (publisher `ca-pub-3069890543088675`):
@@ -35,7 +100,7 @@ Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 - **Official YouTube channel linked:** [@WaveForge_Official](https://www.youtube.com/@WaveForge_Official) now appears in:
   - the landing-page header (YouTube icon)
   - the mobile menu
-  - the footer, with a clear "only official channel, not affiliated with waveforge.net" note
+  - the footer, with a clear "only official channel" note
   - the studio footer
   - a new FAQ entry
 - Both pages' structured data now has a `WaveForge Studio` Organization with `sameAs` links to the YouTube channel and the GitHub repo. This helps search engines connect the channel and the site.
@@ -340,7 +405,8 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Synced and AI lyrics:** On-demand in-browser Whisper Tiny transcription, `.LRC` / `.SRT` import, tap-to-stamp timing, and 3 karaoke styles.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
-- **Offline-ready PWA:** The service worker (`waveforge-v12.7.7`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Creator tools:** Thumbnail Maker, Auto Shorts and Seamless Loop export (v12.8.0).
+- **Offline-ready PWA:** The service worker (`waveforge-v12.8.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
@@ -352,6 +418,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 | `M` | Choose mode | `←` / `→` | Seek ±5 s |
 | `R` | Randomize mode & palette | `↑` / `↓` | Volume ±10% |
 | `L` | Toggle loop | `?` / `Esc` | Shortcuts guide / close dialogs |
+| `B` | Thumbnail Maker | | |
 
 ## URL Parameters
 
@@ -371,7 +438,10 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 ```
 index.html            Landing page
 visualizer.html       The studio app
-privacy.html, terms.html
+privacy.html, terms.html, about.html
+*-maker.html, youtube-music-visualizer.html,
+waveform-video-generator.html   8 guide pages (SEO)
+favicon.ico
 sw.js                 Service worker (offline cache)
 assets/
   js/app.js           Studio engine: audio, emotion AI, beat detection, export, UI
@@ -380,7 +450,8 @@ assets/
   js/ads.js           Google AdSense manager (lazy manual ad units, off until IDs are set)
   js/landing.js, legal.js
   js/landing-fx.js    Homepage premium effects (spotlight, mood chip, count-up, card hover, off-screen pausing)
-  css/                app.css, landing.css, landing-fx.css (homepage effects), legal.css
+  css/                app.css, landing.css, landing-fx.css (homepage effects), legal.css, seo.css (guide pages)
+  fonts/              Self-hosted UI fonts (woff2, latin) + OFL.txt
   manifest.json       PWA manifest
   audio/demo-track.wav
   audio/outro-cta.mp3 Voice + music for the export Ending CTA

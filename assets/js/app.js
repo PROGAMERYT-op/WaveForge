@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.7.7
+ * WaveForge Music Visualizer Studio v12.8.0
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -849,6 +849,39 @@
 
     const CONFIG_KEY = 'wf-config-v7';
 
+    // ============================================
+    // LITE PREVIEW MODE (v12.8.0): smoother live preview on phones / low-end devices.
+    // Device setting (not part of presets or shared links). Exports always render at
+    // full resolution and frame rate.
+    // ============================================
+    const LitePreview = {
+        KEY: 'wf-lite-preview',
+        on: false,
+        auto: false,
+        pref: null,
+        init() {
+            const nav = navigator;
+            const mq = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+            this.auto = Boolean((mq('(pointer: coarse)') && mq('(max-width: 1024px)'))
+                || (nav.deviceMemory && nav.deviceMemory <= 4)
+                || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)
+                || (nav.connection && nav.connection.saveData));
+            try { this.pref = localStorage.getItem(this.KEY); } catch (e) { this.pref = null; }
+            this.on = this.pref === 'on' ? true : this.pref === 'off' ? false : this.auto;
+            document.documentElement.classList.toggle('wf-lite', this.on);
+        },
+        set(on) {
+            this.on = Boolean(on);
+            this.pref = this.on ? 'on' : 'off';
+            try { localStorage.setItem(this.KEY, this.pref); } catch (e) {}
+            document.documentElement.classList.toggle('wf-lite', this.on);
+            if (typeof viz !== 'undefined' && viz) viz.resize();
+        },
+        label() {
+            return this.pref ? (this.on ? 'On' : 'Off') : (this.on ? 'On (auto)' : 'Off (auto)');
+        }
+    };
+
     function persistConfig() {
         try {
             localStorage.setItem(CONFIG_KEY, JSON.stringify({ config: CONFIG, mode: APP_STATE.mode }));
@@ -1184,11 +1217,9 @@
             this.ctx = new AudioContext();
             this.analyser = this.ctx.createAnalyser();
             this.gainNode = this.ctx.createGain();
-            try {
-                this.destinationNode = this.ctx.createMediaStreamDestination();
-            } catch (e) {
-                this.destinationNode = null;
-            }
+            // Created on first use (realtime recording only): a live MediaStream track kept
+            // open from page load blocks the browser's instant back/forward cache (v12.8.0)
+            this.destinationNode = null;
 
             this.bassFilter = this.ctx.createBiquadFilter();
             this.bassFilter.type = 'lowshelf';
@@ -1240,7 +1271,6 @@
             this.wetGain.connect(this.analyser);
             this.analyser.connect(this.gainNode);
             this.gainNode.connect(this.ctx.destination);
-            if (this.destinationNode) this.analyser.connect(this.destinationNode);
 
             this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
             this.waveData = new Uint8Array(this.analyser.fftSize);
@@ -1449,7 +1479,23 @@
         }
 
         getAudioStream() {
+            if (!this.destinationNode) {
+                try {
+                    this.destinationNode = this.ctx.createMediaStreamDestination();
+                    this.analyser.connect(this.destinationNode);
+                } catch (e) {
+                    this.destinationNode = null;
+                    return null;
+                }
+            }
             return this.destinationNode.stream;
+        }
+
+        releaseAudioStream() {
+            if (!this.destinationNode) return;
+            try { this.destinationNode.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+            try { this.analyser.disconnect(this.destinationNode); } catch (e) {}
+            this.destinationNode = null;
         }
 
         hasAudio() {
@@ -2062,7 +2108,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.7.7',
+        SRC: 'assets/js/song-analyzer.js?v=12.8.0',
         _seq: 0,
 
         _mono(buf) {
@@ -2539,6 +2585,8 @@
                     if (durEl) durEl.value = '8';
                     const silentEl = document.getElementById('export-silent');
                     if (silentEl) silentEl.checked = true;
+                    const loopEl = document.getElementById('export-loop');
+                    if (loopEl) loopEl.checked = true;   // Spotify repeats the Canvas: make it seamless
                     const q1080 = document.querySelector('input[name="export-quality"][value="1080"]');
                     if (q1080) {
                         q1080.checked = true;
@@ -2552,7 +2600,7 @@
                     spotifyBtn.classList.add('active-canvas');
                     persistConfig();
                     this._refreshEngineNote();
-                    UI.showToast('🟢 Spotify Canvas ready: 1080×1920 • 8s • Silent MP4', 'success');
+                    UI.showToast('🟢 Spotify Canvas ready: 1080×1920 • 8s • Silent • Seamless loop', 'success');
                 };
             }
             const outroToggle = document.getElementById('export-outro');
@@ -2676,6 +2724,32 @@
             UI.showToast('🎉 Downloading your video!', 'success');
             this._clearUnlockGate(false);
             this.hideModal();
+        },
+
+        // The MP4 / WebM muxers (~60 KB) are only downloaded when an export needs them,
+        // not on every studio visit (v12.8.0). Prefetched when the Export window opens.
+        _loadMuxers(timeoutMs = 9000) {
+            if (window.Mp4Muxer && window.WebMMuxer) return Promise.resolve(true);
+            if (!this._muxerPromise) {
+                const load = (src, globalName) => new Promise((resolve) => {
+                    if (window[globalName]) return resolve(true);
+                    const el = document.createElement('script');
+                    el.src = src;
+                    el.async = true;
+                    el.crossOrigin = 'anonymous';
+                    el.onload = () => resolve(Boolean(window[globalName]));
+                    el.onerror = () => { el.remove(); resolve(false); };
+                    document.head.appendChild(el);
+                });
+                this._muxerPromise = Promise.all([
+                    load('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js', 'Mp4Muxer'),
+                    load('https://cdn.jsdelivr.net/npm/webm-muxer@5.1.3/build/webm-muxer.js', 'WebMMuxer')
+                ]).then((r) => {
+                    if (!r[0] && !r[1]) this._muxerPromise = null;   // allow a retry later (e.g. back online)
+                    return r[0] || r[1];
+                });
+            }
+            return Promise.race([this._muxerPromise, new Promise((r) => setTimeout(() => r(false), timeoutMs))]);
         },
 
         _hasFastExportApis() {
@@ -2841,6 +2915,7 @@
         },
 
         async _checkFastExportSupport(isSilentExport = false) {
+            if ('VideoEncoder' in window) await this._loadMuxers().catch(() => false);
             if (!this._hasFastExportApis()) return { supported: false, reason: 'apis' };
             const pipe = await this._negotiateOfflinePipeline('720', '9:16', 30, 48000, 2, isSilentExport)
                 || await this._negotiateOfflinePipeline('720', '16:9', 30, 48000, 2, isSilentExport);
@@ -3009,6 +3084,7 @@
                     this._cancelFast = false;
                 }
             }
+            if (this._loopRequested()) UI.showToast('🔁 Seamless loop needs the fast export engine (Chrome, Edge or Safari 17+): recording a normal clip', 'warning');
             await this._startMediaRecorderExport();
         },
 
@@ -3090,7 +3166,7 @@
             const canvasStream = APP_STATE.exportCanvas.captureStream(fps);
             if (!isSilentExport) {
                 const audioStream = audio.getAudioStream();
-                const audioTracks = audioStream.getAudioTracks();
+                const audioTracks = audioStream ? audioStream.getAudioTracks() : [];
                 if (audioTracks.length > 0) {
                     canvasStream.addTrack(audioTracks[0]);
                 }
@@ -3194,6 +3270,7 @@
             const requestedFps = parseInt(document.getElementById('export-fps').value, 10) || 60;
             const modeSelect = document.getElementById('export-mode').value;
             const isSilentExport = Boolean(document.getElementById('export-silent') && document.getElementById('export-silent').checked);
+            const loopMode = this._loopRequested();
 
             if (modeSelect !== 'current') {
                 setMode(parseInt(modeSelect, 10));
@@ -3247,11 +3324,26 @@
                 clipDuration = Math.min(availOutputDur, parseInt(durationSetting, 10));
             }
             if (clipDuration <= 0.05) throw new Error('Nothing to export from current position');
-            const sourceSpan = Math.min(availSourceDur, clipDuration * playbackSpeed);
 
-            // Optional ending CTA appended after the clip
+            // Seamless loop (v12.8.0): render a short tail past the clip end, then crossfade that
+            // tail into the clip's opening, so the last frame flows straight into the first.
+            let loopXf = 0;
+            if (loopMode) {
+                loopXf = Math.min(1.0, clipDuration * 0.25);
+                if (clipDuration + loopXf > availOutputDur) {
+                    clipDuration = Math.max(0.5, Math.min(clipDuration, availOutputDur - loopXf));
+                    loopXf = Math.max(0, Math.min(loopXf, availOutputDur - clipDuration));
+                }
+                if (loopXf < 0.15) {
+                    loopXf = 0;
+                    UI.showToast('Clip reaches the end of the track: exporting without the loop crossfade', 'warning');
+                }
+            }
+            const sourceSpan = Math.min(availSourceDur, (clipDuration + loopXf) * playbackSpeed);
+
+            // Optional ending CTA appended after the clip (not with a seamless loop)
             let outroBuffer = null;
-            if (!isSilentExport && CONFIG.exportOutro) {
+            if (!isSilentExport && CONFIG.exportOutro && !loopXf) {
                 this._setStatus('Loading ending…', 1);
                 try { outroBuffer = await loadOutroAudio(); }
                 catch (e) { console.warn('Outro audio unavailable:', e); UI.showToast('Ending CTA unavailable — exporting without it', 'warning'); }
@@ -3297,7 +3389,7 @@
             try {
                 const offlineCtx = new OfflineAudioContext(
                     numChannels,
-                    Math.max(1, Math.ceil(totalDur * renderSampleRate)),
+                    Math.max(1, Math.ceil((totalDur + loopXf) * renderSampleRate)),
                     renderSampleRate
                 );
                 const offlineSrc = offlineCtx.createBufferSource();
@@ -3328,8 +3420,9 @@
                 offMasterGain.gain.setValueAtTime(1.0, 0);
 
                 // Smooth export fade-in & fade-out (eliminates abrupt digital clicks)
-                const fadeIn = Math.max(0, Math.min(clipDuration * 0.45, Number(CONFIG.audioFadeIn) || 0));
-                const fadeOut = Math.max(0, Math.min(clipDuration * 0.45, Number(CONFIG.audioFadeOut) || (outroBuffer ? 1.2 : 0)));
+                // (a seamless loop crossfades its own seam instead)
+                const fadeIn = loopXf ? 0 : Math.max(0, Math.min(clipDuration * 0.45, Number(CONFIG.audioFadeIn) || 0));
+                const fadeOut = loopXf ? 0 : Math.max(0, Math.min(clipDuration * 0.45, Number(CONFIG.audioFadeOut) || (outroBuffer ? 1.2 : 0)));
                 if (fadeIn > 0.02) {
                     offMasterGain.gain.setValueAtTime(0.0001, 0);
                     offMasterGain.gain.linearRampToValueAtTime(1.0, fadeIn);
@@ -3378,14 +3471,19 @@
             }
 
             const sampleRate = audioBuffer.sampleRate;
+            // The visuals react to the raw render (which includes the loop tail); the encoded
+            // soundtrack is the crossfaded loop when one was requested.
+            const analysisBuffer = audioBuffer;
+            if (loopXf > 0) audioBuffer = this._crossfadeLoopAudio(audioBuffer, clipDuration, loopXf);
             const totalSamples = audioBuffer.length;
-            const monoPcm = new Float32Array(totalSamples);
+            const monoLen = analysisBuffer.length;
+            const monoPcm = new Float32Array(monoLen);
             if (numChannels === 1) {
-                monoPcm.set(audioBuffer.getChannelData(0));
+                monoPcm.set(analysisBuffer.getChannelData(0));
             } else {
-                const ch0 = audioBuffer.getChannelData(0);
-                const ch1 = audioBuffer.getChannelData(1);
-                for (let s = 0; s < totalSamples; s++) {
+                const ch0 = analysisBuffer.getChannelData(0);
+                const ch1 = analysisBuffer.getChannelData(1);
+                for (let s = 0; s < monoLen; s++) {
                     monoPcm[s] = (ch0[s] + ch1[s]) * 0.5;
                 }
             }
@@ -3436,17 +3534,33 @@
             const renderCtx = renderCanvas.getContext('2d', { alpha: false, willReadFrequently: false });
 
             // Preserve neon glow while capping maximum blur radius for fast hardware-friendly frame rasterization
-            try {
-                const protoDesc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
-                if (protoDesc && protoDesc.set && protoDesc.get) {
-                    const maxBlur = Math.max(width, height) > 2000 ? 18 : 26;
-                    Object.defineProperty(renderCtx, 'shadowBlur', {
-                        get() { return protoDesc.get.call(this); },
-                        set(v) { protoDesc.set.call(this, Math.min(Number(v) || 0, maxBlur)); },
-                        configurable: true
-                    });
-                }
-            } catch (e) {}
+            const capShadowBlur = (c2d) => {
+                try {
+                    const protoDesc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+                    if (protoDesc && protoDesc.set && protoDesc.get) {
+                        const maxBlur = Math.max(width, height) > 2000 ? 18 : 26;
+                        Object.defineProperty(c2d, 'shadowBlur', {
+                            get() { return protoDesc.get.call(this); },
+                            set(v) { protoDesc.set.call(this, Math.min(Number(v) || 0, maxBlur)); },
+                            configurable: true
+                        });
+                    }
+                } catch (e) {}
+            };
+            capShadowBlur(renderCtx);
+
+            // Seamless loop: the "future" tail renders on its own canvas (own motion trails),
+            // and the crossfaded frame is composed on a third canvas so neither history is touched.
+            let loopCanvas = null, loopCtx = null, mixCanvas = null, mixCtx = null;
+            if (loopXf > 0) {
+                loopCanvas = document.createElement('canvas');
+                loopCanvas.width = width; loopCanvas.height = height;
+                loopCtx = loopCanvas.getContext('2d', { alpha: false });
+                capShadowBlur(loopCtx);
+                mixCanvas = document.createElement('canvas');
+                mixCanvas.width = width; mixCanvas.height = height;
+                mixCtx = mixCanvas.getContext('2d', { alpha: false });
+            }
 
             APP_STATE.exportCanvas = renderCanvas;
             APP_STATE.exportCtx = renderCtx;
@@ -3458,6 +3572,9 @@
             // Normalize FFT smoothing for export FPS so 30fps mobile exports react identically to 60fps preview
             const effectiveSmoothing = Math.pow(Math.max(0, Math.min(0.99, CONFIG.smoothing)), 60 / fps);
             const halfFft = exportFftSize >> 1;
+            const fftLoop = loopXf > 0 ? this._createFastFftAnalyzer(exportFftSize) : null;
+            const freqLoop = loopXf > 0 ? new Uint8Array(exportFftSize >> 1) : null;
+            const waveLoop = loopXf > 0 ? new Uint8Array(exportFftSize) : null;
             const keyFrameInterval = Math.max(1, fps * 2);
 
             const startWall = performance.now();
@@ -3516,11 +3633,27 @@
                 setTimeout(done, 150);
             });
 
+            // Renders the loop tail at output time tOut (>= clipDuration) onto its own canvas
+            const renderLoopTail = async (tOut) => {
+                const absT = startTime + tOut * playbackSpeed;
+                if (bgVideoSnap) await stepBgVideo(absT);
+                fftLoop.extractFrame(monoPcm, Math.max(0, Math.floor(tOut * sampleRate) - halfFft), effectiveSmoothing, freqLoop, waveLoop);
+                APP_STATE.exportTime = absT;
+                this.renderFrame(loopCtx, width, height, { freq: freqLoop, wave: waveLoop }, false, Math.min(1, absT / Math.max(0.01, decoded.duration)));
+            };
+
             try {
+                if (loopXf > 0) {
+                    // Warm up the tail canvas's motion trails with the frames just before the seam
+                    const warm = Math.min(12, clipFrames - 1);
+                    for (let k = warm; k >= 1; k--) await renderLoopTail(clipDuration - k / fps);
+                }
                 for (let i = 0; i < totalFrames; i++) {
                     if (this._cancelFast || encodeError) break;
 
                     const tFrame = i / fps;
+                    const inLoopXf = loopXf > 0 && tFrame < loopXf;
+                    if (inLoopXf) await renderLoopTail(clipDuration + tFrame);
                     const inOutro = i >= clipFrames && outroDur > 0;
                     const absTime = inOutro
                         ? startTime + clipDuration * playbackSpeed + (tFrame - clipDuration)
@@ -3538,9 +3671,21 @@
                     const isBeat = BeatDetector.update(freqArr);
                     this.renderFrame(renderCtx, width, height, { freq: freqArr, wave: waveArr }, isBeat, Math.min(1, absTime / Math.max(0.01, decoded.duration)));
 
+                    let frameSource = renderCanvas;
+                    if (inLoopXf) {
+                        // present clip fades in over the tail (equal-power, like the audio)
+                        const g = tFrame / loopXf;
+                        mixCtx.globalAlpha = 1;
+                        mixCtx.drawImage(loopCanvas, 0, 0);
+                        mixCtx.globalAlpha = Math.sin(g * Math.PI / 2);
+                        mixCtx.drawImage(renderCanvas, 0, 0);
+                        mixCtx.globalAlpha = 1;
+                        frameSource = mixCanvas;
+                    }
+
                     const frameTs = Math.round((i * 1_000_000) / fps);
                     const nextTs = Math.round(((i + 1) * 1_000_000) / fps);
-                    const vf = new VideoFrame(renderCanvas, {
+                    const vf = new VideoFrame(frameSource, {
                         timestamp: frameTs,
                         duration: Math.max(1, nextTs - frameTs)
                     });
@@ -3664,9 +3809,34 @@
 
             const totalElapsed = (performance.now() - startWall) / 1000;
             const speedX = totalDur / Math.max(0.001, totalElapsed);
-            const summaryText = `✅ ${ext.toUpperCase()} Rendered${outroDur ? ' + ending' : ''} (${summary}) in ${totalElapsed.toFixed(1)}s (${speedX.toFixed(1)}× speed) • ${width}×${height}`;
+            const summaryText = `✅ ${ext.toUpperCase()} Rendered${outroDur ? ' + ending' : ''}${loopXf ? ' • seamless loop' : ''} (${summary}) in ${totalElapsed.toFixed(1)}s (${speedX.toFixed(1)}× speed) • ${width}×${height}`;
 
             this._presentAdUnlockGate(url, filename, summaryText);
+        },
+
+        _loopRequested() {
+            const el = document.getElementById('export-loop');
+            return Boolean(el && el.checked);
+        },
+
+        // Equal-power crossfade of the rendered tail [clipDur, clipDur + xf) into the opening
+        // [0, xf): the returned buffer is exactly clipDur long and loops without a click.
+        _crossfadeLoopAudio(src, clipDur, xf) {
+            const sr = src.sampleRate;
+            const outLen = Math.max(1, Math.min(src.length, Math.round(clipDur * sr)));
+            const xfLen = Math.max(0, Math.min(Math.round(xf * sr), src.length - outLen, outLen));
+            const out = new AudioBuffer({ length: outLen, numberOfChannels: src.numberOfChannels, sampleRate: sr });
+            for (let c = 0; c < src.numberOfChannels; c++) {
+                const a = src.getChannelData(c);
+                const o = new Float32Array(outLen);
+                o.set(a.subarray(0, outLen));
+                for (let i = 0; i < xfLen; i++) {
+                    const g = i / xfLen;
+                    o[i] = a[i] * Math.sin(g * Math.PI / 2) + a[outLen + i] * Math.cos(g * Math.PI / 2);
+                }
+                out.copyToChannel(o, c);
+            }
+            return out;
         },
 
         _restoreBgVideo(bgVideoSnap) {
@@ -3789,6 +3959,7 @@
         },
 
         finishRecording() {
+            if (audio && audio.releaseAudioStream) audio.releaseAudioStream();
             if (this._cancelledMediaRecorder) {
                 this._cancelledMediaRecorder = false;
                 APP_STATE.exportCanvas = null;
@@ -4289,7 +4460,8 @@
         resize() {
             const oldW = this.width || window.innerWidth;
             const oldH = this.height || window.innerHeight;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            // Lite preview renders fewer pixels on high-density phone screens (exports are unaffected)
+            const dpr = Math.min(window.devicePixelRatio || 1, LitePreview.on ? 1.25 : 2);
             this.width = window.innerWidth;
             this.height = window.innerHeight;
             this.canvas.width = Math.round(this.width * dpr);
@@ -4672,8 +4844,23 @@
 
         loop() {
             requestAnimationFrame(() => this.loop());
+            this._frame(performance.now(), false);
+        }
 
-            const now = performance.now();
+        // One frame immediately (used at startup before the loop begins)
+        renderStill() {
+            this._frame(performance.now(), true);
+        }
+
+        _frame(now, force) {
+            // Lite preview (and any paused preview) runs at 30 fps; recording/export never throttles
+            if (!force && !APP_STATE.isRecording) {
+                const cap = (LitePreview.on || !APP_STATE.isPlaying) ? 30 : 0;
+                if (cap) {
+                    if (now - (this._lastDraw || 0) < 1000 / cap - 4) return;
+                    this._lastDraw = now;
+                }
+            }
             const delta = now - APP_STATE.lastTime;
             APP_STATE.frames++;
 
@@ -5808,6 +5995,9 @@
                     case 'KeyC':
                         document.getElementById('btn-screenshot').click();
                         break;
+                    case 'KeyB':
+                        if (!e.ctrlKey && !e.metaKey) CreatorTools.openThumbnail();
+                        break;
                     case 'KeyR':
                         this.randomizeVisual();
                         break;
@@ -5845,6 +6035,7 @@
                         this.closeModeSelector();
                         if (this.els.templatesModal) this.els.templatesModal.classList.remove('open');
                         this.els.shareModal.classList.remove('open');
+                        CreatorTools.closeThumbnail();
                         this.els.shortcutsModal.classList.remove('open');
                         const onboard = document.getElementById('studio-onboarding');
                         if (onboard) onboard.classList.add('hidden-card');
@@ -6607,6 +6798,439 @@
     };
 
     // ============================================
+    // CREATOR TOOLS (v12.8.0): Thumbnail Maker + Auto Shorts
+    // Thumbnails are rendered by the export renderer at full resolution (not a screenshot
+    // of the screen), so they look exactly like the exported video.
+    // ============================================
+    const CreatorTools = {
+        _frame: null,
+        _busy: false,
+        _sizeTouched: false,
+
+        init() {
+            const $ = (id) => document.getElementById(id);
+            this.modal = $('thumb-modal');
+            this.canvas = $('thumb-canvas');
+            const as = $('btn-export-autoshort');
+            if (as) as.addEventListener('click', () => this.autoShorts());
+            if (!this.modal || !this.canvas) return;
+            const tb = $('btn-thumbnail');
+            if (tb) tb.addEventListener('click', () => this.openThumbnail());
+            const rt = $('btn-ready-thumbnail');
+            if (rt) rt.addEventListener('click', () => this.openThumbnail());
+            $('btn-close-thumb').addEventListener('click', () => this.closeThumbnail());
+            this.modal.addEventListener('click', (e) => { if (e.target === this.modal) this.closeThumbnail(); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && this.modal.classList.contains('open')) this.closeThumbnail();
+            });
+            $('btn-thumb-capture').addEventListener('click', () => this.capture());
+            $('btn-thumb-download').addEventListener('click', () => this.download());
+            ['thumb-text', 'thumb-sub'].forEach((id) => $(id).addEventListener('input', () => this.compose()));
+            ['thumb-style', 'thumb-pop'].forEach((id) => $(id).addEventListener('change', () => this.compose()));
+            $('thumb-size').addEventListener('change', () => { this._sizeTouched = true; this.capture(); });
+            $('thumb-hide-overlays').addEventListener('change', () => this.capture());
+        },
+
+        // ---------------------------------------------------------------- thumbnail maker
+        openThumbnail() {
+            if (!this.modal) return;
+            const $ = (id) => document.getElementById(id);
+            const t = $('thumb-text'), s = $('thumb-sub');
+            if (!t.value) t.value = (CONFIG.overlayTitle || APP_STATE.trackTitleLabel || '').replace(/\.[a-z0-9]{2,4}$/i, '').slice(0, 48);
+            if (!s.value) s.value = (CONFIG.overlayArtist || ((Number(APP_STATE.playbackSpeed) || 1) < 0.97 ? 'slowed + reverb' : '')).slice(0, 48);
+            if (!this._sizeTouched) {
+                $('thumb-size').value = CONFIG.aspectRatio === '9:16' ? '1080x1920' : CONFIG.aspectRatio === '1:1' ? '1080x1080' : '1280x720';
+            }
+            this.modal.classList.add('open');
+            this.capture();
+        },
+
+        closeThumbnail() {
+            if (this.modal) this.modal.classList.remove('open');
+        },
+
+        async _getDecoded() {
+            const src = audio && audio.audioElement && audio.audioElement.src;
+            if (!src || !audio.hasAudio()) return null;
+            if (APP_STATE.decodedAudioBuffer && APP_STATE.decodedAudioSrc === src) return APP_STATE.decodedAudioBuffer;
+            try {
+                const buf = await (await fetch(src)).arrayBuffer();
+                const d = await audio.ctx.decodeAudioData(buf);
+                APP_STATE.decodedAudioBuffer = d;
+                APP_STATE.decodedAudioSrc = src;
+                return d;
+            } catch (e) {
+                return null;
+            }
+        },
+
+        async _renderFrame(W, H, hideOverlays) {
+            const out = document.createElement('canvas');
+            out.width = W; out.height = H;
+            const ctx = out.getContext('2d', { alpha: false });
+            const aspect = W === H ? '1:1' : (W > H ? '16:9' : '9:16');
+
+            // ~1 s of audio before the playhead feeds the spectrum, so bars / rings show real energy
+            const decoded = await this._getDecoded();
+            const tNow = audio && audio.hasAudio() ? (audio.getCurrentTime() || 0) : 0;
+            const dur = decoded ? decoded.duration : (audio && audio.getDuration ? audio.getDuration() || 0 : 0);
+            let mono = null, sr = 48000, winStart = 0;
+            if (decoded) {
+                sr = decoded.sampleRate;
+                winStart = Math.max(0, tNow - 1.2);
+                const a = Math.floor(winStart * sr);
+                const b = Math.min(decoded.length, Math.ceil((tNow + 0.05) * sr));
+                const len = Math.max(1, b - a);
+                mono = new Float32Array(len + 1024);
+                const chs = Math.min(2, decoded.numberOfChannels);
+                for (let c = 0; c < chs; c++) {
+                    const d = decoded.getChannelData(c);
+                    for (let i = 0; i < len; i++) mono[i] += d[a + i] / chs;
+                }
+            }
+            const fonts = [preloadLyricFont()];
+            if (document.fonts && document.fonts.load) {
+                ["100px 'Anton'", "100px 'Bebas Neue'", "italic 600 100px 'Cormorant Garamond'", "800 100px 'Plus Jakarta Sans'", "600 40px 'JetBrains Mono'"]
+                    .forEach((f) => fonts.push(document.fonts.load(f).catch(() => {})));
+            }
+            await Promise.race([Promise.all(fonts), new Promise((r) => setTimeout(r, 2000))]);
+
+            // One synchronous burst (nothing else can draw in between), with every bit of
+            // shared state saved and restored so the live preview is untouched.
+            const saved = Exporter._saveAndResetVizState();
+            const keep = {
+                aspect: CONFIG.aspectRatio, ec: APP_STATE.exportCanvas, ex: APP_STATE.exportCtx, et: APP_STATE.exportTime,
+                t: CONFIG.overlayTitle, a: CONFIG.overlayArtist, p: CONFIG.fxPlayerCard, l: CONFIG.lyricStyle,
+                c: CONFIG.ctaEnabled, pb: CONFIG.fxProgressBar, wm: CONFIG.watermark
+            };
+            try {
+                CONFIG.aspectRatio = aspect;
+                APP_STATE.exportCanvas = out;
+                APP_STATE.exportCtx = ctx;
+                CONFIG.fxProgressBar = false;
+                CONFIG.watermark = false;
+                if (hideOverlays) {
+                    CONFIG.overlayTitle = ''; CONFIG.overlayArtist = ''; CONFIG.fxPlayerCard = false;
+                    CONFIG.lyricStyle = 'off'; CONFIG.ctaEnabled = false;
+                }
+                const fft = Exporter._createFastFftAnalyzer(1024);
+                const freq = new Uint8Array(512), wave = new Uint8Array(1024);
+                const sm = Math.max(0, Math.min(0.99, CONFIG.smoothing));
+                const N = 36;   // warm-up frames build the motion trails a real video frame has
+                for (let k = N - 1; k >= 0; k--) {
+                    const tk = Math.max(0, tNow - k / 60);
+                    if (mono) fft.extractFrame(mono, Math.max(0, Math.floor((tk - winStart) * sr) - 512), sm, freq, wave);
+                    APP_STATE.exportTime = tk;
+                    const isBeat = BeatDetector.update(freq);
+                    Exporter.renderFrame(ctx, W, H, { freq, wave }, isBeat, dur ? Math.min(1, tk / dur) : 0);
+                }
+            } finally {
+                CONFIG.aspectRatio = keep.aspect;
+                APP_STATE.exportCanvas = keep.ec;
+                APP_STATE.exportCtx = keep.ex;
+                APP_STATE.exportTime = keep.et;
+                CONFIG.overlayTitle = keep.t; CONFIG.overlayArtist = keep.a; CONFIG.fxPlayerCard = keep.p;
+                CONFIG.lyricStyle = keep.l; CONFIG.ctaEnabled = keep.c; CONFIG.fxProgressBar = keep.pb; CONFIG.watermark = keep.wm;
+                Exporter._restoreVizState(saved);
+            }
+            return out;
+        },
+
+        async capture() {
+            if (this._busy || !this.canvas) return;
+            this._busy = true;
+            const busy = document.getElementById('thumb-busy');
+            if (busy) busy.classList.remove('hidden');
+            try {
+                const [W, H] = document.getElementById('thumb-size').value.split('x').map(Number);
+                const hide = document.getElementById('thumb-hide-overlays').checked;
+                this._frame = await this._renderFrame(W, H, hide);
+                this.compose();
+            } catch (e) {
+                console.warn('Thumbnail capture failed:', e);
+                UI.showToast('Could not capture this frame. Try again.', 'error');
+            } finally {
+                this._busy = false;
+                if (busy) busy.classList.add('hidden');
+            }
+        },
+
+        // Splits text into at most `maxLines` lines that fit `maxW` at the largest size <= startPx
+        _fitLines(ctx, text, fontFn, maxW, startPx, minPx, maxLines) {
+            const words = text.split(/\s+/).filter(Boolean);
+            for (let px = startPx; px >= minPx; px -= Math.max(2, Math.round(px * 0.06))) {
+                ctx.font = fontFn(px);
+                const lines = [];
+                let cur = '';
+                let ok = true;
+                for (const w of words) {
+                    const test = cur ? cur + ' ' + w : w;
+                    if (ctx.measureText(test).width <= maxW) cur = test;
+                    else if (!cur) { ok = false; break; }
+                    else { lines.push(cur); cur = w; }
+                }
+                if (cur) lines.push(cur);
+                if (ok && lines.length <= maxLines) return { px, lines };
+            }
+            ctx.font = fontFn(minPx);
+            return { px: minPx, lines: [text] };
+        },
+
+        compose() {
+            const fr = this._frame;
+            if (!fr || !this.canvas) return;
+            const W = fr.width, H = fr.height;
+            const c = this.canvas;
+            if (c.width !== W) c.width = W;
+            if (c.height !== H) c.height = H;
+            const ctx = c.getContext('2d');
+            const style = document.getElementById('thumb-style').value;
+            const pop = document.getElementById('thumb-pop').checked;
+            const title = (document.getElementById('thumb-text').value || '').trim();
+            const sub = (document.getElementById('thumb-sub').value || '').trim();
+            const u = Math.min(W, H) / 720;
+            const vertical = H > W;
+            const pal = (typeof viz !== 'undefined' && viz) ? viz.palette : ['#a855f7', '#00f5d4'];
+
+            ctx.save();
+            ctx.clearRect(0, 0, W, H);
+            if (pop && 'filter' in ctx) ctx.filter = 'saturate(1.3) contrast(1.12) brightness(1.06)';
+            ctx.drawImage(fr, 0, 0);
+            ctx.restore();
+
+            // vignette pulls the eye to the centre and gives text something dark to sit on
+            const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
+            vg.addColorStop(0, 'rgba(0,0,0,0)');
+            vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+            ctx.fillStyle = vg;
+            ctx.fillRect(0, 0, W, H);
+
+            if (style === 'clean' || (!title && !sub)) return;
+            const setSpacing = (v) => { if ('letterSpacing' in ctx) ctx.letterSpacing = v; };
+
+            if (style === 'bold') {
+                // dark side / bottom gradient behind big high-contrast text
+                const g = vertical ? ctx.createLinearGradient(0, H * 0.45, 0, H) : ctx.createLinearGradient(0, 0, W * 0.75, 0);
+                g.addColorStop(0, vertical ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0.72)');
+                g.addColorStop(1, vertical ? 'rgba(0,0,0,0.78)' : 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, W, H);
+                const x = vertical ? W / 2 : W * 0.06;
+                const maxW = vertical ? W * 0.86 : W * 0.6;
+                ctx.textAlign = vertical ? 'center' : 'left';
+                ctx.textBaseline = 'alphabetic';
+                setSpacing('0px');
+                const fit = this._fitLines(ctx, title.toUpperCase(), (px) => `${px}px 'Anton', 'Bebas Neue', Impact, sans-serif`, maxW, Math.round(170 * u), Math.round(52 * u), 3);
+                const lh = fit.px * 1.02;
+                const subPx = Math.round(44 * u);
+                const block = fit.lines.length * lh + (sub ? subPx * 1.9 : 0);
+                let y = vertical ? H * 0.64 - block / 2 + fit.px : H / 2 - block / 2 + fit.px * 0.92;
+                ctx.lineJoin = 'round';
+                fit.lines.forEach((line) => {
+                    ctx.font = `${fit.px}px 'Anton', 'Bebas Neue', Impact, sans-serif`;
+                    ctx.lineWidth = Math.max(4, fit.px * 0.12);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.92)';
+                    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 18 * u; ctx.shadowOffsetY = 6 * u;
+                    ctx.strokeText(line, x, y);
+                    ctx.shadowColor = 'transparent';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(line, x, y);
+                    y += lh;
+                });
+                if (sub) {
+                    ctx.font = `800 ${subPx}px 'Plus Jakarta Sans', 'Inter', sans-serif`;
+                    const tw = ctx.measureText(sub.toUpperCase()).width;
+                    const padX = subPx * 0.45, bh = subPx * 1.45;
+                    const bx = vertical ? x - tw / 2 - padX : x;
+                    const by = y - fit.px * 0.62;
+                    ctx.fillStyle = '#ffd400';
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(bx, by, tw + padX * 2, bh, bh * 0.22); else ctx.rect(bx, by, tw + padX * 2, bh);
+                    ctx.fill();
+                    ctx.fillStyle = '#0a0a0a';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(sub.toUpperCase(), vertical ? x : bx + padX, by + bh / 2 + subPx * 0.04);
+                }
+            } else if (style === 'cinematic') {
+                if (!vertical) {
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(0, 0, W, H * 0.09);
+                    ctx.fillRect(0, H * 0.91, W, H * 0.09);
+                }
+                const g = ctx.createLinearGradient(0, H * 0.4, 0, H);
+                g.addColorStop(0, 'rgba(0,0,0,0)');
+                g.addColorStop(1, 'rgba(0,0,0,0.6)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, W, H);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'alphabetic';
+                setSpacing('0px');
+                const fit = this._fitLines(ctx, title.toLowerCase(), (px) => `italic 600 ${px}px 'Cormorant Garamond', 'Playfair Display', Georgia, serif`, W * 0.84, Math.round(120 * u), Math.round(40 * u), 2);
+                const lh = fit.px * 1.05;
+                let y = (vertical ? H * 0.7 : H * 0.72) - (fit.lines.length - 1) * lh;
+                ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 24 * u;
+                ctx.fillStyle = '#f8f5ef';
+                fit.lines.forEach((line) => { ctx.font = `italic 600 ${fit.px}px 'Cormorant Garamond', 'Playfair Display', Georgia, serif`; ctx.fillText(line, W / 2, y); y += lh; });
+                if (sub) {
+                    ctx.font = `500 ${Math.round(26 * u)}px 'Inter', sans-serif`;
+                    setSpacing(`${Math.round(8 * u)}px`);
+                    ctx.fillStyle = 'rgba(248,245,239,0.85)';
+                    ctx.fillText(sub.toUpperCase(), W / 2, y - lh + fit.px * 0.62 + 34 * u);
+                    setSpacing('0px');
+                }
+                ctx.shadowColor = 'transparent';
+            } else if (style === 'neon') {
+                const rg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.5);
+                rg.addColorStop(0, 'rgba(0,0,0,0.45)');
+                rg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = rg;
+                ctx.fillRect(0, 0, W, H);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                setSpacing(`${Math.round(3 * u)}px`);
+                const fit = this._fitLines(ctx, title.toUpperCase(), (px) => `${px}px 'Bebas Neue', 'Anton', Impact, sans-serif`, W * 0.86, Math.round(190 * u), Math.round(56 * u), 2);
+                const lh = fit.px * 0.98;
+                let y = H / 2 - ((fit.lines.length - 1) * lh) / 2 - (sub ? 26 * u : 0);
+                const glow = pal[0] || '#a855f7';
+                fit.lines.forEach((line) => {
+                    ctx.font = `${fit.px}px 'Bebas Neue', 'Anton', Impact, sans-serif`;
+                    ctx.shadowColor = glow;
+                    for (const b of [42, 20, 8]) { ctx.shadowBlur = b * u; ctx.fillStyle = '#ffffff'; ctx.fillText(line, W / 2, y); }
+                    y += lh;
+                });
+                ctx.shadowColor = 'transparent';
+                if (sub) {
+                    ctx.font = `600 ${Math.round(30 * u)}px 'JetBrains Mono', monospace`;
+                    setSpacing(`${Math.round(6 * u)}px`);
+                    ctx.fillStyle = pal[1] || '#00f5d4';
+                    ctx.fillText(sub.toUpperCase(), W / 2, y - lh / 2 + 44 * u);
+                }
+                setSpacing('0px');
+            }
+        },
+
+        async download() {
+            if (!this._frame) { await this.capture(); if (!this._frame) return; }
+            this.compose();
+            const c = this.canvas;
+            const toBlob = (q) => new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+            let q = 0.92;
+            let blob = await toBlob(q);
+            while (blob && blob.size > 1.9 * 1024 * 1024 && q > 0.6) {   // YouTube's thumbnail limit is 2 MB
+                q -= 0.08;
+                blob = await toBlob(q);
+            }
+            if (!blob) { UI.showToast('Could not save the thumbnail', 'error'); return; }
+            const title = (document.getElementById('thumb-text').value || 'thumbnail').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'thumbnail';
+            const a = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            a.href = url;
+            a.download = `waveforge_thumbnail_${title}_${c.width}x${c.height}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            UI.showToast(`🖼️ Thumbnail saved (${c.width}×${c.height}, ${Math.round(blob.size / 1024)} KB)`, 'success');
+        },
+
+        // ---------------------------------------------------------------- auto shorts
+        // Finds the window with the most energy, rewarding a drop / chorus that lands in the
+        // first third (a fast hook), and avoiding windows that start in silence.
+        findBestClip(lenOut) {
+            const speed = Math.max(0.5, Math.min(2, Number(APP_STATE.playbackSpeed) || 1));
+            const total = audio.getDuration() || 0;
+            const lenSrc = lenOut * speed;
+            if (!total) return null;
+            if (total <= lenSrc + 0.5) return { start: 0, reason: 'the whole song fits' };
+
+            const r = APP_STATE.songAI;
+            let tl = null, step = 0.25;
+            if (r && r.timeline && r.timeline.energy && r.timeline.energy.length > 4) {
+                tl = r.timeline.energy;
+                step = r.timeline.step || 0.25;
+            } else if (PredictiveChoreographer.energy && PredictiveChoreographer.energy.length > 4) {
+                const src = PredictiveChoreographer.energy, every = Math.max(1, Math.round(PredictiveChoreographer.fps * step));
+                tl = [];
+                for (let i = 0; i < src.length; i += every) tl.push(src[i]);
+            }
+            const hooks = [];
+            if (r && Array.isArray(r.sections)) r.sections.forEach((s) => { if (['drop', 'chorus', 'peak'].includes(s.type)) hooks.push({ t: s.start, type: s.type === 'drop' ? 'drop' : 'chorus' }); });
+            (APP_STATE.predDrops || []).forEach((d) => hooks.push({ t: d, type: 'drop' }));
+
+            if (!tl) {
+                const h = hooks.slice().sort((a, b) => a.t - b.t)[0];
+                if (h) return { start: Math.max(0, Math.min(total - lenSrc, h.t - 1.5)), reason: `starts just before the first ${h.type}` };
+                return { start: Math.max(0, Math.min(total - lenSrc, total * 0.3)), reason: 'estimated (song analysis is still running)' };
+            }
+
+            const n = tl.length;
+            const pre = new Float64Array(n + 1);
+            for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + (Number(tl[i]) || 0);
+            const winN = Math.max(1, Math.round(lenSrc / step));
+            const firstN = Math.max(1, Math.round(1 / step));
+            let best = null;
+            for (let i = 0; i + winN <= n; i++) {
+                const start = i * step;
+                if (start + lenSrc > total) break;
+                const mean = (pre[i + winN] - pre[i]) / winN;
+                let bonus = 0, hook = null;
+                for (const h of hooks) {
+                    const rel = h.t - start;
+                    if (rel >= 0.4 && rel <= lenSrc * 0.35) {
+                        const b = h.type === 'drop' ? 0.14 : 0.11;
+                        if (b > bonus) { bonus = b; hook = { type: h.type, rel, t: h.t }; }
+                    }
+                }
+                const firstMean = (pre[Math.min(n, i + firstN)] - pre[i]) / firstN;
+                const score = mean + bonus - (firstMean < 0.12 ? 0.08 : 0);
+                if (!best || score > best.score) best = { start, score, hook };
+            }
+            if (!best) return { start: 0, reason: 'from the start' };
+            let start = best.start;
+            // land the hook ~1.2 s in: long enough to feel it coming, short enough to stop the scroll
+            if (best.hook && best.hook.rel > 1.2) start = Math.max(0, Math.min(total - lenSrc, start + best.hook.rel - 1.2));
+            const hookIn = best.hook ? (best.hook.t - start) / speed : 0;   // seconds into the exported clip
+            const reason = best.hook
+                ? (hookIn <= 2 ? `the ${best.hook.type} hits about 1 s in` : `the ${best.hook.type} hits ${Math.round(hookIn)} s in`)
+                : 'the highest-energy part of the song';
+            return { start, reason };
+        },
+
+        autoShorts() {
+            const $ = (id) => document.getElementById(id);
+            if (!audio || !audio.hasAudio()) {
+                UI.showToast('Load a song first, then Auto Shorts finds its best moment', 'info');
+                return;
+            }
+            const durEl = $('export-duration');
+            let len = parseInt(durEl && durEl.value, 10);
+            if (!(len >= 10 && len <= 60)) { len = 30; if (durEl) durEl.value = '30'; }
+            const pick = this.findBestClip(len);
+            if (!pick) { UI.showToast('Could not read this song yet. Try again in a moment.', 'warning'); return; }
+
+            const startEl = $('export-start-time');
+            if (startEl) startEl.value = pick.start.toFixed(1);
+            CONFIG.aspectRatio = '9:16';
+            const expAspect = $('export-aspect');
+            if (expAspect) expAspect.value = '9:16';
+            const sAspect = $('set-aspect');
+            if (sAspect) sAspect.value = '9:16';
+            const silent = $('export-silent');
+            if (silent) silent.checked = false;
+            persistConfig();
+
+            const speed = Number(APP_STATE.playbackSpeed) || 1;
+            const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+            const end = Math.min(audio.getDuration() || 0, pick.start + len * speed);
+            const msg = `🎯 Best ${len}s Short: ${fmt(pick.start)}–${fmt(end)} (${pick.reason}). Vertical 9:16 is set.`;
+            const note = $('autoshort-note');
+            if (note) { note.textContent = msg; note.classList.remove('hidden'); }
+            UI.showToast(`🎯 Best ${len}s found: ${fmt(pick.start)}–${fmt(end)}`, 'success');
+            if (Exporter._refreshEngineNote) Exporter._refreshEngineNote();
+        }
+    };
+
+    // ============================================
     // INITIALIZATION
     // ============================================
 
@@ -6614,21 +7238,43 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         hydrateConfig();
+        LitePreview.init();
 
         try { audio = new AudioEngine(); } catch (e) { console.warn('AudioEngine init deferred:', e); }
         try { viz = new VisualizerEngine(); } catch (e) { console.warn('VisualizerEngine init error:', e); }
 
         UI.init();
         try { Exporter.init(); } catch (e) { console.warn('Exporter init error:', e); }
+        try { CreatorTools.init(); } catch (e) { console.warn('Creator tools init error:', e); }
 
-        if (viz) viz.loop();
+        const liteToggle = document.getElementById('set-lite-preview');
+        const liteState = document.getElementById('lite-preview-state');
+        if (liteToggle) {
+            const syncLite = () => { liteToggle.checked = LitePreview.on; if (liteState) liteState.textContent = LitePreview.label(); };
+            syncLite();
+            liteToggle.addEventListener('change', () => {
+                LitePreview.set(liteToggle.checked);
+                syncLite();
+                UI.showToast(LitePreview.on ? '⚡ Lite preview on: smoother playback, exports stay full quality' : '✨ Full-quality preview on', 'info');
+            });
+        }
+
+        // Draw one frame right away, then start the continuous preview loop once the page
+        // has finished loading, so the visualizer never competes with startup (v12.8.0)
+        if (viz) {
+            try { viz.renderStill(); } catch (e) {}
+            const startLoop = () => { if (!viz._looping) { viz._looping = true; viz.loop(); } };
+            if (document.readyState === 'complete') setTimeout(startLoop, 0);
+            else window.addEventListener('load', () => setTimeout(startLoop, 0), { once: true });
+            setTimeout(startLoop, 4000);   // safety net if a slow resource delays 'load'
+        }
 
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.has('template')) {
             UI.applyTemplate(urlParams.get('template'));
         }
 
-        console.log('%c🧠 WaveForge Studio v12.7.7 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.8.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

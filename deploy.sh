@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================================
-# WaveForge Studio v12.7.7 Emotion Studio — 1-Command GitHub Pages Deploy
+# WaveForge Studio v12.8.0 Emotion Studio — 1-Command GitHub Pages Deploy
 # Usage (inside your cloned WaveForge repo, e.g. GitHub Codespaces):
-#   unzip -o WaveForge-v12.7.7-EmotionStudio.zip && bash deploy.sh
+#   unzip -o WaveForge-v12.8.0-EmotionStudio.zip && bash deploy.sh
 # ============================================================================
 set -euo pipefail
 
-VERSION="v12.7.7"
+VERSION="v12.8.0"
 echo "🎵 Starting WaveForge Studio $VERSION deployment..."
 
 # If the ZIP was extracted into a sub-folder of the repo, copy files up to the repo root
@@ -45,6 +45,9 @@ REQUIRED=(
     Visualizers/tunnel.js Visualizers/aurora.js Visualizers/synthwave.js Visualizers/phonk.js
     assets/audio/demo-track.wav assets/audio/outro-cta.mp3
     assets/img/wave-divider.svg assets/img/eq-bars.svg
+    slowed-reverb-video-maker.html lyric-video-maker.html youtube-music-visualizer.html spotify-canvas-maker.html
+    album-cover-video-maker.html lofi-video-maker.html phonk-edit-maker.html waveform-video-generator.html about.html favicon.ico
+    assets/css/seo.css assets/fonts/inter-latin-400-normal.woff2 assets/fonts/plus-jakarta-sans-latin-700-normal.woff2
 )
 for req in "${REQUIRED[@]}"; do
     if [ ! -f "$req" ]; then

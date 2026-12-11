@@ -1,3 +1,12 @@
+/* Self-hosted UI fonts (v12.8.0, SIL OFL 1.1, see assets/fonts/OFL.txt): no render-blocking third-party font CSS */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/inter-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/space-grotesk-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/space-grotesk-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/space-grotesk-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root {
     --bg: #ffffff;
     --bg-alt: #f8fafc;
@@ -134,7 +143,7 @@ main { max-width: 820px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 1.4rem 1.5rem; margin-bottom: 2.25rem;
 }
-.toc h3 {
+.toc h3, .toc h2.toc-title {
     font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em;
     margin-bottom: 0.9rem; font-weight: 600; color: var(--text-subtle);
 }
@@ -207,3 +216,10 @@ main { max-width: 820px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
 .wf-ad-section:has(.wf-ad-empty) { display: none !important; }
 .wf-ad[hidden] { display: none !important; }
 .wf-ad { margin: 0.5rem auto 1.75rem; max-width: 760px; }
+
+.footer-tools-legal { font-size: 0.86rem; }
+
+/* v12.8.0 accessibility: links inside running text are underlined, not told apart by colour alone */
+main p a, main li a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+main p a:hover, main li a:hover { text-decoration-thickness: 2px; }
+.toc ol li a { text-decoration: none; }

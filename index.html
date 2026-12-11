@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+    <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.7.7';
+            var VER = '12.8.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -26,22 +27,31 @@
         })();
     </script>
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DG4Q2KJ2JD"></script>
+    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.0 speed fix) -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-DG4Q2KJ2JD');
+        (function () {
+            var done = false;
+            function loadGA() {
+                if (done) return; done = true;
+                var s = document.createElement('script');
+                s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-DG4Q2KJ2JD';
+                document.head.appendChild(s);
+            }
+            function later() { ('requestIdleCallback' in window) ? requestIdleCallback(loadGA, { timeout: 2500 }) : setTimeout(loadGA, 1200); }
+            if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { window.addEventListener(t, loadGA, { once: true, passive: true }); });
+        })();
     </script>
 
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-adsense-account" content="ca-pub-3069890543088675">
-    <!-- Google AdSense (Auto ads: in-page only; the studio page is excluded) -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3069890543088675" crossorigin="anonymous"></script>
     <meta name="color-scheme" content="dark light">
 
-    <title>WaveForge — Free Online 4K Music Visualizer for Every Genre</title>
+    <title>WaveForge Studio: Free 4K Music Visualizer &amp; Video Maker</title>
     <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 13 audio-reactive visualizers, 16 emotion &amp; genre templates, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
     <meta name="keywords" content="free music visualizer, online audio visualizer, lo-fi visualizer, hip hop type beat visualizer, edm music visualizer, phonk visualizer, spotify canvas maker, avee player online, 4k mp4 music video maker">
     <meta name="author" content="WaveForge">
@@ -54,7 +64,7 @@
     <meta property="og:title" content="WaveForge — Free 4K Online Music Visualizer for Every Genre">
     <meta property="og:description" content="Turn any song into a 4K music visualizer — Lo-Fi, Hip-Hop, EDM, Indie, Synthwave &amp; Phonk presets, 13 emotion-driven visualizers, and zero-watermark MP4 export.">
     <meta property="og:image" content="https://waveforgestudio.in/assets/img/og-image.png">
-    <meta property="og:site_name" content="WaveForge">
+    <meta property="og:site_name" content="WaveForge Studio">
     <meta property="og:locale" content="en_US">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -66,15 +76,16 @@
     <meta name="twitter:image" content="https://waveforgestudio.in/assets/img/twitter-card.png">
     <meta name="twitter:image:alt" content="WaveForge Studio — free online 4K music visualizer">
 
+    <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <link rel="manifest" href="assets/manifest.json">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <!-- Self-hosted UI fonts (v12.8.0): the two used above the fold are preloaded -->
+    <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 
     <script type="application/ld+json">
 {
@@ -84,7 +95,8 @@
             "@type": "WebSite",
             "@id": "https://waveforgestudio.in/#website",
             "url": "https://waveforgestudio.in/",
-            "name": "WaveForge",
+            "name": "WaveForge Studio",
+            "alternateName": ["WaveForge", "waveforgestudio.in"],
             "inLanguage": "en"
         },
         {
@@ -92,7 +104,7 @@
             "@id": "https://waveforgestudio.in/#org",
             "name": "WaveForge Studio",
             "url": "https://waveforgestudio.in/",
-            "logo": "https://waveforgestudio.in/assets/img/og-image.png",
+            "logo": "https://waveforgestudio.in/assets/img/icon-512.png",
             "sameAs": ["https://www.youtube.com/@WaveForge_Official", "https://github.com/PROGAMERYT-op/WaveForge"]
         },
         {
@@ -107,7 +119,7 @@
             "applicationSubCategory": "Music Visualizer",
             "operatingSystem": "Windows, macOS, Linux, ChromeOS, Android, iOS (modern web browser)",
             "browserRequirements": "Requires JavaScript, Web Audio API and HTML5 Canvas. Fast export uses WebCodecs (Chrome / Edge 94+).",
-            "softwareVersion": "12.7.7",
+            "softwareVersion": "12.8.0",
             "isAccessibleForFree": true,
             "inLanguage": "en",
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
@@ -156,7 +168,7 @@
                     "name": "Does WaveForge have an official YouTube channel?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Yes. The official WaveForge Studio channel is @WaveForge_Official (https://www.youtube.com/@WaveForge_Official), with tutorials, new features and videos made with WaveForge. WaveForge Studio is not affiliated with waveforge.net."
+                        "text": "Yes. The official WaveForge Studio channel is @WaveForge_Official (https://www.youtube.com/@WaveForge_Official), with tutorials, new features and videos made with WaveForge."
                     }
                 },
                 {
@@ -173,9 +185,12 @@
 }
     </script>
 
-    <link rel="stylesheet" href="assets/css/landing.css?v=12.7.7">
+    <link rel="stylesheet" href="assets/css/landing.css?v=12.8.0">
 
-    <link rel="stylesheet" href="assets/css/landing-fx.css?v=12.7.7">
+    <link rel="stylesheet" href="assets/css/landing-fx.css?v=12.8.0">
+    <!-- Google AdSense (Auto ads: in-page only; the studio page is excluded).
+         Deferred and placed after the stylesheets so it never measures an unstyled page (v12.8.0 layout-shift fix). -->
+    <script defer src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3069890543088675" crossorigin="anonymous"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -186,12 +201,12 @@
     <!-- NAVIGATION -->
     <nav class="navbar" aria-label="Primary">
         <div class="nav-inner">
-            <a href="index.html" class="logo" aria-label="WaveForge home">
+            <a href="index.html" class="logo" title="WaveForge home">
                 <span class="logo-mark" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
                 </span>
                 <span class="logo-text">WaveForge</span>
-                <span class="version-chip">12.7</span>
+                <span class="version-chip">12.8</span>
             </a>
 
             <ul class="nav-links">
@@ -199,6 +214,7 @@
                 <li><a href="#features">Capabilities</a></li>
                 <li><a href="#modes">13 Pro Modes</a></li>
                 <li><a href="#compare">Compare</a></li>
+                <li><a href="#tools">Free Tools</a></li>
                 <li><a href="#faq">FAQ</a></li>
             </ul>
 
@@ -223,12 +239,13 @@
 
     <!-- FIXED MOBILE DRAWER + BACKDROP -->
     <div class="mobile-backdrop" id="mobileBackdrop" aria-hidden="true"></div>
-    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <div class="mobile-menu" id="mobileMenu" inert>
         <ul>
             <li><a href="#templates"><span>Genre Presets</span><span>→</span></a></li>
             <li><a href="#features"><span>Capabilities</span><span>→</span></a></li>
             <li><a href="#modes"><span>13 Pro Modes</span><span>→</span></a></li>
             <li><a href="#compare"><span>Compare</span><span>→</span></a></li>
+            <li><a href="#tools"><span>Free Tools</span><span>→</span></a></li>
             <li><a href="#faq"><span>FAQ</span><span>→</span></a></li>
             <li><a href="https://www.youtube.com/@WaveForge_Official" target="_blank" rel="noopener me"><span>▶ Official YouTube</span><span>↗</span></a></li>
         </ul>
@@ -256,7 +273,7 @@
             <div class="container hero-inner">
                 <a href="visualizer.html?template=edge-glow-slowed" class="eyebrow-pill">
                     <span class="fx-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    <span>New — AI Song Director: it hears your whole song and sets up every setting</span>
+                    <span>New in 12.8 — Thumbnail Maker, Auto Shorts &amp; seamless loops</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </a>
 
@@ -317,7 +334,7 @@
                 <div class="grid grid-3">
                     <a href="visualizer.html?template=edge-glow-slowed" class="tpl-landing-card reveal" style="--c:#f9a8d4;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/edge-glow-slowed.webp" alt="Slowed + Reverb Edge Glow visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/edge-glow-slowed.webp" srcset="assets/previews/edge-glow-slowed-400.webp 400w, assets/previews/edge-glow-slowed.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Slowed + Reverb Edge Glow visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/edge-glow-slowed.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">NEW · SLOWED + REVERB EDIT</span>
@@ -331,7 +348,7 @@
 
                     <a href="visualizer.html?template=hardtekk-mage" class="tpl-landing-card reveal" style="--c:#a855f7;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/hardtekk-mage.webp" alt="Hardtekk Purple Mage visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/hardtekk-mage.webp" srcset="assets/previews/hardtekk-mage-400.webp 400w, assets/previews/hardtekk-mage.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Hardtekk Purple Mage visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/hardtekk-mage.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">🔥 EXACT VIDEO MATCH</span>
@@ -345,7 +362,7 @@
 
                     <a href="visualizer.html?template=rainy-sad-piano" class="tpl-landing-card reveal" style="--c:#60a5fa;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/rainy-sad-piano.webp" alt="Rainy Window Sad Piano visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/rainy-sad-piano.webp" srcset="assets/previews/rainy-sad-piano-400.webp 400w, assets/previews/rainy-sad-piano.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Rainy Window Sad Piano visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/rainy-sad-piano.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">SAD &amp; MELANCHOLY</span>
@@ -359,7 +376,7 @@
 
                     <a href="visualizer.html?template=party-club-lasers" class="tpl-landing-card reveal" style="--c:#00f2ff;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/party-club-lasers.webp" alt="High-Bass Party &amp; Club visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/party-club-lasers.webp" srcset="assets/previews/party-club-lasers-400.webp 400w, assets/previews/party-club-lasers.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="High-Bass Party &amp; Club visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/party-club-lasers.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">PARTY &amp; FESTIVAL</span>
@@ -373,7 +390,7 @@
 
                     <a href="visualizer.html?template=cozy-cassette-lofi" class="tpl-landing-card reveal" style="--c:#f59e0b;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/cozy-cassette-lofi.webp" alt="Cozy Cassette Lo-Fi visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/cozy-cassette-lofi.webp" srcset="assets/previews/cozy-cassette-lofi-400.webp 400w, assets/previews/cozy-cassette-lofi.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Cozy Cassette Lo-Fi visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/cozy-cassette-lofi.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">COZY LO-FI TAPE</span>
@@ -387,7 +404,7 @@
 
                     <a href="visualizer.html?template=drift-phonk-crimson" class="tpl-landing-card reveal" style="--c:#ff0055;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/drift-phonk-crimson.webp" alt="Drift Phonk Outrun VHS visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/drift-phonk-crimson.webp" srcset="assets/previews/drift-phonk-crimson-400.webp 400w, assets/previews/drift-phonk-crimson.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Drift Phonk Outrun VHS visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/drift-phonk-crimson.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">🩸 DRIFT PHONK</span>
@@ -401,7 +418,7 @@
 
                     <a href="visualizer.html?template=brazilian-funk" class="tpl-landing-card reveal" style="--c:#00ff88;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/brazilian-funk.webp" alt="Brazilian Funk Hyper-Tunnel visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/brazilian-funk.webp" srcset="assets/previews/brazilian-funk-400.webp 400w, assets/previews/brazilian-funk.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Brazilian Funk Hyper-Tunnel visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/brazilian-funk.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">⚡ BRAZILIAN FUNK</span>
@@ -415,7 +432,7 @@
 
                     <a href="visualizer.html?template=topographic-techno" class="tpl-landing-card reveal" style="--c:#00f2ff;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/topographic-techno.webp" alt="3D Topographic Techno visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/topographic-techno.webp" srcset="assets/previews/topographic-techno-400.webp 400w, assets/previews/topographic-techno.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="3D Topographic Techno visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/topographic-techno.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">🏔️ 3D TERRAIN</span>
@@ -429,7 +446,7 @@
 
                     <a href="visualizer.html?template=aurora-dream-pop" class="tpl-landing-card reveal" style="--c:#38bdf8;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/aurora-dream-pop.webp" alt="Aurora Dream Pop visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/aurora-dream-pop.webp" srcset="assets/previews/aurora-dream-pop-400.webp 400w, assets/previews/aurora-dream-pop.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Aurora Dream Pop visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/aurora-dream-pop.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">DREAM POP &amp; INDIE</span>
@@ -443,7 +460,7 @@
 
                     <a href="visualizer.html?template=midnight-vinyl-lofi" class="tpl-landing-card reveal" style="--c:#fbbf24;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/midnight-vinyl-lofi.webp" alt="Midnight Vinyl Lo-Fi visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/midnight-vinyl-lofi.webp" srcset="assets/previews/midnight-vinyl-lofi-400.webp 400w, assets/previews/midnight-vinyl-lofi.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Midnight Vinyl Lo-Fi visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/midnight-vinyl-lofi.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">💿 VINYL LO-FI</span>
@@ -457,7 +474,7 @@
 
                     <a href="visualizer.html?template=vinyl-pop-single" class="tpl-landing-card reveal" style="--c:#fbbf24;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/vinyl-pop-single.webp" alt="Pop &amp; R&amp;B Vinyl Release visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/vinyl-pop-single.webp" srcset="assets/previews/vinyl-pop-single-400.webp 400w, assets/previews/vinyl-pop-single.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Pop &amp; R&amp;B Vinyl Release visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/vinyl-pop-single.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">POP &amp; R&amp;B SINGLE</span>
@@ -471,7 +488,7 @@
 
                     <a href="visualizer.html?template=sad-lofi-piano" class="tpl-landing-card reveal" style="--c:#60a5fa;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/sad-lofi-piano.webp" alt="Sad Lo-Fi &amp; Piano visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/sad-lofi-piano.webp" srcset="assets/previews/sad-lofi-piano-400.webp 400w, assets/previews/sad-lofi-piano.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Sad Lo-Fi &amp; Piano visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/sad-lofi-piano.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">SAD LO-FI &amp; PIANO</span>
@@ -485,7 +502,7 @@
 
                     <a href="visualizer.html?template=lofi-chill-wave" class="tpl-landing-card reveal" style="--c:#f59e0b;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/lofi-chill-wave.webp" alt="Lo-Fi Chill Waveform visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/lofi-chill-wave.webp" srcset="assets/previews/lofi-chill-wave-400.webp 400w, assets/previews/lofi-chill-wave.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Lo-Fi Chill Waveform visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/lofi-chill-wave.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">LO-FI &amp; CHILL</span>
@@ -499,7 +516,7 @@
 
                     <a href="visualizer.html?template=ambient-constellation" class="tpl-landing-card reveal" style="--c:#38bdf8;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/ambient-constellation.webp" alt="Ambient &amp; Indie Stars visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/ambient-constellation.webp" srcset="assets/previews/ambient-constellation-400.webp 400w, assets/previews/ambient-constellation.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Ambient &amp; Indie Stars visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/ambient-constellation.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">INDIE &amp; AMBIENT</span>
@@ -513,7 +530,7 @@
 
                     <a href="visualizer.html?template=youtube-type-beat" class="tpl-landing-card reveal" style="--c:#6366f1;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/youtube-type-beat.webp" alt="YouTube Type-Beat 16:9 visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/youtube-type-beat.webp" srcset="assets/previews/youtube-type-beat-400.webp 400w, assets/previews/youtube-type-beat.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="YouTube Type-Beat 16:9 visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/youtube-type-beat.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">📺 16:9 YOUTUBE</span>
@@ -527,7 +544,7 @@
 
                     <a href="visualizer.html?template=podcast-clean-studio" class="tpl-landing-card reveal" style="--c:#e4e4e7;">
                         <div class="tlc-visual wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/podcast-clean-studio.webp" alt="Podcast &amp; Spoken Studio visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/podcast-clean-studio.webp" srcset="assets/previews/podcast-clean-studio-400.webp 400w, assets/previews/podcast-clean-studio.webp 640w" sizes="(max-width: 960px) calc(100vw - 32px), 360px" alt="Podcast &amp; Spoken Studio visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/podcast-clean-studio.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                             <span class="tlc-pill">PODCAST &amp; VOICE</span>
@@ -670,7 +687,7 @@
                 <div class="modes-showcase-grid">
                     <a href="visualizer.html?mode=7" class="mode-showcase-card featured reveal" data-category="viral">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/edge-glow-slowed.webp" alt="Edge Glow visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/edge-glow-slowed.webp" srcset="assets/previews/edge-glow-slowed-400.webp 400w, assets/previews/edge-glow-slowed.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Edge Glow visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/edge-glow-slowed.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -681,7 +698,7 @@
                     </a>
                     <a href="visualizer.html?mode=4" class="mode-showcase-card featured reveal" data-category="classic">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/rainy-sad-piano.webp" alt="Rainy Window visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/rainy-sad-piano.webp" srcset="assets/previews/rainy-sad-piano-400.webp 400w, assets/previews/rainy-sad-piano.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Rainy Window visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/rainy-sad-piano.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -692,7 +709,7 @@
                     </a>
                     <a href="visualizer.html?mode=5" class="mode-showcase-card featured reveal" data-category="classic">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/cozy-cassette-lofi.webp" alt="Retro Cassette visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/cozy-cassette-lofi.webp" srcset="assets/previews/cozy-cassette-lofi-400.webp 400w, assets/previews/cozy-cassette-lofi.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Retro Cassette visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/cozy-cassette-lofi.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -703,7 +720,7 @@
                     </a>
                     <a href="visualizer.html?mode=6" class="mode-showcase-card featured reveal" data-category="viral">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/party-club-lasers.webp" alt="Club Laser Stage visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/party-club-lasers.webp" srcset="assets/previews/party-club-lasers-400.webp 400w, assets/previews/party-club-lasers.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Club Laser Stage visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/party-club-lasers.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -714,7 +731,7 @@
                     </a>
                     <a href="visualizer.html?mode=12" class="mode-showcase-card featured reveal" data-category="viral">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/hardtekk-mage.webp" alt="Hardtekk Phonk visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/hardtekk-mage.webp" srcset="assets/previews/hardtekk-mage-400.webp 400w, assets/previews/hardtekk-mage.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Hardtekk Phonk visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/hardtekk-mage.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -725,7 +742,7 @@
                     </a>
                     <a href="visualizer.html?mode=2" class="mode-showcase-card featured reveal" data-category="viral">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/midnight-vinyl-lofi.webp" alt="Vinyl Showcase visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/midnight-vinyl-lofi.webp" srcset="assets/previews/midnight-vinyl-lofi-400.webp 400w, assets/previews/midnight-vinyl-lofi.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Vinyl Showcase visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/midnight-vinyl-lofi.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -736,7 +753,7 @@
                     </a>
                     <a href="visualizer.html?mode=10" class="mode-showcase-card featured reveal" data-category="viral">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/aurora-dream-pop.webp" alt="Aurora Silk visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/aurora-dream-pop.webp" srcset="assets/previews/aurora-dream-pop-400.webp 400w, assets/previews/aurora-dream-pop.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Aurora Silk visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/aurora-dream-pop.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -747,7 +764,7 @@
                     </a>
                     <a href="visualizer.html?mode=9" class="mode-showcase-card featured reveal" data-category="3d">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/brazilian-funk.webp" alt="Cyber Tunnel visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/brazilian-funk.webp" srcset="assets/previews/brazilian-funk-400.webp 400w, assets/previews/brazilian-funk.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Cyber Tunnel visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/brazilian-funk.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -758,7 +775,7 @@
                     </a>
                     <a href="visualizer.html?mode=11" class="mode-showcase-card reveal" data-category="3d">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/drift-phonk-crimson.webp" alt="Synthwave Grid visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/drift-phonk-crimson.webp" srcset="assets/previews/drift-phonk-crimson-400.webp 400w, assets/previews/drift-phonk-crimson.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Synthwave Grid visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/drift-phonk-crimson.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -769,7 +786,7 @@
                     </a>
                     <a href="visualizer.html?mode=0" class="mode-showcase-card reveal" data-category="classic">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/youtube-type-beat.webp" alt="Bar Spectrum visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/youtube-type-beat.webp" srcset="assets/previews/youtube-type-beat-400.webp 400w, assets/previews/youtube-type-beat.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Bar Spectrum visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/youtube-type-beat.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -780,7 +797,7 @@
                     </a>
                     <a href="visualizer.html?mode=1" class="mode-showcase-card reveal" data-category="classic">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/lofi-chill-wave.webp" alt="Neon Waveform visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/lofi-chill-wave.webp" srcset="assets/previews/lofi-chill-wave-400.webp 400w, assets/previews/lofi-chill-wave.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Neon Waveform visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/lofi-chill-wave.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -791,7 +808,7 @@
                     </a>
                     <a href="visualizer.html?mode=8" class="mode-showcase-card featured reveal" data-category="3d">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/topographic-techno.webp" alt="3D Audio Terrain visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/topographic-techno.webp" srcset="assets/previews/topographic-techno-400.webp 400w, assets/previews/topographic-techno.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="3D Audio Terrain visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/topographic-techno.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -802,7 +819,7 @@
                     </a>
                     <a href="visualizer.html?mode=3" class="mode-showcase-card reveal" data-category="classic">
                         <div class="msc-preview wf-preview">
-                            <img class="wf-preview-poster" src="assets/previews/ambient-constellation.webp" alt="Particles visualizer preview" width="640" height="360" loading="lazy" decoding="async">
+                            <img class="wf-preview-poster" src="assets/previews/ambient-constellation.webp" srcset="assets/previews/ambient-constellation-400.webp 400w, assets/previews/ambient-constellation.webp 640w" sizes="(max-width: 720px) calc(100vw - 32px), (max-width: 960px) 46vw, 270px" alt="Particles visualizer preview" width="640" height="360" loading="lazy" decoding="async">
                             <video class="wf-preview-video" data-src="assets/previews/ambient-constellation.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
                             <span class="wf-preview-hint" aria-hidden="true">▶ Preview</span>
                         </div>
@@ -865,6 +882,28 @@
             </div>
         </section>
 
+        <!-- FREE TOOLS / GUIDES (v12.8.0) -->
+        <section class="block alt" id="tools">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="eyebrow">Free Tools</span>
+                    <h2>What do you want to make today?</h2>
+                    <p>Step-by-step guides that open the studio with the right template already set up.</p>
+                </div>
+                <div class="tool-links">
+                    <a class="tool-link reveal" href="slowed-reverb-video-maker.html"><strong>Slowed + Reverb</strong><span>Make slowed + reverb music videos online for free. Slow any song to 0.85×, add hall reverb, show the title…</span></a>
+                    <a class="tool-link reveal" href="lyric-video-maker.html"><strong>Lyric Videos</strong><span>Create a lyric video online for free: auto-generate synced lyrics with on-device AI or import LRC / SRT…</span></a>
+                    <a class="tool-link reveal" href="youtube-music-visualizer.html"><strong>YouTube Visualizer</strong><span>Make an audio visualizer video for YouTube in minutes: 13 beat-reactive visualizers, your cover art and…</span></a>
+                    <a class="tool-link reveal" href="spotify-canvas-maker.html"><strong>Spotify Canvas</strong><span>Make a Spotify Canvas for free: an 8-second, 9:16, 1080×1920 silent video that loops seamlessly, made from…</span></a>
+                    <a class="tool-link reveal" href="album-cover-video-maker.html"><strong>Album Cover Video</strong><span>Turn your album or single cover into a music video for free: a spinning vinyl with your artwork, a player…</span></a>
+                    <a class="tool-link reveal" href="lofi-video-maker.html"><strong>Lo-Fi Videos</strong><span>Make lo-fi music videos for free: cassette decks, spinning vinyl, rain on the window and warm dust, with…</span></a>
+                    <a class="tool-link reveal" href="phonk-edit-maker.html"><strong>Phonk Edits</strong><span>Make phonk and hardtekk edits like the ones on TikTok: a bass-reactive ring around your logo, an AirPods…</span></a>
+                    <a class="tool-link reveal" href="waveform-video-generator.html"><strong>Waveform Videos</strong><span>Generate an audio waveform video from any song or podcast: neon oscilloscope waveforms, spectrum bars and…</span></a>
+                    <a class="tool-link reveal" href="about.html"><strong>About WaveForge Studio</strong><span>Who it's for, how it works in your browser, how it's funded and how to get in touch…</span></a>
+                </div>
+            </div>
+        </section>
+
         <!-- FAQ -->
         <section class="block" id="faq">
             <div class="container">
@@ -888,7 +927,7 @@
                     </div>
                     <div class="faq-item reveal">
                         <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4">Does WaveForge have an official YouTube channel? <span class="chev" aria-hidden="true">+</span></button>
-                        <div class="faq-a" id="faq-a-4"><div class="faq-a-inner"><p>Yes. The official channel is <a href="https://www.youtube.com/@WaveForge_Official" target="_blank" rel="noopener me"><strong>@WaveForge_Official</strong></a>, with tutorials, new features and videos made with WaveForge. It's the only official WaveForge Studio channel. WaveForge Studio is not affiliated with waveforge.net or other products that share the name.</p></div></div>
+                        <div class="faq-a" id="faq-a-4"><div class="faq-a-inner"><p>Yes. The official channel is <a href="https://www.youtube.com/@WaveForge_Official" target="_blank" rel="noopener me"><strong>@WaveForge_Official</strong></a>, with tutorials, new features and videos made with WaveForge. It's the only official WaveForge Studio channel.</p></div></div>
                     </div>
                 </div>
             </div>
@@ -909,11 +948,13 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
                     <span><strong>Official YouTube channel:</strong> @WaveForge_Official</span>
                 </a>
-                <p>Tutorials, new features and videos made with WaveForge. This is the only official WaveForge Studio channel. WaveForge Studio is not affiliated with waveforge.net or other products that share the name.</p>
+                <p>Tutorials, new features and videos made with WaveForge. This is the only official WaveForge Studio channel.</p>
             </div>
+            <nav class="footer-tools" aria-label="Free tools"><span>Free tools:</span><a href="slowed-reverb-video-maker.html">Slowed + Reverb</a><a href="lyric-video-maker.html">Lyric Videos</a><a href="youtube-music-visualizer.html">YouTube Visualizer</a><a href="spotify-canvas-maker.html">Spotify Canvas</a><a href="album-cover-video-maker.html">Album Cover Video</a><a href="lofi-video-maker.html">Lo-Fi Videos</a><a href="phonk-edit-maker.html">Phonk Edits</a><a href="waveform-video-generator.html">Waveform Videos</a></nav>
             <div class="footer-bottom">
                 <p>© <span id="year">2026</span> WaveForge Studio. All rights reserved.</p>
                 <div class="footer-bottom-links">
+                    <a href="about.html">About</a>
                     <a href="privacy.html">Privacy</a>
                     <a href="terms.html">Terms</a>
                     <a href="visualizer.html">Launch Studio</a>
@@ -928,9 +969,9 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
     </button>
 
-    <script src="assets/js/landing.js?v=12.7.7"></script>
-    <script src="assets/js/landing-fx.js?v=12.7.7" defer></script>
-    <script src="assets/js/ads.js?v=12.7.7" defer></script>
+    <script src="assets/js/landing.js?v=12.8.0" defer></script>
+    <script src="assets/js/landing-fx.js?v=12.8.0" defer></script>
+    <script src="assets/js/ads.js?v=12.8.0" defer></script>
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', function () {

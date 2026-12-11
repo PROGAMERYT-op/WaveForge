@@ -1,5 +1,5 @@
 /**
- * WaveForge Studio v12.7.7 — Google AdSense manager (Auto ads + optional manual units)
+ * WaveForge Studio v12.8.0 — Google AdSense manager (Auto ads + optional manual units)
  *
  * Auto ads: the AdSense tag is in the <head> of index, privacy and terms (never the
  * studio). Google places in-page ads there automatically (overlay formats are off

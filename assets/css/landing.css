@@ -2,6 +2,17 @@
    WaveForge Studio 8.0 — Premium SaaS Landing Page & Phonk Templates Stylesheet
    ========================================================================== */
 
+/* Self-hosted UI fonts (v12.8.0, SIL OFL 1.1, see assets/fonts/OFL.txt): no render-blocking third-party font CSS */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/inter-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/jetbrains-mono-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root,
 [data-theme="dark"] {
     --bg: #09090b;
@@ -11,13 +22,16 @@
     --surface-2: #18181b;
     --text: #fafafa;
     --text-muted: #a1a1aa;
-    --text-subtle: #71717a;
+    --text-subtle: #8e8e98;   /* v12.8.0: lifted from #71717a for 4.5:1 contrast */
     --border: rgba(255, 255, 255, 0.08);
     --border-strong: rgba(255, 255, 255, 0.15);
     --accent: #6366f1;
     --accent-2: #818cf8;
     --accent-3: #4f46e5;
     --accent-soft: rgba(99, 102, 241, 0.14);
+    --accent-text: #818cf8;   /* accent used AS text: readable on the dark background */
+    --btn-primary-bg: #4f46e5; /* white text needs >= 4.5:1 (#6366f1 was 4.47) */
+    --btn-primary-hover: #4338ca;
     --shadow-sm: 0 8px 30px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.65);
     --focus-ring: 0 0 0 3px rgba(168, 85, 247, 0.55);
@@ -31,13 +45,16 @@
     --surface-2: #e2e8f0;
     --text: #0f172a;
     --text-muted: #475569;
-    --text-subtle: #64748b;
+    --text-subtle: #56637a;
     --border: rgba(15, 23, 42, 0.11);
     --border-strong: rgba(15, 23, 42, 0.22);
     --accent: #7c3aed;
     --accent-2: #0891b2;
     --accent-3: #4f46e5;
     --accent-soft: rgba(124, 58, 237, 0.11);
+    --accent-text: #6d28d9;
+    --btn-primary-bg: #7c3aed;
+    --btn-primary-hover: #6d28d9;
     --shadow-sm: 0 8px 24px rgba(15, 23, 42, 0.06);
     --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.12);
     --focus-ring: 0 0 0 3px rgba(124, 58, 237, 0.42);
@@ -116,7 +133,7 @@ a:focus-visible, button:focus-visible {
 .nav-inner { max-width: 1180px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; flex-shrink: 0; }
 .logo-mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-3)); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(168, 85, 247, 0.38); }
-.version-chip { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
+.version-chip { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
 
 .nav-links { display: flex; align-items: center; gap: 22px; list-style: none; }
 .nav-links a {
@@ -149,8 +166,8 @@ a:focus-visible, button:focus-visible {
     transition: all var(--transition); border: 1px solid transparent; white-space: nowrap;
 }
 .btn-lg { padding: 13px 24px; font-size: 0.96rem; border-radius: 12px; }
-.btn-primary { background: var(--accent); color: #ffffff; box-shadow: 0 2px 12px rgba(99, 102, 241, 0.32); }
-.btn-primary:hover { background: var(--accent-3); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.42); }
+.btn-primary { background: var(--btn-primary-bg); color: #ffffff; box-shadow: 0 2px 12px rgba(99, 102, 241, 0.32); }
+.btn-primary:hover { background: var(--btn-primary-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.42); }
 .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); backdrop-filter: blur(10px); }
 .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
 
@@ -213,7 +230,7 @@ a:focus-visible, button:focus-visible {
 .block { padding: 72px 0; scroll-margin-top: 68px; }
 .block.alt { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .section-head { text-align: center; max-width: 680px; margin: 0 auto 38px; }
-.eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 8px; }
+.eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-text); margin-bottom: 8px; }
 .section-head h2 { font-family: var(--font-display); font-size: clamp(1.65rem, 3.4vw, 2.4rem); font-weight: 700; margin-bottom: 10px; line-height: 1.18; }
 .section-head p { color: var(--text-muted); font-size: 0.96rem; }
 
@@ -293,7 +310,7 @@ a:focus-visible, button:focus-visible {
 .bento-span-2 { grid-column: span 2; }
 .bento-badge {
     display: inline-block; font-family: var(--font-mono); font-size: 0.64rem; font-weight: 600;
-    padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent);
+    padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text);
     border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); margin-bottom: 12px;
 }
 .bento-card h3 { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 8px; }
@@ -307,7 +324,7 @@ a:focus-visible, button:focus-visible {
     transition: all var(--transition);
 }
 .mode-filter-btn:hover { color: var(--text); border-color: var(--border-strong); }
-.mode-filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+.mode-filter-btn.active { background: var(--btn-primary-bg); color: #fff; border-color: var(--accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
 
 .modes-showcase-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .mode-showcase-card {
@@ -320,10 +337,10 @@ a:focus-visible, button:focus-visible {
 .mode-showcase-card.featured { background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 100%); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
 .msc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .msc-num { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-subtle); }
-.msc-tag { font-family: var(--font-mono); font-size: 0.62rem; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.msc-tag { font-family: var(--font-mono); font-size: 0.62rem; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); }
 .mode-showcase-card h3 { font-family: var(--font-display); font-size: 1.02rem; margin-bottom: 6px; }
 .mode-showcase-card p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px; flex: 1; }
-.msc-action { font-size: 0.78rem; font-weight: 600; color: var(--accent); }
+.msc-action { font-size: 0.78rem; font-weight: 600; color: var(--accent-text); }
 
 /* COMPARE & FAQ */
 .compare-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
@@ -462,3 +479,22 @@ a:focus-visible, button:focus-visible {
 .yt-official svg { color: #ff3b3b; flex: none; }
 .yt-official:hover { background: rgba(255, 0, 0, 0.18); transform: translateY(-1px); }
 @media (max-width: 640px) { .nav-actions .icon-btn.yt-link { display: none; } }
+
+/* v12.8.0 — "Free tools" guide links */
+.footer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 0; margin-bottom: 14px; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+.footer-tools span { color: var(--text-subtle); font-weight: 600; }
+.footer-tools a { color: var(--text-muted); text-decoration: none; }
+.footer-tools a:hover { color: var(--accent-text); }
+
+/* v12.8.0 — "Free Tools" guide cards on the homepage */
+.tool-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tool-link {
+    display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; text-decoration: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    transition: border-color var(--transition), transform var(--transition);
+}
+.tool-link:hover { border-color: var(--accent); transform: translateY(-2px); }
+.tool-link strong { color: var(--text); font-family: var(--font-display); font-size: 1rem; }
+.tool-link span { color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; }
+@media (max-width: 960px) { .tool-links { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .tool-links { grid-template-columns: 1fr; } }

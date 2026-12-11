@@ -2,6 +2,20 @@
    WaveForge Studio 10.2 — Pro Audio Workstation UI (Obsidian & Indigo System)
    ========================================================================== */
 
+/* Self-hosted UI fonts (v12.8.0, SIL OFL 1.1, see assets/fonts/OFL.txt): no render-blocking third-party font CSS */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/inter-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/plus-jakarta-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/jetbrains-mono-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/space-grotesk-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/space-grotesk-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/space-grotesk-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root {
     --bg-color: #09090b;
     --panel-bg: rgba(17, 17, 20, 0.88);
@@ -18,7 +32,10 @@
     --text-main: #fafafa;
     --text-dim: #d4d4d8;
     --text-muted: #a1a1aa;
-    --text-subtle: #71717a;
+    --text-subtle: #8e8e98;   /* v12.8.0: 4.5:1 contrast on the dark panels */
+    --accent-fill: #4f46e5;   /* accent behind white text (#6366f1 was 4.47:1) */
+    --accent-fill-hover: #4338ca;
+    --accent-text: #818cf8;   /* accent used as text on dark backgrounds */
     --danger-color: #ef4444;
     --success-color: #10b981;
     --warning-color: #f59e0b;
@@ -167,7 +184,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: var(--accent-color);
+    background: var(--accent-fill);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -298,7 +315,7 @@ button:active { transform: scale(0.97); }
 
 button.active,
 .btn-studio-primary {
-    background: var(--accent-color);
+    background: var(--accent-fill);
     color: #ffffff;
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.16);
@@ -418,7 +435,7 @@ button.danger.confirming { background: var(--danger-color); color: #fff; border-
     color: #e0e7ff;
 }
 .wiz-export-cta:hover {
-    background: var(--accent-color);
+    background: var(--accent-fill);
     color: #fff;
 }
 
@@ -459,7 +476,7 @@ button.danger.confirming { background: var(--danger-color); color: #fff; border-
     border-color: var(--panel-border-strong);
 }
 .template-card.active {
-    border-color: var(--accent-color);
+    border-color: var(--accent-text);
     box-shadow: 0 0 0 1px var(--accent-color);
 }
 
@@ -513,9 +530,9 @@ button.danger.confirming { background: var(--danger-color); color: #fff; border-
     border-radius: 8px;
 }
 .template-card.active .tpl-use-btn {
-    background: var(--accent-color);
+    background: var(--accent-fill);
     color: #fff;
-    border-color: var(--accent-color);
+    border-color: var(--accent-text);
 }
 
 /* 8-SECOND AD-TIMER + INSTANT SPONSOR UNLOCK GATE */
@@ -632,7 +649,7 @@ button.danger.confirming { background: var(--danger-color); color: #fff; border-
 }
 .play-hero-btn:hover { background: #ffffff; transform: scale(1.04); }
 .play-hero-btn.is-playing {
-    background: var(--accent-color); color: #ffffff;
+    background: var(--accent-fill); color: #ffffff;
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
 }
 
@@ -730,7 +747,7 @@ input[type="range"]::-moz-range-thumb {
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--panel-border); color: var(--text-dim);
 }
 .eq-preset-btn.active-eq {
-    background: var(--accent-soft); border-color: var(--accent-color); color: #fff;
+    background: var(--accent-soft); border-color: var(--accent-text); color: #fff;
 }
 
 .settings-group { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--panel-border); }
@@ -773,8 +790,8 @@ input[type="range"]::-moz-range-thumb {
 .export-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .export-option { display: flex; align-items: flex-start; padding: 10px 12px; background: var(--surface-elevated); border: 1px solid var(--panel-border); border-radius: 10px; cursor: pointer; transition: border-color var(--transition-fast), background var(--transition-fast); }
 .export-option:hover { border-color: var(--panel-border-strong); }
-.export-option.selected { border-color: var(--accent-color); background: var(--accent-soft); }
-.export-option input { margin-top: 3px; margin-right: 8px; accent-color: var(--accent-color); }
+.export-option.selected { border-color: var(--accent-text); background: var(--accent-soft); }
+.export-option input { margin-top: 3px; margin-right: 8px; accent-color: var(--accent-text); }
 .export-option-title { font-weight: 600; font-size: 0.82rem; color: var(--text-main); }
 .rec-tag { font-family: var(--font-mono); font-size: 0.58rem; padding: 1px 5px; border-radius: 4px; background: rgba(16, 185, 129, 0.16); color: #34d399; }
 .export-option-desc { font-size: 0.7rem; color: var(--text-muted); }
@@ -793,7 +810,7 @@ input[type="range"]::-moz-range-thumb {
     padding: 5px 12px; border-radius: 8px; font-size: 0.72rem; font-weight: 600;
     background: rgba(255, 255, 255, 0.04); border: 1px solid var(--panel-border); color: var(--text-muted);
 }
-.mode-filter-pill.active { background: var(--accent-color); border-color: var(--accent-color); color: #fff; }
+.mode-filter-pill.active { background: var(--accent-fill); border-color: var(--accent-text); color: #fff; }
 
 .mode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
 .mode-card {
@@ -802,7 +819,7 @@ input[type="range"]::-moz-range-thumb {
     transition: border-color var(--transition-fast), transform var(--transition-fast);
 }
 .mode-card:hover { border-color: var(--panel-border-strong); transform: translateY(-1px); }
-.mode-card.active { background: var(--accent-soft); border-color: var(--accent-color); }
+.mode-card.active { background: var(--accent-soft); border-color: var(--accent-text); }
 .mode-card.filtered-out { display: none; }
 .mode-card-icon { font-size: 1.25rem; }
 .mode-card-name { font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
@@ -834,7 +851,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .share-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .share-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 9px; border: 1px solid var(--panel-border-strong); background: var(--surface-elevated); color: var(--text-main); font-size: 0.8rem; font-weight: 600; text-decoration: none; }
-.share-btn:hover { border-color: var(--accent-color); background: var(--accent-soft); }
+.share-btn:hover { border-color: var(--accent-text); background: var(--accent-soft); }
 .share-copy, .share-native { grid-column: 1 / -1; }
 .shortcut-list { display: flex; flex-direction: column; gap: 6px; }
 .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 8px; background: var(--surface-elevated); font-size: 0.82rem; gap: 10px; }
@@ -984,7 +1001,7 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
     height: 32px;
     border-radius: 50%;
     border: 2.5px solid rgba(255, 255, 255, 0.1);
-    border-top-color: var(--accent-color);
+    border-top-color: var(--accent-text);
     animation: wfSpin 0.75s linear infinite;
 }
 @keyframes wfSpin { to { transform: rotate(360deg); } }
@@ -1001,7 +1018,7 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
 .analysis-fill {
     width: 0%;
     height: 100%;
-    background: var(--accent-color);
+    background: var(--accent-fill);
     transition: width 0.16s ease;
 }
 
@@ -1169,7 +1186,7 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
 }
 .style-pill.active {
     background: var(--accent-soft);
-    border-color: var(--accent-color);
+    border-color: var(--accent-text);
     color: #ffffff;
 }
 
@@ -1271,3 +1288,46 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
     .ai-two-col, .ai-decisions { grid-template-columns: 1fr; }
     .ai-live-toggle { margin-left: 0; }
 }
+
+
+/* ==========================================================================
+   v12.8.0 — Lite preview mode + settings hints
+   ========================================================================== */
+.setting-hint { margin: 8px 0 0; font-size: 0.7rem; line-height: 1.45; color: var(--text-subtle); }
+.lite-state { margin-left: 4px; font-size: 0.66rem; font-weight: 600; color: var(--text-subtle); }
+/* Backdrop blur re-composites every frame over the animated canvas: the most expensive
+   thing on a phone GPU. Lite mode swaps it for near-opaque panels. */
+.wf-lite { --panel-bg: rgba(17, 17, 20, 0.97); }
+.wf-lite *, .wf-lite *::before, .wf-lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* ==========================================================================
+   v12.8.0 — Creator tools: Thumbnail Maker, Auto Shorts, Seamless Loop
+   ========================================================================== */
+#thumb-modal { z-index: calc(var(--z-modal) + 6); }   /* opens on top of the export window too */
+.thumb-modal { max-width: 640px; }
+.thumb-stage {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    background: #050507; border: 1px solid var(--panel-border); border-radius: 12px;
+    padding: 8px; margin-bottom: 8px; min-height: 160px;
+}
+#thumb-canvas { display: block; max-width: 100%; max-height: 46dvh; width: auto; height: auto; border-radius: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.thumb-busy {
+    position: absolute; inset: 8px; display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 5, 7, 0.6); border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--text-dim);
+}
+.thumb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: 6px; }
+.thumb-grid .toggle-row { grid-column: span 2; }
+.thumb-actions { display: flex; gap: 10px; margin-top: 12px; }
+.thumb-actions > * { flex: 1; justify-content: center; }
+@media (max-width: 560px) { .thumb-grid { grid-template-columns: 1fr; } .thumb-grid .toggle-row { grid-column: auto; } }
+.autoshort-btn { border-color: rgba(250, 204, 21, 0.45); color: #fde68a; }
+.autoshort-btn:hover { background: rgba(250, 204, 21, 0.12); }
+.autoshort-note { margin: 2px 0 10px; padding: 8px 10px; border-radius: 8px; background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.25); color: #fde68a; }
+.btn-ready-thumb {
+    width: 100%; padding: 10px; font-size: 0.8rem; font-weight: 600; border-radius: 9px;
+    background: var(--accent-soft); border: 1px solid rgba(99, 102, 241, 0.4); color: #e0e7ff;
+}
+.export-start-row { flex-wrap: wrap; }
+.thumb-grid > * { min-width: 0; }
+.thumb-grid .control-row:not(.toggle-row) { flex-direction: column; align-items: stretch; gap: 5px; }
+.thumb-grid .control-row:not(.toggle-row) > input, .thumb-grid .control-row:not(.toggle-row) > select { width: 100%; min-width: 0; max-width: none; }
