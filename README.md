@@ -21,7 +21,6 @@ Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
   - It describes the Google Analytics cookie accurately.
   - The "minimal data" sentence is replaced with what actually happens.
   - The Terms clarify the liability limit for a free service.
-- **Contact:** `contact@waveforgestudio.in` (forwarded by ImprovMX) is listed on the Privacy, Terms and About pages and in the homepage Organization JSON-LD.
 - **BUG-11:** a link with an unknown `template` or `mode` shows a short notice instead of failing silently.
 - Version, service-worker cache (`waveforge-v12.8.1`), asset query strings, JSON-LD and console banner moved to `12.8.1`.
 
