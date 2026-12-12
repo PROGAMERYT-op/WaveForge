@@ -8,7 +8,6 @@
         name: 'Synthwave Grid',
         icon: '🌆',
         desc: 'Retro 80s Outrun perspective laser grid, reactive mountains, and pulsing sun.',
-        newBadge: true,
         ownBackground: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {

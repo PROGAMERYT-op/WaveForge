@@ -5,7 +5,7 @@
     <script>
         (function () { try { document.documentElement.setAttribute('data-theme', localStorage.getItem('wf-theme') || 'dark'); } catch (e) {} })();
     </script>
-    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.0 speed fix) -->
+    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.1 speed fix) -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -141,7 +141,7 @@
           "name": "Is there a watermark on the lyric video?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Exports are always watermark-free. You can add an optional \"Made with WaveForge\" badge if you want to."
+            "text": "No. WaveForge never adds a watermark on its own. There is an optional \"Made with WaveForge\" badge and an optional 8-second ending card, and both stay off unless you turn them on."
           }
         },
         {
@@ -174,8 +174,8 @@
   ]
 }
     </script>
-    <link rel="stylesheet" href="assets/css/landing.css?v=12.8.0">
-    <link rel="stylesheet" href="assets/css/seo.css?v=12.8.0">
+    <link rel="stylesheet" href="assets/css/landing.css?v=12.8.1">
+    <link rel="stylesheet" href="assets/css/seo.css?v=12.8.1">
     <!-- Google AdSense (Auto ads). Deferred, after the stylesheets, so it never measures an unstyled page -->
     <script defer src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3069890543088675" crossorigin="anonymous"></script>
 </head>
@@ -281,7 +281,7 @@
                     <details class="seo-faq reveal"><summary>How does Auto-Lyrics work without uploading my song?</summary><p>WaveForge loads a small speech-recognition model (Whisper) into your browser the first time you use it, then transcribes the vocals on your own device. Nothing is sent to a server.</p></details>
                     <details class="seo-faq reveal"><summary>What lyric file formats can I import?</summary><p>.LRC (the karaoke format used by music apps), .SRT subtitles and plain .TXT. Timed formats keep their timing; plain text is spread across the song so you can adjust it.</p></details>
                     <details class="seo-faq reveal"><summary>Can I make a vertical lyric video for TikTok or Reels?</summary><p>Yes. Export in 9:16 at up to 1080×1920 (or 4K). Auto Shorts can pick the best 15 – 60 seconds of the song for you.</p></details>
-                    <details class="seo-faq reveal"><summary>Is there a watermark on the lyric video?</summary><p>No. Exports are always watermark-free. You can add an optional "Made with WaveForge" badge if you want to.</p></details>
+                    <details class="seo-faq reveal"><summary>Is there a watermark on the lyric video?</summary><p>No. WaveForge never adds a watermark on its own. There is an optional "Made with WaveForge" badge and an optional 8-second ending card, and both stay off unless you turn them on.</p></details>
                     <details class="seo-faq reveal"><summary>Can I change the font of the lyrics?</summary><p>Yes. Use the same font as the title, or pick Cormorant or Playfair italic, the handwritten Caveat, Montserrat or Inter, and show the words as written or all lowercase.</p></details>
                 </div>
             </div>
@@ -327,6 +327,6 @@
         </div>
     </footer>
 
-    <script src="assets/js/legal.js?v=12.8.0" defer></script>
+    <script src="assets/js/legal.js?v=12.8.1" defer></script>
 </body>
 </html>

@@ -10,7 +10,6 @@
         name: 'Vinyl Showcase',
         icon: '💿',
         desc: 'Spinning 12-inch vinyl record with cover-art center label, tonearm & reactive groove halo.',
-        newBadge: true,
         ownBackground: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {

@@ -1331,3 +1331,15 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
 .thumb-grid > * { min-width: 0; }
 .thumb-grid .control-row:not(.toggle-row) { flex-direction: column; align-items: stretch; gap: 5px; }
 .thumb-grid .control-row:not(.toggle-row) > input, .thumb-grid .control-row:not(.toggle-row) > select { width: 100%; min-width: 0; max-width: none; }
+
+/* v12.8.1 — What's new window, export format note */
+.wn-list { display: grid; gap: 10px; margin-bottom: 10px; }
+.wn-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--panel-border); border-radius: 12px; background: rgba(255, 255, 255, 0.02); }
+.wn-item > div { flex: 1; min-width: 0; }
+.wn-item strong { display: block; font-size: 0.86rem; margin-bottom: 2px; }
+.wn-item p { margin: 0; font-size: 0.74rem; line-height: 1.45; color: var(--text-muted); }
+.wn-ico { font-size: 1.3rem; flex: none; }
+.wn-item .wiz-step-btn { flex: none; }
+.wn-highlight { outline: 2px solid #facc15; outline-offset: 3px; border-radius: 8px; transition: outline-color 0.3s; }
+.format-note { margin: 6px 0 10px; padding: 8px 10px; border-radius: 8px; background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.25); color: #fde68a; }
+#play-icon svg { display: block; }

@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.8.0
+ * WaveForge Music Visualizer Studio v12.8.1
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -850,7 +850,7 @@
     const CONFIG_KEY = 'wf-config-v7';
 
     // ============================================
-    // LITE PREVIEW MODE (v12.8.0): smoother live preview on phones / low-end devices.
+    // LITE PREVIEW MODE (v12.8.1): smoother live preview on phones / low-end devices.
     // Device setting (not part of presets or shared links). Exports always render at
     // full resolution and frame rate.
     // ============================================
@@ -1218,7 +1218,7 @@
             this.analyser = this.ctx.createAnalyser();
             this.gainNode = this.ctx.createGain();
             // Created on first use (realtime recording only): a live MediaStream track kept
-            // open from page load blocks the browser's instant back/forward cache (v12.8.0)
+            // open from page load blocks the browser's instant back/forward cache (v12.8.1)
             this.destinationNode = null;
 
             this.bassFilter = this.ctx.createBiquadFilter();
@@ -2108,7 +2108,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.8.0',
+        SRC: 'assets/js/song-analyzer.js?v=12.8.1',
         _seq: 0,
 
         _mono(buf) {
@@ -2690,6 +2690,13 @@
             }
 
             if (summaryEl) summaryEl.textContent = summaryText || '✅ Your video is rendered and ready!';
+            // v12.8.1: say plainly when the browser could only make WebM instead of MP4
+            const fmtNote = document.getElementById('export-format-note');
+            if (fmtNote) {
+                const isWebm = /\.webm$/i.test(filename || '');
+                fmtNote.classList.toggle('hidden', !isWebm);
+                if (isWebm) fmtNote.textContent = 'This browser has no built-in MP4 (H.264) encoder, so your video was saved as WebM. YouTube and TikTok accept WebM. For an MP4 (needed for Spotify Canvas and Instagram), export in Chrome or Edge, or in Safari on a Mac or iPhone.';
+            }
             gate.classList.remove('hidden');
 
             // Instant, zero-wait, watermark-free download (no ad timer gate)
@@ -2727,7 +2734,7 @@
         },
 
         // The MP4 / WebM muxers (~60 KB) are only downloaded when an export needs them,
-        // not on every studio visit (v12.8.0). Prefetched when the Export window opens.
+        // not on every studio visit (v12.8.1). Prefetched when the Export window opens.
         _loadMuxers(timeoutMs = 9000) {
             if (window.Mp4Muxer && window.WebMMuxer) return Promise.resolve(true);
             if (!this._muxerPromise) {
@@ -2929,7 +2936,9 @@
             const isSilentExport = Boolean(document.getElementById('export-silent') && document.getElementById('export-silent').checked);
             const result = await this._checkFastExportSupport(isSilentExport).catch(() => ({ supported: false }));
             if (result.supported) {
-                note.textContent = `⚡ Offline Frame-by-Frame Engine active — ${result.summary} (Zero-Lag)`;
+                note.textContent = result.container === 'webm'
+                    ? `⚡ Fast frame-by-frame engine active — ${result.summary}. This browser can't make MP4, so the video will be WebM.`
+                    : `⚡ Fast frame-by-frame engine active — ${result.summary}`;
                 note.style.background = 'rgba(16, 185, 129, 0.08)';
                 note.style.color = '#34d399';
                 note.style.borderColor = 'rgba(16, 185, 129, 0.25)';
@@ -3325,7 +3334,7 @@
             }
             if (clipDuration <= 0.05) throw new Error('Nothing to export from current position');
 
-            // Seamless loop (v12.8.0): render a short tail past the clip end, then crossfade that
+            // Seamless loop (v12.8.1): render a short tail past the clip end, then crossfade that
             // tail into the clip's opening, so the last frame flows straight into the first.
             let loopXf = 0;
             if (loopMode) {
@@ -5306,7 +5315,8 @@
             audio.updateSettings();
             const btn = document.getElementById('btn-speed');
             if (btn) {
-                btn.textContent = speed.toFixed(speed === 1 ? 1 : 2).replace(/0$/, '') + '×';
+                // 1 → "1.0×", 0.85 → "0.85×", 1.25 → "1.25×", 0.75 → "0.75×" (v12.8.1: was "1.×")
+                btn.textContent = (speed === 1 ? '1.0' : String(Math.round(speed * 100) / 100)) + '×';
                 btn.classList.toggle('modified', speed !== 1);
             }
             const sel = document.getElementById('set-playback-speed');
@@ -6687,7 +6697,11 @@
         },
 
         updatePlayButton() {
-            this.els.playIcon.textContent = APP_STATE.isPlaying ? '⏸' : '▶';
+            // SVG icons (v12.8.1): the ⏸ text glyph rendered as a square on some systems and looked like Stop
+            this.els.playIcon.innerHTML = APP_STATE.isPlaying
+                ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.3"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.3"/></svg>'
+                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L9.1 3.9c-.7-.4-1.6.1-1.6.9z"/></svg>';
+            this.els.playBtn.setAttribute('aria-label', APP_STATE.isPlaying ? 'Pause' : 'Play');
             this.els.playBtn.classList.toggle('is-playing', APP_STATE.isPlaying);
             const labelSuffix = APP_STATE.trackTitleLabel ? ` · ${APP_STATE.trackTitleLabel}` : '';
             document.getElementById('status-text').textContent = (APP_STATE.isPlaying ? 'Playing' : 'Paused') + labelSuffix;
@@ -6798,7 +6812,7 @@
     };
 
     // ============================================
-    // CREATOR TOOLS (v12.8.0): Thumbnail Maker + Auto Shorts
+    // CREATOR TOOLS (v12.8.1): Thumbnail Maker + Auto Shorts
     // Thumbnails are rendered by the export renderer at full resolution (not a screenshot
     // of the screen), so they look exactly like the exported video.
     // ============================================
@@ -6813,6 +6827,7 @@
             this.canvas = $('thumb-canvas');
             const as = $('btn-export-autoshort');
             if (as) as.addEventListener('click', () => this.autoShorts());
+            this._initWhatsNew();
             if (!this.modal || !this.canvas) return;
             const tb = $('btn-thumbnail');
             if (tb) tb.addEventListener('click', () => this.openThumbnail());
@@ -6829,6 +6844,51 @@
             ['thumb-style', 'thumb-pop'].forEach((id) => $(id).addEventListener('change', () => this.compose()));
             $('thumb-size').addEventListener('change', () => { this._sizeTouched = true; this.capture(); });
             $('thumb-hide-overlays').addEventListener('change', () => this.capture());
+        },
+
+        // ---------------------------------------------------------------- what's new (v12.8.1)
+        openWhatsNew() {
+            const m = document.getElementById('whatsnew-modal');
+            if (m) m.classList.add('open');
+        },
+        closeWhatsNew() {
+            const m = document.getElementById('whatsnew-modal');
+            if (m) m.classList.remove('open');
+        },
+        _initWhatsNew() {
+            const m = document.getElementById('whatsnew-modal');
+            if (!m) return;
+            const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+            on('btn-close-whatsnew', () => this.closeWhatsNew());
+            m.addEventListener('click', (e) => { if (e.target === m) this.closeWhatsNew(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.classList.contains('open')) this.closeWhatsNew(); });
+            const openExportAt = (id) => {
+                this.closeWhatsNew();
+                Exporter.showModal();
+                setTimeout(() => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    el.classList.add('wn-highlight');
+                    setTimeout(() => el.classList.remove('wn-highlight'), 2600);
+                }, 250);
+            };
+            on('wn-thumb', () => { this.closeWhatsNew(); this.openThumbnail(); });
+            on('wn-shorts', () => openExportAt('btn-export-autoshort'));
+            on('wn-loop', () => {
+                const loop = document.getElementById('export-loop');
+                if (loop) loop.checked = true;
+                openExportAt('export-loop');
+            });
+            on('wn-lite', () => {
+                this.closeWhatsNew();
+                UI.toggleSettings(true);
+                setTimeout(() => {
+                    const el = document.getElementById('set-lite-preview');
+                    const row = el && el.closest('.settings-group');
+                    if (row) { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); row.classList.add('wn-highlight'); setTimeout(() => row.classList.remove('wn-highlight'), 2600); }
+                }, 350);
+            });
         },
 
         // ---------------------------------------------------------------- thumbnail maker
@@ -7260,7 +7320,7 @@
         }
 
         // Draw one frame right away, then start the continuous preview loop once the page
-        // has finished loading, so the visualizer never competes with startup (v12.8.0)
+        // has finished loading, so the visualizer never competes with startup (v12.8.1)
         if (viz) {
             try { viz.renderStill(); } catch (e) {}
             const startLoop = () => { if (!viz._looping) { viz._looping = true; viz.loop(); } };
@@ -7273,8 +7333,15 @@
         if (urlParams.has('template')) {
             UI.applyTemplate(urlParams.get('template'));
         }
+        // v12.8.1: an old or mistyped link no longer fails silently
+        const badTpl = urlParams.has('template') && !TRENDING_TEMPLATES.some((t) => t.id === urlParams.get('template'));
+        const badMode = urlParams.has('mode') && !VIS_MODS[parseInt(urlParams.get('mode'), 10)];
+        if (badTpl || badMode) {
+            setTimeout(() => UI.showToast(badTpl ? "That preset wasn't found, so the default look is loaded" : "That visualizer mode wasn't found, so the default one is loaded", 'warning'), 900);
+        }
+        if (urlParams.has('whatsnew')) setTimeout(() => CreatorTools.openWhatsNew(), 500);
 
-        console.log('%c🧠 WaveForge Studio v12.8.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.8.1 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

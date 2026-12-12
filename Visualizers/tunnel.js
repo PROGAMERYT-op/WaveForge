@@ -8,7 +8,6 @@
         name: 'Cyber Tunnel',
         icon: '🌀',
         desc: '3D neon polygon tunnel flying at beat-reactive warp speed.',
-        newBadge: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {
             const freqData = data.freq;

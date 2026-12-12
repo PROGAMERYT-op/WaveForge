@@ -10,7 +10,6 @@
         name: '3D Audio Terrain',
         icon: '🏔️',
         desc: '3D perspective topographic sound mountains scrolling forward with neon ridge crests.',
-        newBadge: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {
             const state = engine.state;

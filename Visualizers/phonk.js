@@ -399,7 +399,6 @@
         name: 'Hardtekk Phonk',
         icon: '😈',
         desc: 'Liquid neon plasma ring, precision kick-drop shake, AirPods intro & custom logo disc.',
-        newBadge: true,
         ownBackground: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {

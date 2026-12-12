@@ -1,10 +1,28 @@
-# WaveForge Studio v12.8.0 — Emotion Studio
+# WaveForge Studio v12.8.1 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.8.1 — Bug-log fixes (Dec 12 test pass)
+- **BUG-01:** when a browser has no H.264 encoder and the export falls back to WebM, the Export window now says so before rendering and on the "ready" card. It also explains that YouTube and TikTok accept WebM and which browsers make MP4. The homepage export card says the same.
+- **BUG-02:** the "Turbo" / "Zero-Suspend" wording is replaced by "fast frame-by-frame export, usually faster than real time". Speed depends on the device's encoder.
+- **BUG-03:** in Retro Cassette, the deck and its VU meters are sized to the frame height and centred as one block, so they stay above the studio's bottom controls on laptop-height windows. The needles are clipped to their meter windows on phones.
+- **BUG-04:** Play/Pause uses SVG icons (a triangle, or two pause bars). The ⏸ text glyph had rendered as a square on some systems and looked like Stop. The button's label also switches between "Play" and "Pause".
+- **BUG-05:** the speed label shows "1.0×" (it was "1.×").
+- **BUG-06:** the studio's hidden heading no longer says "12.0".
+- **BUG-07:** the homepage "New in 12.8" banner opens a **What's new** window in the studio (`visualizer.html?whatsnew=1`). Its buttons jump to the Thumbnail Maker, Auto Shorts, Seamless Loop and Lite mode.
+- **BUG-08:** only the newest mode (Edge Glow) is marked "NEW". The other homepage mode tags became genre tags.
+- **BUG-09:** the Spotify Canvas page no longer claims 4K (Canvas is 1080×1920). The lyric-video watermark answer now mentions the optional badge and ending card.
+- **BUG-10:**
+  - The Privacy Policy now names Hugging Face as the source of the Auto-Lyrics model.
+  - It describes the Google Analytics cookie accurately.
+  - The "minimal data" sentence is replaced with what actually happens.
+  - The Terms clarify the liability limit for a free service.
+- **BUG-11:** a link with an unknown `template` or `mode` shows a short notice instead of failing silently.
+- Version, service-worker cache (`waveforge-v12.8.1`), asset query strings, JSON-LD and console banner moved to `12.8.1`.
 
 ## What's New in v12.8.0 — Creator Tools + PageSpeed fixes
 
@@ -406,7 +424,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
 - **Creator tools:** Thumbnail Maker, Auto Shorts and Seamless Loop export (v12.8.0).
-- **Offline-ready PWA:** The service worker (`waveforge-v12.8.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.8.1`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 

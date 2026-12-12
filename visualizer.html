@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.8.0';
+            var VER = '12.8.1';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -23,7 +23,7 @@
         })();
     </script>
 
-    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.0 speed fix) -->
+    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.1 speed fix) -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -54,7 +54,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Lyric / title fonts for the canvas: loaded without blocking the first paint (v12.8.0).
+    <!-- Lyric / title fonts for the canvas: loaded without blocking the first paint (v12.8.1).
          The studio UI fonts are self-hosted in app.css. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Montserrat:ital,wght@0,800;1,700;1,900&family=New+Rocker&family=Orbitron:wght@700;900&family=Syne:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Montserrat:ital,wght@0,800;1,700;1,900&family=New+Rocker&family=Orbitron:wght@700;900&family=Syne:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&display=swap"></noscript>
@@ -95,7 +95,7 @@
             "url": "https://waveforgestudio.in/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.8.0",
+            "softwareVersion": "12.8.1",
             "isAccessibleForFree": true,
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
             "offers": {
@@ -132,10 +132,10 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.8.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.8.1">
 
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.0) -->
+    <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.1) -->
 </head>
 <body>
     <!-- VISUALLY-HIDDEN FILE INPUTS AT BODY ROOT (Guarantees 100% reliable click triggers on Mobile Safari/Android/Desktop) -->
@@ -146,7 +146,7 @@
 
     <main class="visually-hidden" role="main">
         <article>
-            <h2>WaveForge Studio 12.0 — Free Online Music Visualizer for Every Genre</h2>
+            <h2>WaveForge Studio — Free Online Music Visualizer for Every Genre</h2>
             <p>Browser-based music visualizer with offline song pre-analysis, predictive beat-drop choreography, 16 emotion &amp; genre templates, trending edit fonts, 13 pro visualizers, 3-band EQ, and 4K MP4 exports.</p>
         </article>
     </main>
@@ -398,7 +398,7 @@
 
                     <div class="transport-center">
                         <button type="button" id="btn-play" class="play-hero-btn" aria-label="Play or pause" title="Play / Pause (Space)">
-                            <span class="icon" id="play-icon">▶</span>
+                            <span class="icon" id="play-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L9.1 3.9c-.7-.4-1.6.1-1.6.9z"/></svg></span>
                         </button>
 
                         <button type="button" id="btn-stop" class="icon-only-btn desktop-only-btn" aria-label="Stop playback" title="Stop (S)">
@@ -1070,7 +1070,28 @@
         </div>
     </div>
 
-    <!-- THUMBNAIL MAKER MODAL (v12.8.0) -->
+    <!-- WHAT'S NEW MODAL (v12.8.1), opened by visualizer.html?whatsnew=1 -->
+    <div id="whatsnew-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="whatsnew-title">
+        <div class="modal interactive">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="modal-header">
+                <div>
+                    <span class="modal-eyebrow">VERSION 12.8</span>
+                    <h2 id="whatsnew-title">What's new in the studio</h2>
+                </div>
+                <button type="button" id="btn-close-whatsnew" class="close-icon-btn" aria-label="Close what's new">✕</button>
+            </div>
+            <div class="wn-list">
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🖼️</span><div><strong>Thumbnail Maker</strong><p>Turn any frame into a YouTube thumbnail or a Shorts cover with big, readable text.</p></div><button type="button" class="wiz-step-btn" id="wn-thumb">Open</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎯</span><div><strong>Auto Shorts</strong><p>Finds the best 10–60 seconds of your song and sets up a vertical Short.</p></div><button type="button" class="wiz-step-btn" id="wn-shorts">Show me</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🔁</span><div><strong>Seamless Loop</strong><p>The end of the video flows into the start: perfect for Spotify Canvas and lo-fi loops.</p></div><button type="button" class="wiz-step-btn" id="wn-loop">Show me</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">⚡</span><div><strong>Lite Preview Mode</strong><p>A smoother preview on phones and older laptops. Exports stay full quality.</p></div><button type="button" class="wiz-step-btn" id="wn-lite">Settings</button></div>
+            </div>
+            <p class="setting-hint">Tip: load a song first, so the thumbnail and Auto Shorts can use it.</p>
+        </div>
+    </div>
+
+    <!-- THUMBNAIL MAKER MODAL (v12.8.1) -->
     <div id="thumb-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="thumb-title">
         <div class="modal interactive thumb-modal">
             <div class="sheet-handle" aria-hidden="true"></div>
@@ -1134,7 +1155,7 @@
             <div class="sheet-handle" aria-hidden="true"></div>
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">TURBO RENDER ENGINE</span>
+                    <span class="modal-eyebrow">FAST RENDER ENGINE</span>
                     <h2 id="export-title">Export Video</h2>
                 </div>
                 <button type="button" id="btn-close-export" class="close-icon-btn" aria-label="Close export dialog">✕</button>
@@ -1264,6 +1285,7 @@
             <div id="export-unlock-gate" class="export-unlock-gate hidden">
                 <div class="unlock-gate-title" id="unlock-gate-summary">✅ Your video is rendered and ready!</div>
                 <p class="unlock-gate-sub">100% free, zero watermarks, rendered locally in your browser. Click below to save your video immediately.</p>
+                <p class="setting-hint format-note hidden" id="export-format-note" role="status"></p>
                 <div class="unlock-gate-actions">
                     <button type="button" id="btn-download-ready" class="btn-unlock-timer">
                         <span>⬇️ Download Video Now</span>
@@ -1293,24 +1315,24 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.8.0" defer></script>
-    <script src="Visualizers/wave.js?v=12.8.0" defer></script>
-    <script src="Visualizers/vinyl.js?v=12.8.0" defer></script>
-    <script src="Visualizers/particles.js?v=12.8.0" defer></script>
-    <script src="Visualizers/edge.js?v=12.8.0" defer></script>
-    <script src="Visualizers/rainy.js?v=12.8.0" defer></script>
-    <script src="Visualizers/cassette.js?v=12.8.0" defer></script>
-    <script src="Visualizers/lasers.js?v=12.8.0" defer></script>
-    <script src="Visualizers/terrain.js?v=12.8.0" defer></script>
-    <script src="Visualizers/tunnel.js?v=12.8.0" defer></script>
-    <script src="Visualizers/aurora.js?v=12.8.0" defer></script>
-    <script src="Visualizers/synthwave.js?v=12.8.0" defer></script>
-    <script src="Visualizers/phonk.js?v=12.8.0" defer></script>
+    <script src="Visualizers/bars.js?v=12.8.1" defer></script>
+    <script src="Visualizers/wave.js?v=12.8.1" defer></script>
+    <script src="Visualizers/vinyl.js?v=12.8.1" defer></script>
+    <script src="Visualizers/particles.js?v=12.8.1" defer></script>
+    <script src="Visualizers/edge.js?v=12.8.1" defer></script>
+    <script src="Visualizers/rainy.js?v=12.8.1" defer></script>
+    <script src="Visualizers/cassette.js?v=12.8.1" defer></script>
+    <script src="Visualizers/lasers.js?v=12.8.1" defer></script>
+    <script src="Visualizers/terrain.js?v=12.8.1" defer></script>
+    <script src="Visualizers/tunnel.js?v=12.8.1" defer></script>
+    <script src="Visualizers/aurora.js?v=12.8.1" defer></script>
+    <script src="Visualizers/synthwave.js?v=12.8.1" defer></script>
+    <script src="Visualizers/phonk.js?v=12.8.1" defer></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.8.0" defer></script>
-    <script src="assets/js/webgl-fx.js?v=12.8.0" defer></script>
-    <script src="assets/js/lyrics.js?v=12.8.0" defer></script>
-    <script src="assets/js/app.js?v=12.8.0" defer></script>
+    <script src="assets/js/ads.js?v=12.8.1" defer></script>
+    <script src="assets/js/webgl-fx.js?v=12.8.1" defer></script>
+    <script src="assets/js/lyrics.js?v=12.8.1" defer></script>
+    <script src="assets/js/app.js?v=12.8.1" defer></script>
 </body>
 </html>

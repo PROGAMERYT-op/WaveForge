@@ -11,7 +11,6 @@
         name: 'Rainy Window',
         icon: '🌧️',
         desc: 'Late-night rain on dark glass, blurred city bokeh & soft piano-reactive water ripples.',
-        newBadge: true,
         ownBackground: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {

@@ -10,7 +10,6 @@
         name: 'Aurora Silk',
         icon: '🌌',
         desc: 'Flowing Northern Lights silk ribbons & dreamy bokeh light orbs for chill, indie & pop.',
-        newBadge: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {
             const state = engine.state;

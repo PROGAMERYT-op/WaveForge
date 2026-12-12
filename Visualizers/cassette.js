@@ -11,7 +11,6 @@
         name: 'Retro Cassette',
         icon: '📼',
         desc: 'Cozy analog cassette deck with spinning tape reels, live VU meters & warm Lo-Fi glow.',
-        newBadge: true,
         ownBackground: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {
@@ -72,10 +71,17 @@
             ctx.fillRect(0, 0, w, h);
 
             // 2. Cassette Shell Dimensions (1.6 : 1 classic ratio, fits both 16:9 and 9:16 cleanly)
-            const shellW = Math.min(w * 0.84, minDim * 0.86);
+            // v12.8.1: the deck + VU meters block (1.36 × shell height) is sized to the frame height
+            // and centred as one block, so the meters never slide under the studio's bottom
+            // controls on laptop-height windows (in the live preview the block sits slightly higher).
+            const isExportFrame = Boolean(state.exportCanvas && w === state.exportCanvas.width && h === state.exportCanvas.height);
+            const fb = engine.getActiveFrameBounds ? engine.getActiveFrameBounds(w, h, isExportFrame) : { fw: w, fh: h };
+            const shellW = Math.min(w * 0.84, minDim * 0.86, (fb.fh * 0.66) / (0.63 * 1.36));
             const shellH = shellW * 0.63;
+            const blockH = shellH * 1.36;
+            const blockCy = isExportFrame ? cy : cy - fb.fh * 0.04;
             const sx = cx - shellW / 2;
-            const sy = cy - shellH * 0.56;
+            const sy = blockCy - blockH / 2;
             const cornerR = shellW * 0.045;
 
             ctx.save();
@@ -246,6 +252,9 @@
                 ctx.strokeStyle = c0 + '66';
                 ctx.lineWidth = 1.4 * resScale;
                 ctx.stroke();
+                // v12.8.1: everything below stays inside the meter window (the needle's pivot sits
+                // below the window, like a real VU meter, so its base is hidden instead of overflowing)
+                ctx.clip();
 
                 // Scale arc
                 const pivX = vx + vuW / 2;

@@ -11,7 +11,6 @@
         name: 'Club Laser Stage',
         icon: '🎆',
         desc: 'Sweeping festival laser beams, smoky club haze, beat strobes & high-bass floor shockwaves.',
-        newBadge: true,
         ownBackground: true,
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {

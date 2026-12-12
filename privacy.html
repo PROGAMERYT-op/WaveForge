@@ -12,7 +12,7 @@
     </script>
 
     <!-- Google tag (gtag.js) -->
-    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.0 speed fix) -->
+    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.1 speed fix) -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -55,8 +55,8 @@
 
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="assets/css/legal.css?v=12.8.0">
-    <!-- Google AdSense (Auto ads: in-page only). Deferred, after the stylesheet, so it never measures an unstyled page (v12.8.0) -->
+    <link rel="stylesheet" href="assets/css/legal.css?v=12.8.1">
+    <!-- Google AdSense (Auto ads: in-page only). Deferred, after the stylesheet, so it never measures an unstyled page (v12.8.1) -->
     <script defer src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3069890543088675" crossorigin="anonymous"></script>
 
 </head>
@@ -79,7 +79,7 @@
 
     <header class="page-hero">
         <h1>Privacy Policy</h1>
-        <p class="meta">Last updated: December 8, 2026</p>
+        <p class="meta">Last updated: December 12, 2026</p>
     </header>
 
     <main>
@@ -141,7 +141,7 @@
                 <li>What pages you view</li>
                 <li>What other sites you visited before coming to our site</li>
             </ul>
-            <p>We use this information only to improve WaveForge. Google Analytics plants a permanent cookie on your web browser to identify you as a unique user the next time you visit. This cookie cannot be used by anyone but Google.</p>
+            <p>We use this information only to improve WaveForge. Google Analytics sets cookies in your browser (such as <code>_ga</code>, which lasts up to two years) to recognise you as a returning visitor. They are used only by Google to produce anonymous visit statistics for us.</p>
             <p>You can opt out of Google Analytics by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out browser add-on</a>.</p>
         </section>
 
@@ -175,9 +175,10 @@
             <p>WaveForge uses the following third-party services:</p>
             <ul>
                 <li><strong>Google Analytics:</strong> For usage analytics (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
-                <li><strong>Google Fonts:</strong> For typography (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
+                <li><strong>Google Fonts:</strong> For the lyric and title fonts used inside the studio (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
                 <li><strong>Google AdSense:</strong> For advertising (<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">how Google uses cookies in advertising</a>)</li>
-                <li><strong>jsDelivr CDN:</strong> Delivers the video-export libraries and the optional AI lyrics model (<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener nofollow">privacy policy</a>)</li>
+                <li><strong>jsDelivr CDN:</strong> Delivers the video-export libraries and the speech-recognition library used by Auto-Lyrics (<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener nofollow">privacy policy</a>)</li>
+                <li><strong>Hugging Face:</strong> Only if you press Auto-Lyrics, your browser downloads the Whisper speech-recognition model files from huggingface.co. Your audio is not sent anywhere: transcription runs on your device (<a href="https://huggingface.co/privacy" target="_blank" rel="noopener nofollow">privacy policy</a>)</li>
             </ul>
             <p>These services may collect information sent by your browser as part of standard web operations.</p>
         </section>
@@ -201,7 +202,7 @@
                 <li><strong>Opt-out:</strong> Opt out of analytics tracking</li>
                 <li><strong>Portability:</strong> Request your data in a portable format</li>
             </ul>
-            <p>Since WaveForge collects minimal personal data, most of these rights can be exercised by clearing your browser cookies and local storage.</p>
+            <p>WaveForge itself does not collect or store personal data on a server: your files, settings and lyrics stay in your browser. The cookies described above are set by Google Analytics and Google AdSense, so you can use most of these rights by clearing your browser cookies and local storage, using Google's <a href="https://adssettings.google.com" target="_blank" rel="noopener">Ads Settings</a>, or installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out add-on</a>.</p>
         </section>
 
         <section class="section">
@@ -241,7 +242,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
     </button>
 
-    <script src="assets/js/ads.js?v=12.8.0" defer></script>
-    <script src="assets/js/legal.js?v=12.8.0" defer></script>
+    <script src="assets/js/ads.js?v=12.8.1" defer></script>
+    <script src="assets/js/legal.js?v=12.8.1" defer></script>
 </body>
 </html>
