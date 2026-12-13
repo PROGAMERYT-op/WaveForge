@@ -3,7 +3,7 @@
     <msapplication>
         <tile>
             <square150x150logo src="assets/img/apple-touch-icon.png"/>
-            <square310x310logo src="assets/img/og-image.png"/>
+            <square310x310logo src="assets/img/icon-512.png"/>
             <TileColor>#0b1020</TileColor>
         </tile>
     </msapplication>

@@ -1,10 +1,20 @@
-# WaveForge Studio v12.8.1 — Emotion Studio
+# WaveForge Studio v12.8.2 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.8.2 — One logo, one name
+- **One logo everywhere:** the diamond-and-waveform logo (from `logo.png`) is now:
+  - the browser-tab icon (`favicon.ico`)
+  - the app and home-screen icons (`icon-192`, `icon-512`, `icon-maskable-512`, `apple-touch-icon`)
+  - the top-left mark on every page (`assets/img/logo-mark.png`)
+- Each of these is a white diamond with the teal wave on the brand's navy-to-purple tile, without the small text, so it stays readable at 16 px.
+- The old four-bar `favicon.svg` was removed. Google's Organization logo is now the full `logo.png`.
+- **"WaveForge Studio" everywhere:** the header name on the homepage, the studio, all guide pages, About, Privacy and Terms now reads "WaveForge Studio" (it was "WaveForge").
+- Version, service-worker cache (`waveforge-v12.8.2`) and asset query strings moved to `12.8.2`, so returning visitors get the new icons.
 
 ## What's New in v12.8.1 — Bug-log fixes (Dec 12 test pass)
 - **BUG-01:** when a browser has no H.264 encoder and the export falls back to WebM, the Export window now says so before rendering and on the "ready" card. It also explains that YouTube and TikTok accept WebM and which browsers make MP4. The homepage export card says the same.
@@ -425,7 +435,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
 - **Creator tools:** Thumbnail Maker, Auto Shorts and Seamless Loop export (v12.8.0).
-- **Offline-ready PWA:** The service worker (`waveforge-v12.8.1`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.8.2`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
