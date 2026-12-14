@@ -1,4 +1,4 @@
-# WaveForge Visualizers — Mode Registry (v12.1.0)
+# WaveForge Visualizers — Mode Registry (v12.10.0)
 
 Each file in this folder implements **one** visualization mode and registers it
 into the shared `window.WaveForgeVisualizers` registry, keyed by mode number.
@@ -18,6 +18,8 @@ into the shared `window.WaveForgeVisualizers` registry, keyed by mode number.
 | 10     | `aurora.js`     | Aurora Silk      |                       |
 | 11     | `synthwave.js`  | Synthwave Grid   | ✅                    |
 | 12     | `phonk.js`      | Hardtekk Phonk   | ✅                    |
+| 13     | `radial.js`     | Radial Spectrum  |                       |
+| 14     | `orb.js`        | Orb Field        |                       |
 
 ## Adding a new mode
 

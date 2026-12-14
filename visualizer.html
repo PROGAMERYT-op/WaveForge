@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.9.0';
+            var VER = '12.10.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -47,7 +47,7 @@
     <meta name="google-adsense-account" content="ca-pub-3069890543088675">
 
     <title>WaveForge Studio | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
-    <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 13 audio-reactive visualizers, 16 emotion &amp; genre templates, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
+    <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 15 audio-reactive visualizers, 16 emotion &amp; genre templates, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
     <meta name="keywords" content="free music visualizer, online audio visualizer, music video maker, lo-fi visualizer, spotify canvas maker, phonk visualizer, edm visualizer, 4k mp4 audio visualizer, tiktok music visualizer, 9:16 audio visualizer">
     <meta name="author" content="WaveForge">
     <meta name="theme-color" content="#09090b">
@@ -72,7 +72,7 @@
     <meta property="og:image:alt" content="WaveForge Studio — free online 4K music visualizer">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="WaveForge Studio — Free 4K Online Music Visualizer">
-    <meta name="twitter:description" content="13 audio-reactive visualizers, 16 emotion &amp; genre templates and watermark-free 4K MP4 export, right in your browser.">
+    <meta name="twitter:description" content="15 audio-reactive visualizers, 16 emotion &amp; genre templates and watermark-free 4K MP4 export, right in your browser.">
     <meta name="twitter:image" content="https://waveforgestudio.in/assets/img/twitter-card.png">
     <meta property="og:image" content="https://waveforgestudio.in/assets/img/og-image.png">
 
@@ -95,7 +95,7 @@
             "url": "https://waveforgestudio.in/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.9.0",
+            "softwareVersion": "12.10.0",
             "isAccessibleForFree": true,
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
             "offers": {
@@ -131,7 +131,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.9.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.10.0">
 
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.3) -->
@@ -146,7 +146,7 @@
     <main class="visually-hidden" role="main">
         <article>
             <h2>WaveForge Studio — Free Online Music Visualizer for Every Genre</h2>
-            <p>Browser-based music visualizer with offline song pre-analysis, predictive beat-drop choreography, 16 emotion &amp; genre templates, trending edit fonts, 13 pro visualizers, 3-band EQ, and 4K MP4 exports.</p>
+            <p>Browser-based music visualizer with offline song pre-analysis, predictive beat-drop choreography, 16 emotion &amp; genre templates, trending edit fonts, 15 pro visualizers, 3-band EQ, and 4K MP4 exports.</p>
         </article>
     </main>
 
@@ -407,7 +407,7 @@
                     </div>
 
                     <div class="transport-group right-group">
-                        <button type="button" id="btn-mode" class="dock-btn" aria-label="Modes: change visualization mode" title="All 13 Pro Modes (M)">
+                        <button type="button" id="btn-mode" class="dock-btn" aria-label="Modes: change visualization mode" title="All 15 Pro Modes (M)">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                             <span class="dock-lbl">Modes</span>
                         </button>
@@ -771,7 +771,7 @@
 
                 <div class="settings-group" id="vz-pro-group">
                     <h3>🎛️ Visualizer Pro Controls <span class="shader-rack-badge">NEW v12.9</span></h3>
-                    <p class="setting-hint" style="margin-top:0">Fine-tune any of the 13 visualizers: move, resize, spin, mirror and change what it reacts to. Also applies to exports.</p>
+                    <p class="setting-hint" style="margin-top:0">Fine-tune any of the 15 visualizers: move, resize, spin, mirror and change what it reacts to. Also applies to exports.</p>
                     <div class="control-row"><label for="set-vz-scale">Size</label><input type="range" id="set-vz-scale" data-cfg="vzScale" min="40" max="200" step="1" value="100" data-unit="%"></div>
                     <div class="control-row"><label for="set-vz-x">Position ← →</label><input type="range" id="set-vz-x" data-cfg="vzX" min="-50" max="50" step="1" value="0" data-unit="%" data-signed="true"></div>
                     <div class="control-row"><label for="set-vz-y">Position ↑ ↓</label><input type="range" id="set-vz-y" data-cfg="vzY" min="-50" max="50" step="1" value="0" data-unit="%" data-signed="true"></div>
@@ -788,6 +788,22 @@
                             <option value="quad">4-way mirror</option>
                             <option value="k6">Kaleidoscope (6 slices)</option>
                             <option value="k8">Kaleidoscope (8 slices)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-radial-style">🌀 Radial Spectrum look</label>
+                        <select id="set-radial-style" data-cfg="radialStyle">
+                            <option value="bars" selected>Bars with peak caps</option>
+                            <option value="wave">Smooth wave</option>
+                            <option value="dots">Dots</option>
+                            <option value="blocks">LED blocks</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-orb-style">🔮 Orb Field look</label>
+                        <select id="set-orb-style" data-cfg="orbStyle">
+                            <option value="points" selected>Glowing points</option>
+                            <option value="rings">Points + latitude rings</option>
                         </select>
                     </div>
                     <h3 style="margin-top:14px">Reacts to</h3>
@@ -857,6 +873,11 @@
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
+                    <h3 style="margin-top:14px">Cinematic FX <span class="shader-rack-badge">NEW v12.10</span></h3>
+                    <div class="control-row"><label for="set-fx-rays">Light Rays (glow streams from the centre)</label><input type="range" id="set-fx-rays" data-cfg="fxRays" min="0" max="100" step="5" value="0" data-unit="%"></div>
+                    <div class="control-row"><label for="set-fx-trails">Echo Trails (motion blur)</label><input type="range" id="set-fx-trails" data-cfg="fxTrails" min="0" max="100" step="5" value="0" data-unit="%"></div>
+                    <div class="control-row"><label for="set-fx-lens">Beat Lens (fisheye swell on hits)</label><input type="range" id="set-fx-lens" data-cfg="fxLens" min="0" max="100" step="5" value="0" data-unit="%"></div>
+                    <div class="control-row"><label for="set-fx-grain">Film Grain</label><input type="range" id="set-fx-grain" data-cfg="fxGrain" min="0" max="100" step="5" value="0" data-unit="%"></div>
                 </div>
             </div>
 
@@ -1102,7 +1123,7 @@
             </div>
 
             <div class="version-info">
-                WaveForge Studio v12.9 • Free All-Genre Music Visualizer • 13 Engines • 4K MP4<br>
+                WaveForge Studio v12.10 • Free All-Genre Music Visualizer • 15 Engines • 4K MP4<br>
                 <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
                 <a href="index.html">Back to Home</a> •
                 <a href="about.html">About</a> •
@@ -1182,19 +1203,21 @@
             <div class="sheet-handle" aria-hidden="true"></div>
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">VERSION 12.9</span>
+                    <span class="modal-eyebrow">VERSION 12.10</span>
                     <h2 id="whatsnew-title">What's new in the studio</h2>
                 </div>
                 <button type="button" id="btn-close-whatsnew" class="close-icon-btn" aria-label="Close what's new">✕</button>
             </div>
             <div class="wn-list">
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🌀</span><div><strong>2 new visualizers</strong><p>Radial Spectrum (a mirrored ring around your cover art: bars, wave, dots or LED blocks) and Orb Field (a 3D sphere of glowing points).</p></div><button type="button" class="wiz-step-btn" data-wn-mode="13">Try it</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎞️</span><div><strong>Cinematic FX</strong><p>Light Rays, Echo Trails, a Beat Lens that swells on every hit, and Film Grain. They work on every device and in exports.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-visuals" data-wn-target="set-fx-rays">Open</button></div>
                 <div class="wn-item"><span class="wn-ico" aria-hidden="true">🧩</span><div><strong>Editor view on laptops</strong><p>Controls on the left, the live preview on the right, shown in the exact frame you'll export. Press E to switch views.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-branding">Show me</button></div>
                 <div class="wn-item"><span class="wn-ico" aria-hidden="true">❏</span><div><strong>Layers</strong><p>Add text, images, shapes and a second visualizer. Make them pulse to the beat and appear only when you want.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-layers">Open</button></div>
                 <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎛️</span><div><strong>Visualizer Pro controls</strong><p>Move, resize, spin, mirror or kaleidoscope any visualizer and choose what it reacts to.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-visuals" data-wn-target="vz-pro-group">Open</button></div>
                 <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎤</span><div><strong>Word-synced lyrics</strong><p>AI lyrics now time every word. 5 new styles, a Timing Editor with Tap Sync, and .LRC / .SRT download.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-lyrics">Open</button></div>
                 <div class="wn-item"><span class="wn-ico" aria-hidden="true">💾</span><div><strong>My Projects &amp; short links</strong><p>Save whole projects in your browser and share your look with a much shorter link.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-system">Open</button></div>
             </div>
-            <p class="setting-hint">Also new in 12.8: <button type="button" class="inline-link-btn" id="wn-thumb">Thumbnail Maker</button>, <button type="button" class="inline-link-btn" id="wn-shorts">Auto Shorts</button>, <button type="button" class="inline-link-btn" id="wn-loop">Seamless Loop</button> and <button type="button" class="inline-link-btn" id="wn-lite">Lite Preview</button>.</p>
+            <p class="setting-hint">From 12.8: <button type="button" class="inline-link-btn" id="wn-thumb">Thumbnail Maker</button>, <button type="button" class="inline-link-btn" id="wn-shorts">Auto Shorts</button>, <button type="button" class="inline-link-btn" id="wn-loop">Seamless Loop</button> and <button type="button" class="inline-link-btn" id="wn-lite">Lite Preview</button>.</p>
         </div>
     </div>
 
@@ -1421,26 +1444,28 @@
         </div>
     </div>
 
-    <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.9.0" defer></script>
-    <script src="Visualizers/wave.js?v=12.9.0" defer></script>
-    <script src="Visualizers/vinyl.js?v=12.9.0" defer></script>
-    <script src="Visualizers/particles.js?v=12.9.0" defer></script>
-    <script src="Visualizers/edge.js?v=12.9.0" defer></script>
-    <script src="Visualizers/rainy.js?v=12.9.0" defer></script>
-    <script src="Visualizers/cassette.js?v=12.9.0" defer></script>
-    <script src="Visualizers/lasers.js?v=12.9.0" defer></script>
-    <script src="Visualizers/terrain.js?v=12.9.0" defer></script>
-    <script src="Visualizers/tunnel.js?v=12.9.0" defer></script>
-    <script src="Visualizers/aurora.js?v=12.9.0" defer></script>
-    <script src="Visualizers/synthwave.js?v=12.9.0" defer></script>
-    <script src="Visualizers/phonk.js?v=12.9.0" defer></script>
+    <!-- VISUALIZER MODE REGISTRY (15 Emotion & Genre Pro Modes) -->
+    <script src="Visualizers/bars.js?v=12.10.0" defer></script>
+    <script src="Visualizers/wave.js?v=12.10.0" defer></script>
+    <script src="Visualizers/vinyl.js?v=12.10.0" defer></script>
+    <script src="Visualizers/particles.js?v=12.10.0" defer></script>
+    <script src="Visualizers/edge.js?v=12.10.0" defer></script>
+    <script src="Visualizers/rainy.js?v=12.10.0" defer></script>
+    <script src="Visualizers/cassette.js?v=12.10.0" defer></script>
+    <script src="Visualizers/lasers.js?v=12.10.0" defer></script>
+    <script src="Visualizers/terrain.js?v=12.10.0" defer></script>
+    <script src="Visualizers/tunnel.js?v=12.10.0" defer></script>
+    <script src="Visualizers/aurora.js?v=12.10.0" defer></script>
+    <script src="Visualizers/synthwave.js?v=12.10.0" defer></script>
+    <script src="Visualizers/phonk.js?v=12.10.0" defer></script>
+    <script src="Visualizers/radial.js?v=12.10.0" defer></script>
+    <script src="Visualizers/orb.js?v=12.10.0" defer></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.9.0" defer></script>
-    <script src="assets/js/webgl-fx.js?v=12.9.0" defer></script>
-    <script src="assets/js/lyrics.js?v=12.9.0" defer></script>
-    <script src="assets/js/app.js?v=12.9.0" defer></script>
-    <script src="assets/js/studio-pro.js?v=12.9.0" defer></script>
+    <script src="assets/js/ads.js?v=12.10.0" defer></script>
+    <script src="assets/js/webgl-fx.js?v=12.10.0" defer></script>
+    <script src="assets/js/lyrics.js?v=12.10.0" defer></script>
+    <script src="assets/js/app.js?v=12.10.0" defer></script>
+    <script src="assets/js/studio-pro.js?v=12.10.0" defer></script>
 </body>
 </html>

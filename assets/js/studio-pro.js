@@ -360,6 +360,139 @@
         ctx.restore();
     }
 
+
+    // =====================================================================
+    // v12.10 POST-FX (plain 2D canvas, so they work on every device and in exports)
+    //   Light Rays · Echo Trails · Beat Lens · Film Grain
+    // =====================================================================
+    let _grain = null;
+    function grainTile() {
+        if (_grain) return _grain;
+        const c = document.createElement('canvas');
+        c.width = c.height = 256;
+        const g = c.getContext('2d');
+        const img = g.createImageData(256, 256);
+        let seed = 1337;
+        const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+        for (let i = 0; i < img.data.length; i += 4) {
+            const v = Math.floor(rnd() * 255);
+            img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+            img.data[i + 3] = 255;
+        }
+        g.putImageData(img, 0, 0);
+        _grain = c;
+        return c;
+    }
+
+    function postFX(ctx, isExport) {
+        const C = W().CONFIG;
+        const rays = (C.fxRays || 0) / 100, trails = (C.fxTrails || 0) / 100, lens = (C.fxLens || 0) / 100, grain = (C.fxGrain || 0) / 100;
+        if (rays <= 0 && trails <= 0 && lens <= 0 && grain <= 0) { if (!isExport) offs.trailL = null; return; }
+        const c = ctx.canvas;
+        const Wd = c.width, Hd = c.height;
+        if (!Wd || !Hd) return;
+        const s = slotOf();
+        const kick = s.env || 0;
+        const st = W().APP_STATE;
+        const pcx = Wd / 2 + (C.vzX || 0) / 100 * Wd, pcy = Hd / 2 + (C.vzY || 0) / 100 * Hd;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+
+        // Echo trails: the last frames linger and fade (feedback through a held copy)
+        if (trails > 0) {
+            const key = isExport ? 'trailE' : 'trailL';
+            const o = offscreen(key, Wd, Hd);
+            // a new export (time jumped back) starts without trails from the last one
+            if (isExport && st.exportTime < (o.t || 0)) o.ready = false;
+            o.t = isExport ? st.exportTime : 0;
+            if (o.ready) {
+                // 'lighten' keeps still areas unchanged; moving bright parts leave fading trails
+                ctx.globalCompositeOperation = 'lighten';
+                ctx.globalAlpha = 0.45 + trails * 0.5;
+                ctx.drawImage(o.c, 0, 0);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1;
+            }
+            o.g.setTransform(1, 0, 0, 1, 0, 0);
+            o.g.globalCompositeOperation = 'copy';
+            o.g.drawImage(c, 0, 0);
+            o.g.globalCompositeOperation = 'source-over';
+            o.ready = true;
+        }
+
+        // Beat lens: the middle of the picture swells like a fisheye on every hit
+        if (lens > 0 && kick > 0.02) {
+            const R = Math.min(Wd, Hd) * 0.42;
+            const zoom = 1 + kick * lens * 0.22;
+            const size = Math.ceil(R * 2);
+            const o = offscreen('lens', size, size);
+            const g = o.g;
+            g.setTransform(1, 0, 0, 1, 0, 0);
+            g.globalCompositeOperation = 'source-over';
+            g.clearRect(0, 0, size, size);
+            const sr = R / zoom;
+            g.drawImage(c, pcx - sr, pcy - sr, sr * 2, sr * 2, 0, 0, size, size);
+            g.globalCompositeOperation = 'destination-in';
+            const mask = g.createRadialGradient(R, R, R * 0.55, R, R, R);
+            mask.addColorStop(0, 'rgba(0,0,0,1)');
+            mask.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = mask;
+            g.fillRect(0, 0, size, size);
+            g.globalCompositeOperation = 'source-over';
+            ctx.drawImage(o.c, pcx - R, pcy - R);
+        }
+
+        // Light rays: bright parts of the frame stream outward from the visualizer centre
+        if (rays > 0) {
+            const sw = Math.max(64, Math.round(Wd / 4)), sh = Math.max(36, Math.round(Hd / 4));
+            const src = offscreen('raysSrc', sw, sh);
+            const acc = offscreen('raysAcc', sw, sh);
+            src.g.setTransform(1, 0, 0, 1, 0, 0);
+            src.g.globalCompositeOperation = 'copy';
+            if ('filter' in src.g) src.g.filter = 'brightness(0.75) contrast(2.4) saturate(1.3)';
+            src.g.drawImage(c, 0, 0, sw, sh);
+            if ('filter' in src.g) src.g.filter = 'none';
+            src.g.globalCompositeOperation = 'source-over';
+            acc.g.setTransform(1, 0, 0, 1, 0, 0);
+            acc.g.globalCompositeOperation = 'source-over';
+            acc.g.clearRect(0, 0, sw, sh);
+            acc.g.globalCompositeOperation = 'lighter';
+            const ox = pcx / Wd * sw, oy = pcy / Hd * sh;
+            const steps = 8, spread = 0.38 + kick * 0.25;
+            for (let i = 1; i <= steps; i++) {
+                const k = 1 + spread * i / steps;
+                acc.g.globalAlpha = (1 - i / (steps + 1)) * 0.32;
+                acc.g.drawImage(src.c, ox - ox * k, oy - oy * k, sw * k, sh * k);
+            }
+            acc.g.globalAlpha = 1;
+            acc.g.globalCompositeOperation = 'source-over';
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = Math.min(1, rays * (0.55 + kick * 0.35));
+            ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(acc.c, 0, 0, Wd, Hd);
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // Film grain: fine moving noise for a filmic texture (deterministic per frame for exports)
+        if (grain > 0) {
+            const tile = grainTile();
+            const t = W().nowSec();
+            const f = Math.floor(t * 24);
+            const ox = (f * 73) % 256, oy = (f * 151) % 256;
+            const scale = Math.max(1, Math.round(Math.min(Wd, Hd) / 900));
+            ctx.globalCompositeOperation = 'overlay';
+            ctx.globalAlpha = grain * 0.42;
+            ctx.translate(-ox * scale, -oy * scale);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = ctx.createPattern(tile, 'repeat');
+            ctx.fillRect(0, 0, Wd / scale + 512, Hd / scale + 512);
+        }
+        ctx.restore();
+    }
+
     // Draws the active visualizer with the Pro transform, then extra visualizer layers and the mirror
     Pro.renderMode = function (mod, fn, engine, ctx, w, h, data, isBeat, isExport) {
         const C = W().CONFIG;
@@ -412,6 +545,7 @@
             try { applyMirror(ctx, C.vzMirror); } catch (e) {}
         }
         Layers.render(ctx, w, h, data, isBeat, isExport, 'viz');
+        try { postFX(ctx, isExport); } catch (e) {}
     };
 
     Pro.afterOverlays = function (ctx, w, h, data, isBeat, isExport) {
@@ -1480,8 +1614,15 @@
                 W().UI.toggleSettings(true);
                 const tab = document.querySelector(`.settings-tab[data-tab="${b.dataset.wnTab}"]`);
                 if (tab) tab.click();
-                const target = b.dataset.wnTarget && $(b.dataset.wnTarget);
+                let target = b.dataset.wnTarget && $(b.dataset.wnTarget);
+                if (target && target.closest('.control-row')) target = target.closest('.control-row');
                 if (target) setTimeout(() => { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); target.classList.add('wn-highlight'); setTimeout(() => target.classList.remove('wn-highlight'), 2600); }, 300);
+            }));
+            document.querySelectorAll('[data-wn-mode]').forEach((b) => b.addEventListener('click', () => {
+                const m = $('whatsnew-modal');
+                if (m) m.classList.remove('open');
+                const pill = document.querySelector(`.qmode-pill[data-mode="${b.dataset.wnMode}"]`);
+                if (pill) pill.click();
             }));
             document.addEventListener('keydown', (e) => {
                 const tag = e.target.tagName;

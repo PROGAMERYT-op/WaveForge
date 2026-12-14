@@ -1,4 +1,4 @@
-# WaveForge Studio v12.9.0 — Emotion Studio
+# WaveForge Studio v12.10.0 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
@@ -6,11 +6,19 @@ Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
 
+## What's New in v12.10.0 — Radial Spectrum, Orb Field and cinematic FX
+- **Mode 13, 🌀 Radial Spectrum (`Visualizers/radial.js`):** a mirrored circular spectrum around your logo or cover art (falls back to a drawn music-note disc), with four looks picked in Visuals & AI → Visualizer Pro: bars with peak caps, smooth wave, dots and LED blocks. Inner echo ring, per-bar auto-level so the whole ring moves (not only the bass at the top), beat flash ring and sparks thrown outward on hits. Glows are drawn once per path, so it stays fast on phones and software renderers.
+- **Mode 14, 🔮 Orb Field (`Visualizers/orb.js`):** a turning 3D sphere of 900 glowing points (Fibonacci layout). Each latitude band follows its own part of the spectrum (bass at the poles, highs at the equator), with a shockwave ring on hits. Looks: glowing points, or points plus latitude rings.
+- **Cinematic FX (Visuals & AI → Post-Processing):** Light Rays (bright parts stream out from the visualizer centre), Echo Trails (moving parts leave fading trails; still areas are untouched), Beat Lens (fisheye swell on every hit) and Film Grain (deterministic per frame, so exports are stable). All four are plain 2D canvas, so they work on every device, including those where the WebGL shaders are off, and they render into exports.
+- 15 modes everywhere: studio mode grid and quick strip (new modes near the front, marked NEW), homepage mode cards with new preview posters and loops (`assets/previews/radial-spectrum.*`, `orb-field.*`), counts and copy on every page, manifest and JSON-LD.
+- **How these were made:** the ideas (a circular spectrum, a 3D point sphere, rays, trails, lens, grain) are common music-visualizer features. Every line of code, every look and every name here is original WaveForge work. No other product's code, shaders, presets, images or names were used.
+- What's new window, homepage banner and version chip updated. Version, service-worker cache (`waveforge-v12.10.0`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.10.0`.
+
 ## What's New in v12.9.0 — Editor view, Layers, Visualizer Pro, word-synced lyrics, Projects
 - **Editor view on laptops and desktops (≥1100 px wide):** the controls dock on the left with a vertical tab rail, and the live preview sits on the right in the exact export frame (16:9, 9:16, 1:1 or 4:5) with a frame switcher and a safe-zone toggle above it. The canvas is sized to the export aspect, so what you see is what you export. The Settings button now folds the panel away for a bigger preview; Escape no longer closes it. `E` or the new header button switches to the old full-screen view, and the choice is remembered. Phones and small windows keep the full-screen studio, and every feature works in both.
 - **6 tabs:** Style & Text, **Lyrics** (moved to its own tab), Visuals & AI, **Layers** (new), Audio & EQ, **Projects** (was Presets). On phones the tabs scroll sideways.
 - **Layers (`assets/js/studio-pro.js`):** add Text, Image, Shape (ring, circle, rectangle, frame, line, spectrum ring) and an extra Visualizer (any of the other 12 modes in its own box, with Screen blending so its dark background disappears). Every layer has position, scale, rotation, opacity and blend mode, reacts to beats / bass / mids / highs / loudness (pulse, flash, glow, shake or wobble), and can appear and disappear at set times with fade, slide, pop or typewriter animations. Drag a layer on the preview to move it, scroll to resize it, Delete removes it. Layers are part of the export, the thumbnail and presets. Layer images are kept in IndexedDB so they survive a reload.
-- **Visualizer Pro rack (Visuals & AI tab):** for all 13 visualizers: size, position, rotation, auto-spin, beat bounce, opacity, mirror (left/right, top/bottom, 4-way) and 6- or 8-slice kaleidoscope, plus "reacts to" gains for bass, mids and highs, a frequency-range window and a fall-off smoother. Implemented as a wrapper around each mode's `render()` (`__wfPro.renderMode`) and a spectrum shaper (`__wfPro.shapeData`), so no visualizer file changed and exports match the preview.
+- **Visualizer Pro rack (Visuals & AI tab):** for all 15 visualizers: size, position, rotation, auto-spin, beat bounce, opacity, mirror (left/right, top/bottom, 4-way) and 6- or 8-slice kaleidoscope, plus "reacts to" gains for bass, mids and highs, a frequency-range window and a fall-off smoother. Implemented as a wrapper around each mode's `render()` (`__wfPro.renderMode`) and a spectrum shaper (`__wfPro.shapeData`), so no visualizer file changed and exports match the preview.
 - **Lyrics:** Auto-Lyrics asks Whisper for **word-level timestamps** and groups the words into lines (falls back to line timestamps), with an optional more accurate model (Whisper Base). Enhanced LRC `<mm:ss.xx>` word tags are imported and exported. Lines without word timing get a natural estimate. **5 new styles:** Karaoke Fill (each word fills with colour as it is sung), Pop-In Words, Typewriter, Scrolling Stack (previous / current / next) and Neon Sign. New **Lyric Size** and **Timing Offset** sliders. New **Timing Editor**: per-line ▶ play, time field, ±0.1 s, "set to now", delete, add line, shift all, and **Tap Sync** (play the song, tap or press Enter at each line). **Download .LRC / .SRT.**
 - **My Projects (Projects tab):** save the whole project in this browser (IndexedDB): look, layers, lyrics with word timing, background image/video, logo and optionally the song file, with a thumbnail. Open, update ("Save changes"), "Save as new" and delete; storage use is shown. Nothing is uploaded.
 - **Short share links:** the share link now carries only the settings that differ from the defaults, deflate-compressed (`#s=`), with an uncompressed fallback (`#j=`) for old browsers. Layers are sent without their default values; image layers are left out because the picture never leaves the device. Old `#p=` links still work.
@@ -277,7 +285,7 @@ The homepage now looks and moves like music, with no audio and no extra waiting.
 - **Mouse spotlight** in the hero that follows the cursor.
 - **Genre marquee** under the hero (Lo-Fi ✦ Phonk ✦ Slowed + Reverb ✦ Synthwave ✦ EDM ✦ Hip-Hop…) in alternating filled and outlined type.
 - **Waveform dividers** between sections, with a colour sweep running through the bars.
-- **Stats strip:** 13 visualizer engines · 16 genre & mood templates · 4K MP4 at 60 FPS · $0 (no watermark, no sign-up). The numbers count up as they scroll into view.
+- **Stats strip:** 15 visualizer engines · 16 genre & mood templates · 4K MP4 at 60 FPS · $0 (no watermark, no sign-up). The numbers count up as they scroll into view.
 - **Premium cards:** on hover, template and mode cards get a cursor spotlight, a spinning gradient border and a gentle 3D tilt.
 - Film-grain texture on capable devices, and the eyebrow pill now promotes the Edge Glow slowed + reverb template.
 
@@ -311,7 +319,7 @@ The homepage now looks and moves like music, with no audio and no extra waiting.
 ### 🧹 Clean release: Google Colab renderer removed
 - The **Google Colab cloud renderer** added in v12.2.0 has been **discontinued and removed**. Every export runs in your own browser again, as it always has: the fast WebCodecs exporter, with the realtime recorder as a fallback.
 - Removed: the `colab/` folder (notebook, Flask render server, headless render script), the hidden **"☁️ Render on Colab"** export switch, and the `?colab=` link handling in the studio (about 160 lines of `app.js`).
-- **Nothing changes for normal visitors.** The switch only ever appeared when the studio was opened through a Colab link. Exports, the Ending CTA, presets, lyrics, ads and all 13 visualizers and 16 templates work exactly as in v12.2.0.
+- **Nothing changes for normal visitors.** The switch only ever appeared when the studio was opened through a Colab link. Exports, the Ending CTA, presets, lyrics, ads and all 15 visualizers and 16 templates work exactly as in v12.2.0.
 - `deploy.sh` now deletes the old `colab/` folder from your repository when you deploy, so it disappears from GitHub as well.
 
 ### Housekeeping
@@ -399,7 +407,7 @@ The homepage now looks and moves like music, with no audio and no extra waiting.
 
 ---
 
-## 13 Visualization Engines
+## 15 Visualization Engines
 
 | Mode | Name | Best For |
 | :--- | :--- | :--- |
@@ -453,7 +461,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
 - **Creator tools:** Thumbnail Maker, Auto Shorts and Seamless Loop export (v12.8.0).
-- **Offline-ready PWA:** The service worker (`waveforge-v12.9.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.10.0`) caches the studio, all 15 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
@@ -494,7 +502,7 @@ favicon.ico
 sw.js                 Service worker (offline cache)
 assets/
   js/app.js           Studio engine: audio, emotion AI, beat detection, export, UI
-  js/studio-pro.js    Editor view, Layers, Visualizer Pro, My Projects, short links, lyric Timing Editor (v12.9)
+  js/studio-pro.js    Editor view, Layers, Visualizer Pro, cinematic FX, My Projects, short links, lyric Timing Editor (v12.9–12.10)
   js/lyrics.js        Synced lyrics (word timing, 10 styles) + Whisper auto-lyrics
   js/showcase.js      Click-to-load YouTube players for the showcase page
   js/webgl-fx.js      WebGL2 post-FX shaders

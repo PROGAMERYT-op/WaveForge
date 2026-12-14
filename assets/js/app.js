@@ -1,7 +1,7 @@
 /**
- * WaveForge Music Visualizer Studio v12.9.0
+ * WaveForge Music Visualizer Studio v12.10.0
  * Features:
- *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
+ *  - 15 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
  *  - 3-Band Hardware Equalizer, On-Canvas Typography, Post-FX & 4 Aspect Ratios
  *  - Zero-Suspend Radix-2 FFT Turbo MP4 Export Engine (with automatic mobile codec/resolution negotiation & neon glow preservation)
@@ -791,6 +791,8 @@
         vzMirror: 'off', vzBass: 100, vzMid: 100, vzTreble: 100, vzRangeLo: 0, vzRangeHi: 100, vzRelease: 0,
         // v12.9 lyric extras
         lyricOffset: 0, lyricSize: 100,
+        // v12.10 extra post-FX and styles for the new modes
+        fxRays: 0, fxTrails: 0, fxLens: 0, fxGrain: 0, radialStyle: 'bars', orbStyle: 'points',
         // v12.9 layers (text / image / shape / visualizer), edited in the Layers tab
         layers: []
     };
@@ -982,7 +984,9 @@
         vzScale: 'set-vz-scale', vzX: 'set-vz-x', vzY: 'set-vz-y', vzRotate: 'set-vz-rotate', vzSpin: 'set-vz-spin',
         vzBounce: 'set-vz-bounce', vzOpacity: 'set-vz-opacity', vzMirror: 'set-vz-mirror', vzBass: 'set-vz-bass',
         vzMid: 'set-vz-mid', vzTreble: 'set-vz-treble', vzRangeLo: 'set-vz-lo', vzRangeHi: 'set-vz-hi',
-        vzRelease: 'set-vz-release', lyricOffset: 'set-lyric-offset', lyricSize: 'set-lyric-size'
+        vzRelease: 'set-vz-release', lyricOffset: 'set-lyric-offset', lyricSize: 'set-lyric-size',
+        fxRays: 'set-fx-rays', fxTrails: 'set-fx-trails', fxLens: 'set-fx-lens', fxGrain: 'set-fx-grain',
+        radialStyle: 'set-radial-style', orbStyle: 'set-orb-style'
     };
 
     // Repairs invalid or out-of-range values so a bad preset can never stop the audio engine
@@ -2143,7 +2147,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.9.0',
+        SRC: 'assets/js/song-analyzer.js?v=12.10.0',
         _seq: 0,
 
         _mono(buf) {
@@ -4125,7 +4129,7 @@
 
     // ============================================
     // STACKABLE MOOD ATMOSPHERE ENGINE (v12.0)
-    // Works across ALL 13 visualizers in both live preview & 4K offline export
+    // Works across ALL 15 visualizers in both live preview & 4K offline export
     // ============================================
     // v12.7.2 mood layers: night storm, colour grades and the "full song" call-to-action.
     const MoodFX = {
@@ -5021,7 +5025,7 @@
 
     const MODE_CATEGORIES = {
         7: 'lofi', 4: 'lofi', 5: 'lofi', 2: 'lofi', 10: 'lofi',
-        6: 'viral', 12: 'viral', 9: '3d', 8: '3d', 11: '3d',
+        6: 'viral', 12: 'viral', 13: 'viral', 9: '3d', 8: '3d', 11: '3d', 14: '3d',
         0: 'classic', 1: 'classic', 3: 'classic'
     };
 
@@ -5537,7 +5541,7 @@
             const grid = document.getElementById('mode-grid');
             if (!grid) return;
             grid.innerHTML = '';
-            const order = [7, 4, 5, 2, 6, 12, 8, 10, 9, 11, 0, 1, 3].filter(k => VIS_MODS[k]);
+            const order = [7, 13, 4, 5, 2, 6, 12, 14, 8, 10, 9, 11, 0, 1, 3].filter(k => VIS_MODS[k]);
 
             order.forEach(key => {
                 const mod = VIS_MODS[key];
@@ -7419,7 +7423,7 @@
         }
         if (urlParams.has('whatsnew')) setTimeout(() => CreatorTools.openWhatsNew(), 500);
 
-        console.log('%c🧠 WaveForge Studio v12.9.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.10.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
