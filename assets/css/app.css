@@ -1363,3 +1363,128 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
 
 /* Very small phones (320 px): only the logo fits next to the buttons */
 @media (max-width: 340px) { h1.brand { display: none; } }
+
+/* ==========================================================================
+   v12.9 — 6-tab control, Layers, Projects, Lyric timing editor
+   ========================================================================== */
+.settings-tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+.settings-tabs::-webkit-scrollbar { display: none; }
+.settings-tab { flex: 1 0 auto; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.settings-tab .tab-ico { display: none; }
+.editor-only-btn { display: none !important; }
+.control-row.control-col { flex-direction: column; align-items: stretch; gap: 6px; }
+.num-input { max-width: 92px; }
+.control-row > button { font-size: 0.72rem; padding: 6px 10px; flex-shrink: 0; }
+
+.layer-add-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.layer-add-row button { font-size: 0.74rem; padding: 8px 4px; }
+.layer-list, .proj-list, .le-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.layer-item, .proj-item {
+    display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border);
+}
+.layer-item.selected { border-color: var(--accent-text); background: var(--accent-soft); }
+.layer-item button, .proj-item button { padding: 5px 7px; font-size: 0.72rem; min-width: 28px; height: 30px; background: transparent; border: 1px solid transparent; }
+.layer-item button:hover:not(:disabled), .proj-item button:hover { background: rgba(255, 255, 255, 0.07); }
+.layer-item button:disabled { opacity: 0.3; }
+.layer-item .ly-name { flex: 1; justify-content: flex-start; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; gap: 8px; font-weight: 600; color: var(--text-main); }
+.ly-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); font-size: 0.72rem; flex-shrink: 0; }
+.ly-del:hover { color: var(--danger-color); }
+.proj-item img, .proj-noimg { width: 64px; height: 40px; object-fit: cover; border-radius: 6px; background: #000; flex-shrink: 0; display: grid; place-items: center; color: var(--text-muted); }
+.proj-item.current { border-color: var(--accent-text); }
+.proj-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.proj-meta strong { font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-meta small { font-size: 0.68rem; color: var(--text-muted); }
+.proj-item button[data-act="open"] { border-color: var(--panel-border-strong); }
+
+.le-modal { max-width: 760px; }
+.le-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.le-tools button { font-size: 0.74rem; padding: 7px 11px; }
+.le-tapbar { display: flex; gap: 8px; margin: 8px 0 10px; position: sticky; top: -20px; z-index: 2; }
+.le-tap-hit { flex: 1; padding: 16px 12px; font-size: 0.86rem; background: var(--accent-fill); color: #fff; border: none; border-radius: 12px; text-align: left; }
+.le-tap-hit strong { display: block; margin-top: 3px; font-size: 1rem; }
+.le-list li { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px; border: 1px solid transparent; }
+.le-list li.active { border-color: var(--accent-text); background: var(--accent-soft); }
+.le-list li button { padding: 4px 7px; font-size: 0.74rem; min-width: 28px; height: 30px; background: transparent; }
+.le-list .le-time { width: 86px; font-family: var(--font-mono); font-size: 0.74rem; padding: 6px; flex-shrink: 0; }
+.le-list .le-text { flex: 1; min-width: 0; font-size: 0.8rem; padding: 6px 8px; }
+.le-empty { color: var(--text-muted); font-size: 0.8rem; padding: 12px 4px; }
+@media (max-width: 560px) {
+    .le-list li { flex-wrap: wrap; }
+    .le-list .le-text { flex-basis: 100%; order: 9; }
+    .layer-add-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Preview toolbar (editor view only) */
+.preview-bar {
+    position: fixed; z-index: var(--z-ui); display: flex; align-items: center; gap: 4px; height: 34px;
+    font-size: 0.72rem; color: var(--text-muted);
+}
+.preview-bar[hidden] { display: none; }
+.pv-label { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-subtle); margin-right: 6px; }
+.pv-btn { padding: 4px 10px; height: 28px; font-size: 0.72rem; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--panel-border); color: var(--text-dim); }
+.pv-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-text); color: #fff; }
+.pv-info { margin-left: auto; font-family: var(--font-mono); font-size: 0.64rem; color: var(--text-subtle); white-space: nowrap; }
+
+/* ==========================================================================
+   DESKTOP EDITOR VIEW (≥1100px, v12.9): controls docked left, live export-frame preview right
+   ========================================================================== */
+body.wf-editor { --ed-panel: 404px; --ed-rail: 68px; background: #0b0b0e; }
+body.wf-editor.wf-panel-collapsed { --ed-panel: 0px; }
+body.wf-editor .editor-only-btn { display: inline-flex !important; }
+body.wf-editor #viz-canvas {
+    inset: auto; border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 70px rgba(0, 0, 0, 0.65);
+    background: #000;
+}
+body.wf-editor #ui-layer { padding: 10px 14px 12px; }
+body.wf-editor .dock-wrapper { padding-left: calc(var(--ed-panel) + 6px); }
+body.wf-editor .control-bar { max-width: none; border-radius: 14px; }
+body.wf-editor #btn-zen { display: none !important; }
+body.wf-editor #settings-modal {
+    position: fixed; inset: auto; left: 0; top: var(--ed-top, 70px); bottom: 0; width: var(--ed-panel);
+    background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+    z-index: calc(var(--z-ui) + 1); display: block; transition: none;
+}
+body.wf-editor.wf-panel-collapsed #settings-modal { display: none; }
+body.wf-editor #settings-modal .modal {
+    width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0 16px 0 0;
+    border-left: 0; border-bottom: 0; transform: none; box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35);
+    padding: 14px 18px 28px calc(var(--ed-rail) + 16px); overflow-y: auto; overscroll-behavior: contain;
+    background: #101013;
+}
+body.wf-editor #settings-modal .modal-header { margin-bottom: 12px; padding-bottom: 10px; }
+body.wf-editor #settings-modal .modal-header h2 { font-size: 1rem; }
+body.wf-editor #btn-close-settings { width: 28px; height: 28px; font-size: 0.8rem; }
+body.wf-editor .settings-tabs {
+    position: fixed; left: 0; top: var(--ed-top, 70px); bottom: 0; width: var(--ed-rail);
+    flex-direction: column; justify-content: flex-start; gap: 4px; overflow-y: auto;
+    margin: 0; padding: 12px 6px; border-radius: 0; border: 0; border-right: 1px solid var(--panel-border);
+    background: #0c0c0f; z-index: 2;
+}
+body.wf-editor.wf-panel-collapsed .settings-tabs { display: none; }
+body.wf-editor .settings-tab { flex: 0 0 auto; flex-direction: column; gap: 4px; padding: 9px 2px; white-space: normal; font-size: 0.6rem; line-height: 1.15; text-align: center; border: 1px solid transparent; }
+body.wf-editor .settings-tab .tab-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; font-size: 0.95rem; background: rgba(255, 255, 255, 0.04); }
+body.wf-editor .settings-tab.active { background: transparent; border-color: transparent; color: #fff; }
+body.wf-editor .settings-tab.active .tab-ico { background: var(--accent-fill); color: #fff; }
+body.wf-editor .settings-tab:hover .tab-ico { background: rgba(255, 255, 255, 0.1); }
+body.wf-editor .settings-tab.active:hover .tab-ico { background: var(--accent-fill); }
+body.wf-editor .version-info { font-size: 0.66rem; }
+body.wf-editor .template-wizard-bar { max-width: none; }
+body.wf-editor .studio-onboarding { left: calc(var(--ed-panel) + (100vw - var(--ed-panel)) / 2); }
+body.wf-editor #toast-container { left: calc(var(--ed-panel) + (100vw - var(--ed-panel)) / 2); top: auto; bottom: 168px; }
+/* narrow docked panel: label on its own line, control full width (range + value side by side) */
+body.wf-editor #settings-modal .control-row:not(.toggle-row) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; }
+body.wf-editor #settings-modal .control-row:not(.toggle-row) > label:not(.toggle-switch) { grid-column: 1 / -1; font-size: 0.8rem; }
+body.wf-editor #settings-modal .control-row:not(.toggle-row) > select,
+body.wf-editor #settings-modal .control-row:not(.toggle-row) > .text-input,
+body.wf-editor #settings-modal .control-row:not(.toggle-row) > textarea,
+body.wf-editor #settings-modal .control-row:not(.toggle-row) > input[type="color"] { grid-column: 1 / -1; width: 100%; min-width: 0; max-width: none; }
+body.wf-editor #settings-modal .control-row:not(.toggle-row) > input[type="range"] { grid-column: 1; width: 100%; min-width: 0; }
+body.wf-editor #settings-modal .control-row:not(.toggle-row) > .num-input { grid-column: 1; max-width: none; }
+body.wf-editor #settings-modal .control-row.toggle-row > label:not(.toggle-switch) { font-size: 0.8rem; }
+#layer-props-body input[type="color"] { width: 72px; height: 32px; padding: 2px; border-radius: 8px; border: 1px solid var(--panel-border-strong); background: transparent; cursor: pointer; }
+body.wf-editor #settings-modal #layer-props-body .control-row:not(.toggle-row) > input[type="color"] { width: 72px; grid-column: 1; }
+.le-list .text-input { background: var(--surface-elevated); border: 1px solid var(--panel-border-strong); color: var(--text-main); border-radius: 8px; font-family: var(--font-family); }
+.le-list .le-time { font-family: var(--font-mono); }
+.le-list .text-input:focus { outline: none; border-color: var(--accent-text); box-shadow: var(--focus-ring); }

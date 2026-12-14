@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.8.3
+ * WaveForge Music Visualizer Studio v12.9.0
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -785,7 +785,14 @@
         lyricCase: 'normal',
         colorGrade: 'off',
         ctaEnabled: false,
-        ctaText: 'listen to the full song'
+        ctaText: 'listen to the full song',
+        // v12.9 Visualizer Pro rack (applies to every mode)
+        vzScale: 100, vzX: 0, vzY: 0, vzRotate: 0, vzSpin: 0, vzBounce: 0, vzOpacity: 100,
+        vzMirror: 'off', vzBass: 100, vzMid: 100, vzTreble: 100, vzRangeLo: 0, vzRangeHi: 100, vzRelease: 0,
+        // v12.9 lyric extras
+        lyricOffset: 0, lyricSize: 100,
+        // v12.9 layers (text / image / shape / visualizer), edited in the Layers tab
+        layers: []
     };
 
     const DEFAULT_CONFIG = JSON.parse(JSON.stringify(CONFIG));
@@ -971,7 +978,11 @@
         logoShakeIntensity: 'set-shake', logoGlowSize: 'set-glow-size', logoRayCount: 'set-ray-count',
         logoLineThickness: 'set-line-thick', shakeMode: 'set-shake-mode', atmosphere: 'set-atmosphere',
         handheldIntensity: 'set-handheld-int', lyricPosition: 'set-lyric-pos',
-        lyricFont: 'set-lyric-font', lyricCase: 'set-lyric-case', colorGrade: 'set-color-grade'
+        lyricFont: 'set-lyric-font', lyricCase: 'set-lyric-case', colorGrade: 'set-color-grade',
+        vzScale: 'set-vz-scale', vzX: 'set-vz-x', vzY: 'set-vz-y', vzRotate: 'set-vz-rotate', vzSpin: 'set-vz-spin',
+        vzBounce: 'set-vz-bounce', vzOpacity: 'set-vz-opacity', vzMirror: 'set-vz-mirror', vzBass: 'set-vz-bass',
+        vzMid: 'set-vz-mid', vzTreble: 'set-vz-treble', vzRangeLo: 'set-vz-lo', vzRangeHi: 'set-vz-hi',
+        vzRelease: 'set-vz-release', lyricOffset: 'set-lyric-offset', lyricSize: 'set-lyric-size'
     };
 
     // Repairs invalid or out-of-range values so a bad preset can never stop the audio engine
@@ -1010,6 +1021,8 @@
         CONFIG.overlayTitle = CONFIG.overlayTitle.slice(0, 60);
         CONFIG.overlayArtist = CONFIG.overlayArtist.slice(0, 60);
         CONFIG.ctaText = CONFIG.ctaText.slice(0, 40);
+        if (!Array.isArray(CONFIG.layers)) CONFIG.layers = [];
+        if (window.__wfPro && window.__wfPro.sanitizeLayers) CONFIG.layers = window.__wfPro.sanitizeLayers(CONFIG.layers);
     }
 
     // ============================================
@@ -2130,7 +2143,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.8.3',
+        SRC: 'assets/js/song-analyzer.js?v=12.9.0',
         _seq: 0,
 
         _mono(buf) {
@@ -4082,7 +4095,8 @@
                 ctx.translate(-cx, -cy);
             }
             const renderFn = mod.renderExport || mod.render;
-            renderFn(viz, ctx, width, height, width / 2, height / 2, data, isBeat);
+            if (window.__wfPro && window.__wfPro.renderMode) window.__wfPro.renderMode(mod, renderFn, viz, ctx, width, height, data, isBeat, true);
+            else renderFn(viz, ctx, width, height, width / 2, height / 2, data, isBeat);
             ctx.restore();
 
             if (typeof viz !== 'undefined' && viz) {
@@ -4090,6 +4104,7 @@
                     ? progressRatio
                     : (audio.getDuration() > 0 ? audio.getCurrentTime() / audio.getDuration() : 0);
                 viz.renderPostOverlays(ctx, width, height, isBeat, prog, true);
+                if (window.__wfPro && window.__wfPro.afterOverlays && !this._inOutroFrame) window.__wfPro.afterOverlays(ctx, width, height, data, isBeat, true);
             }
 
             if (typeof APP_STATE.outroT === 'number') drawExportOutro(ctx, width, height, APP_STATE.outroT, OUTRO_SEC);
@@ -4493,8 +4508,10 @@
             const oldH = this.height || window.innerHeight;
             // Lite preview renders fewer pixels on high-density phone screens (exports are unaffected)
             const dpr = Math.min(window.devicePixelRatio || 1, LitePreview.on ? 1.25 : 2);
-            this.width = window.innerWidth;
-            this.height = window.innerHeight;
+            // Desktop editor layout (v12.9): the canvas is the live preview panel, sized to the export frame
+            const pr = (window.__wfPro && window.__wfPro.previewRect) ? window.__wfPro.previewRect() : null;
+            this.width = pr ? pr.w : window.innerWidth;
+            this.height = pr ? pr.h : window.innerHeight;
             this.canvas.width = Math.round(this.width * dpr);
             this.canvas.height = Math.round(this.height * dpr);
             this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4554,6 +4571,11 @@
         }
 
         processData(data) {
+            const out = this._logMap(data);
+            return (window.__wfPro && window.__wfPro.shapeData) ? window.__wfPro.shapeData(out) : out;
+        }
+
+        _logMap(data) {
             if (CONFIG.freqScale !== 'log') return data;
             const src = data.freq;
             if (!src || !src.length) return data;
@@ -4740,9 +4762,9 @@
 
             // P1: Synced Karaoke / Auto-Lyrics Overlay (Live + 4K Export)
             if (window.WaveForgeLyrics && window.WaveForgeLyrics.lines.length > 0 && CONFIG.lyricStyle !== 'off') {
-                const lyricTime = (APP_STATE.exportTime !== null)
+                const lyricTime = ((APP_STATE.exportTime !== null)
                     ? APP_STATE.exportTime
-                    : (audio ? audio.getCurrentTime() : 0);
+                    : (audio ? audio.getCurrentTime() : 0)) - (Number(CONFIG.lyricOffset) || 0);
                 window.WaveForgeLyrics.renderOnCanvas(ctx, bounds, lyricTime, {
                     style: CONFIG.lyricStyle || 'karaoke',
                     position: CONFIG.lyricPosition || 'auto',
@@ -4752,6 +4774,7 @@
                     ctaActive: !!(CONFIG.ctaEnabled && CONFIG.ctaText),
                     accent: this.getColor(0),
                     beatPulse: CONFIG.overlayBeatPulse,
+                    size: (CONFIG.lyricSize || 100) / 100,
                     isBeat
                 });
             }
@@ -4982,11 +5005,13 @@
             ctx.lineWidth = 2;
             ctx.lineCap = 'round';
 
-            mod.render(this, ctx, w, h, cx, cy, data, isBeat);
+            if (window.__wfPro && window.__wfPro.renderMode) window.__wfPro.renderMode(mod, mod.render, this, ctx, w, h, data, isBeat, false);
+            else mod.render(this, ctx, w, h, cx, cy, data, isBeat);
             ctx.restore();
 
             const prog = audio.getDuration() > 0 ? audio.getCurrentTime() / audio.getDuration() : 0;
             this.renderPostOverlays(ctx, w, h, isBeat, prog, false);
+            if (window.__wfPro && window.__wfPro.afterOverlays) window.__wfPro.afterOverlays(ctx, w, h, data, isBeat, false);
         }
     }
 
@@ -5265,8 +5290,9 @@
         },
 
         isAnyModalOpen() {
+            const docked = document.body.classList.contains('wf-editor');
             return [
-                this.els.settingsModal,
+                docked ? null : this.els.settingsModal,
                 this.els.exportModal,
                 this.els.shareModal,
                 this.els.modeSelectorModal,
@@ -5871,7 +5897,7 @@
                 hideTimeout = setTimeout(() => {
                     const onboard = document.getElementById('studio-onboarding');
                     const onboardVisible = onboard && !onboard.classList.contains('hidden-card');
-                    if (APP_STATE.isPlaying && !this._isHoveringUI && !this.isAnyModalOpen() && !APP_STATE.isRecording && !onboardVisible) {
+                    if (APP_STATE.isPlaying && !this._isHoveringUI && !this.isAnyModalOpen() && !APP_STATE.isRecording && !onboardVisible && !document.body.classList.contains('wf-editor')) {
                         this.els.uiLayer.style.opacity = '0';
                     }
                 }, 3800);
@@ -5893,6 +5919,7 @@
         },
 
         getShareablePresetUrl() {
+            if (this._shortShareUrl) return this._shortShareUrl;
             const base = 'https://waveforgestudio.in/visualizer.html';
             try {
                 const payload = { ...CONFIG, mode: APP_STATE.mode, playbackSpeed: APP_STATE.playbackSpeed || 1 };
@@ -5917,7 +5944,11 @@
                 };
             }
 
-            const openShare = () => {
+            const openShare = async () => {
+                this._shortShareUrl = null;
+                if (window.__wfPro && window.__wfPro.makeShortLink) {
+                    try { this._shortShareUrl = await window.__wfPro.makeShortLink(); } catch (e) { this._shortShareUrl = null; }
+                }
                 const shareUrl = this.getShareablePresetUrl();
                 if (urlInput) urlInput.value = shareUrl;
                 const networks = {
@@ -6082,6 +6113,7 @@
                 try { URL.revokeObjectURL(APP_STATE.bgVideoUrl); } catch (e) {}
             }
             const url = URL.createObjectURL(file);
+            APP_STATE.bgFile = file;
             const vid = document.createElement('video');
             vid.src = url;
             vid.muted = true;
@@ -6137,6 +6169,7 @@
                 const img = new Image();
                 img.onload = () => {
                     if (targetType === 'logo') {
+                        APP_STATE.logoFile = file;
                         APP_STATE.logoImg = img;
                         document.getElementById('btn-upload-logo').classList.add('has-file');
                         document.getElementById('logo-label').textContent = 'Logo: ' + file.name.substring(0, 14);
@@ -6144,6 +6177,7 @@
                         if (wizLogo) wizLogo.classList.add('done-step');
                         this.showToast('⭕ Custom center logo loaded!', 'success');
                     } else {
+                        APP_STATE.bgFile = file;
                         APP_STATE.bgImg = img;
                         document.getElementById('btn-upload-bg').classList.add('has-file');
                         document.getElementById('bg-label').textContent = 'BG: ' + file.name.substring(0, 14);
@@ -6331,9 +6365,10 @@
                             APP_STATE.decodedAudioBuffer = decoded;
                             APP_STATE.decodedAudioSrc = audio.audioElement.src;
                         }
+                        const modelSel = document.getElementById('set-lyric-ai-model');
                         const out = await window.WaveForgeLyrics.autoTranscribe(decoded, (msg) => {
                             setLyricsStatus(msg);
-                        });
+                        }, { model: modelSel ? modelSel.value : 'tiny' });
                         if (lyricsArea) lyricsArea.value = out.lrc;
                         this.showToast(`Auto-generated ${out.lines.length} lyric lines!`, 'success');
                     } catch (err) {
@@ -6501,6 +6536,8 @@
                 clearBrandingBtn.onclick = () => {
                     APP_STATE.bgImg = null;
                     APP_STATE.logoImg = null;
+                    APP_STATE.bgFile = null;
+                    APP_STATE.logoFile = null;
                     if (APP_STATE.bgVideo) {
                         try { APP_STATE.bgVideo.pause(); } catch (e) {}
                         APP_STATE.bgVideo = null;
@@ -6652,6 +6689,34 @@
                 s.classList.toggle('active', s.dataset.color === CONFIG.waveColor);
             });
             this.syncEqPresetButtons();
+            if (window.__wfPro && window.__wfPro.syncControls) window.__wfPro.syncControls();
+        },
+
+        // Applies a preset / project look (from a .wfpreset file, a short link or a saved project)
+        applyPresetObject(preset, opts) {
+            if (!preset || typeof preset !== 'object') throw new Error('bad preset');
+            const base = (opts && opts.fromDefaults) ? JSON.parse(JSON.stringify(DEFAULT_CONFIG)) : null;
+            if (base) Object.keys(base).forEach((k) => { CONFIG[k] = base[k]; });
+            Object.keys(CONFIG).forEach((k) => {
+                if (preset[k] !== undefined) CONFIG[k] = preset[k];
+            });
+            sanitizeConfig();
+            if (preset.mode !== undefined && VIS_MODS[preset.mode]) {
+                APP_STATE.mode = preset.mode;
+            }
+            // Keep the imported look when a song is loaded afterwards (AI still tunes timing)
+            APP_STATE.userLockedLook = true;
+            APP_STATE.presetLoaded = true;
+            if (SPEED_STEPS.includes(preset.playbackSpeed)) this.setPlaybackSpeed(preset.playbackSpeed);
+            if (audio) audio.updateSettings();
+            this.applyConfigToUI();
+            this.updateModeDisplay();
+            this.updateModeCards();
+            this.updateSliderLabels();
+            this.syncDependentSettings();
+            this.syncAllRangeTracks();
+            persistConfig();
+            if (window.__wfPro && window.__wfPro.onConfigApplied) window.__wfPro.onConfigApplied();
         },
 
         handleFile(file) {
@@ -6662,25 +6727,7 @@
                 reader.onload = (e) => {
                     try {
                         const preset = JSON.parse(e.target.result);
-                        Object.keys(CONFIG).forEach((k) => {
-                            if (preset[k] !== undefined) CONFIG[k] = preset[k];
-                        });
-                        sanitizeConfig();
-                        if (preset.mode !== undefined && VIS_MODS[preset.mode]) {
-                            APP_STATE.mode = preset.mode;
-                        }
-                        // Keep the imported look when a song is loaded afterwards (AI still tunes timing)
-                        APP_STATE.userLockedLook = true;
-                        APP_STATE.presetLoaded = true;
-                        if (SPEED_STEPS.includes(preset.playbackSpeed)) this.setPlaybackSpeed(preset.playbackSpeed);
-                        if (audio) audio.updateSettings();
-                        this.applyConfigToUI();
-                        this.updateModeDisplay();
-                        this.updateModeCards();
-                        this.updateSliderLabels();
-                        this.syncDependentSettings();
-                        this.syncAllRangeTracks();
-                        persistConfig();
+                        this.applyPresetObject(preset);
                         this.showToast('✅ Preset loaded!', 'success');
                     } catch (err) {
                         this.showToast('Invalid preset file', 'error');
@@ -6696,6 +6743,8 @@
                 if (wizMusic) wizMusic.classList.add('done-step');
                 const cleanName = file.name.replace(/\.[^/.]+$/, '');
                 const shortLabel = cleanName.substring(0, 18) + (cleanName.length > 18 ? '…' : '');
+                APP_STATE.audioFile = file;
+                APP_STATE.audioName = cleanName;
                 audio.playFile(URL.createObjectURL(file), shortLabel);
             } else {
                 this.showToast('Unsupported file type', 'error');
@@ -6705,6 +6754,8 @@
         loadDemoTrack() {
             const wizMusic = document.getElementById('wiz-btn-music');
             if (wizMusic) wizMusic.classList.add('done-step');
+            APP_STATE.audioFile = null;
+            APP_STATE.audioName = 'Demo Track';
             audio.playFile('assets/audio/demo-track.wav', 'Demo Track');
         },
 
@@ -7325,6 +7376,11 @@
         try { audio = new AudioEngine(); } catch (e) { console.warn('AudioEngine init deferred:', e); }
         try { viz = new VisualizerEngine(); } catch (e) { console.warn('VisualizerEngine init error:', e); }
 
+        window.__wf = {
+            CONFIG, DEFAULT_CONFIG, APP_STATE, VIS_MODS, PALETTES, UI, Exporter, TRENDING_TEMPLATES,
+            get viz() { return viz; }, get audio() { return audio; },
+            persistConfig, sanitizeConfig, nowSec, drawBackdropMedia, LitePreview
+        };
         UI.init();
         try { Exporter.init(); } catch (e) { console.warn('Exporter init error:', e); }
         try { CreatorTools.init(); } catch (e) { console.warn('Creator tools init error:', e); }
@@ -7363,7 +7419,7 @@
         }
         if (urlParams.has('whatsnew')) setTimeout(() => CreatorTools.openWhatsNew(), 500);
 
-        console.log('%c🧠 WaveForge Studio v12.8.3 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.9.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

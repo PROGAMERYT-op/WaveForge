@@ -516,3 +516,10 @@ a:focus-visible, button:focus-visible {
     .logo { gap: 6px; font-size: 0.86rem; }
     .logo-mark { width: 28px; height: 28px; }
 }
+/* v12.9: nav labels stay on one line; less important in-page links hide on narrower laptops (all stay in the mobile menu) */
+.nav-links a { white-space: nowrap; }
+@media (max-width: 1440px) { .nav-links { gap: 18px; } .nav-opt-1 { display: none; } }
+@media (max-width: 1240px) { .nav-opt-2 { display: none; } }
+@media (max-width: 1120px) { .nav-opt-3 { display: none; } }
+/* v12.9: tablets and small laptops get the menu button instead of an overflowing nav bar */
+@media (max-width: 1000px) { .nav-links { display: none; } .mobile-toggle { display: inline-flex; } }

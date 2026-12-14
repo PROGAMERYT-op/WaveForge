@@ -1,10 +1,23 @@
-# WaveForge Studio v12.8.3 — Emotion Studio
+# WaveForge Studio v12.9.0 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.9.0 — Editor view, Layers, Visualizer Pro, word-synced lyrics, Projects
+- **Editor view on laptops and desktops (≥1100 px wide):** the controls dock on the left with a vertical tab rail, and the live preview sits on the right in the exact export frame (16:9, 9:16, 1:1 or 4:5) with a frame switcher and a safe-zone toggle above it. The canvas is sized to the export aspect, so what you see is what you export. The Settings button now folds the panel away for a bigger preview; Escape no longer closes it. `E` or the new header button switches to the old full-screen view, and the choice is remembered. Phones and small windows keep the full-screen studio, and every feature works in both.
+- **6 tabs:** Style & Text, **Lyrics** (moved to its own tab), Visuals & AI, **Layers** (new), Audio & EQ, **Projects** (was Presets). On phones the tabs scroll sideways.
+- **Layers (`assets/js/studio-pro.js`):** add Text, Image, Shape (ring, circle, rectangle, frame, line, spectrum ring) and an extra Visualizer (any of the other 12 modes in its own box, with Screen blending so its dark background disappears). Every layer has position, scale, rotation, opacity and blend mode, reacts to beats / bass / mids / highs / loudness (pulse, flash, glow, shake or wobble), and can appear and disappear at set times with fade, slide, pop or typewriter animations. Drag a layer on the preview to move it, scroll to resize it, Delete removes it. Layers are part of the export, the thumbnail and presets. Layer images are kept in IndexedDB so they survive a reload.
+- **Visualizer Pro rack (Visuals & AI tab):** for all 13 visualizers: size, position, rotation, auto-spin, beat bounce, opacity, mirror (left/right, top/bottom, 4-way) and 6- or 8-slice kaleidoscope, plus "reacts to" gains for bass, mids and highs, a frequency-range window and a fall-off smoother. Implemented as a wrapper around each mode's `render()` (`__wfPro.renderMode`) and a spectrum shaper (`__wfPro.shapeData`), so no visualizer file changed and exports match the preview.
+- **Lyrics:** Auto-Lyrics asks Whisper for **word-level timestamps** and groups the words into lines (falls back to line timestamps), with an optional more accurate model (Whisper Base). Enhanced LRC `<mm:ss.xx>` word tags are imported and exported. Lines without word timing get a natural estimate. **5 new styles:** Karaoke Fill (each word fills with colour as it is sung), Pop-In Words, Typewriter, Scrolling Stack (previous / current / next) and Neon Sign. New **Lyric Size** and **Timing Offset** sliders. New **Timing Editor**: per-line ▶ play, time field, ±0.1 s, "set to now", delete, add line, shift all, and **Tap Sync** (play the song, tap or press Enter at each line). **Download .LRC / .SRT.**
+- **My Projects (Projects tab):** save the whole project in this browser (IndexedDB): look, layers, lyrics with word timing, background image/video, logo and optionally the song file, with a thumbnail. Open, update ("Save changes"), "Save as new" and delete; storage use is shown. Nothing is uploaded.
+- **Short share links:** the share link now carries only the settings that differ from the defaults, deflate-compressed (`#s=`), with an uncompressed fallback (`#j=`) for old browsers. Layers are sent without their default values; image layers are left out because the picture never leaves the device. Old `#p=` links still work.
+- **"Made with WaveForge" showcase page (`made-with-waveforge.html`):** real YouTube videos whose creators credit WaveForge (Distilled Productions Limited's game soundtracks, D.K. Sonic Lab's original compositions, Neco arc 9000's covers) plus our own channel, with "get featured" and "remove my video" instructions. Lightweight players: only the thumbnail loads until play is pressed, then a youtube-nocookie player (`assets/js/showcase.js`). This page has no ads. Linked from the homepage nav, mobile menu, Free Tools section, the guide pages' top nav and every footer; added to the sitemap and the service-worker precache.
+- **Privacy Policy:** describes saved projects and layer images (IndexedDB), says share links contain only visual settings, and lists YouTube (showcase thumbnails and player on press).
+- **What's new window** lists the 12.9 features and jumps to the right tab. Homepage banner and JSON-LD `featureList` updated.
+- Version, service-worker cache (`waveforge-v12.9.0`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.9.0`.
 
 ## What's New in v12.8.3 — Full-line lyrics and the new ending card
 - **New lyric style "🎬 Cinematic Soft, full line":** the same soft film-subtitle look as Cinematic Soft, but each whole line fades in together when it starts. The original style reveals words one by one on an estimated pace, which can run ahead of or behind the singer.
@@ -440,7 +453,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
 - **Creator tools:** Thumbnail Maker, Auto Shorts and Seamless Loop export (v12.8.0).
-- **Offline-ready PWA:** The service worker (`waveforge-v12.8.3`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.9.0`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
@@ -464,6 +477,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 | `aspect` | `?aspect=9:16` | `16:9`, `9:16`, `1:1`, `4:5` |
 | `sens` | `?sens=2.0` | Sensitivity (0.5–5.0) |
 | `title` / `artist` | `?title=Midnight&artist=Me` | Overlay text (max 60 chars) |
+| `#s=` / `#j=` | (from the Share button) | Short share link: the changed settings and layers, compressed |
 
 ---
 
@@ -473,13 +487,16 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 index.html            Landing page
 visualizer.html       The studio app
 privacy.html, terms.html, about.html
+made-with-waveforge.html   Showcase of videos made with WaveForge (v12.9)
 *-maker.html, youtube-music-visualizer.html,
 waveform-video-generator.html   8 guide pages (SEO)
 favicon.ico
 sw.js                 Service worker (offline cache)
 assets/
   js/app.js           Studio engine: audio, emotion AI, beat detection, export, UI
-  js/lyrics.js        Synced lyrics + Whisper auto-lyrics
+  js/studio-pro.js    Editor view, Layers, Visualizer Pro, My Projects, short links, lyric Timing Editor (v12.9)
+  js/lyrics.js        Synced lyrics (word timing, 10 styles) + Whisper auto-lyrics
+  js/showcase.js      Click-to-load YouTube players for the showcase page
   js/webgl-fx.js      WebGL2 post-FX shaders
   js/ads.js           Google AdSense manager (lazy manual ad units, off until IDs are set)
   js/landing.js, legal.js

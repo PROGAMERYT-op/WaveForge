@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.8.3';
+            var VER = '12.9.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -95,7 +95,7 @@
             "url": "https://waveforgestudio.in/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.8.3",
+            "softwareVersion": "12.9.0",
             "isAccessibleForFree": true,
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
             "offers": {
@@ -131,7 +131,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.8.3">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.9.0">
 
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.3) -->
@@ -325,6 +325,9 @@
                     <button type="button" id="btn-share" class="top-icon-btn icon-only-btn" aria-label="Share preset link" title="Share Custom Preset Link">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                     </button>
+                    <button type="button" id="btn-layout" class="top-icon-btn icon-only-btn editor-only-btn" aria-label="Switch between editor view and full-screen view" aria-pressed="true" title="Editor view / Full-screen view (E)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                    </button>
                     <button type="button" id="btn-zen" class="top-icon-btn icon-only-btn desktop-only-btn" aria-label="Hide UI controls" title="Zen Mode — Hide UI (H)">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
@@ -444,12 +447,14 @@
                 <button type="button" id="btn-close-settings" class="close-icon-btn" aria-label="Close settings">✕</button>
             </div>
 
-            <!-- 4-TAB SEGMENTED CONTROL -->
+            <!-- 6-TAB CONTROL (vertical icon rail in the desktop editor, scrollable pills on phones) -->
             <div class="settings-tabs" role="tablist" aria-label="Configuration sections">
-                <button type="button" class="settings-tab active" data-tab="tab-branding" role="tab" aria-selected="true">Style &amp; Text</button>
-                <button type="button" class="settings-tab" data-tab="tab-visuals" role="tab" aria-selected="false">Visuals &amp; AI</button>
-                <button type="button" class="settings-tab" data-tab="tab-audio" role="tab" aria-selected="false">Audio &amp; EQ</button>
-                <button type="button" class="settings-tab" data-tab="tab-system" role="tab" aria-selected="false">Presets</button>
+                <button type="button" class="settings-tab active" data-tab="tab-branding" role="tab" aria-selected="true"><span class="tab-ico" aria-hidden="true">Aa</span><span class="tab-txt">Style &amp; Text</span></button>
+                <button type="button" class="settings-tab" data-tab="tab-lyrics" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">♪</span><span class="tab-txt">Lyrics</span></button>
+                <button type="button" class="settings-tab" data-tab="tab-visuals" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">◎</span><span class="tab-txt">Visuals &amp; AI</span></button>
+                <button type="button" class="settings-tab" data-tab="tab-layers" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">❏</span><span class="tab-txt">Layers</span></button>
+                <button type="button" class="settings-tab" data-tab="tab-audio" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">≋</span><span class="tab-txt">Audio &amp; EQ</span></button>
+                <button type="button" class="settings-tab" data-tab="tab-system" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">▤</span><span class="tab-txt">Projects</span></button>
             </div>
 
             <!-- TAB 1: FONTS, LOGO & PHONK INTRO -->
@@ -503,59 +508,6 @@
                             <input type="checkbox" id="set-overlay-pulse" checked>
                             <span class="toggle-slider"></span>
                         </label>
-                    </div>
-                </div>
-
-                <div class="settings-group">
-                    <h3>Synced &amp; Automatic Lyrics (AI / .LRC / .SRT)</h3>
-                    <div class="button-group" style="margin-bottom:8px;">
-                        <button type="button" id="btn-auto-lyrics" class="btn-studio-primary" style="font-size:0.75rem;">Auto-Lyrics (AI)</button>
-                        <button type="button" id="btn-import-lyrics" style="font-size:0.75rem;">Import .LRC / .SRT</button>
-                    </div>
-                    <p id="lyrics-status" style="font-size:0.72rem;color:var(--text-muted);margin:0 0 8px;">No lyrics loaded — generate with AI, import .LRC/.SRT, or paste below.</p>
-                    <div class="control-row">
-                        <label for="set-lyric-style">Lyric Display Style</label>
-                        <select id="set-lyric-style">
-                            <option value="karaoke" selected>Karaoke Glow (Active + Next)</option>
-                            <option value="subtitle">Minimal Subtitle Box</option>
-                            <option value="kinetic">Kinetic Center Stage</option>
-                            <option value="cinematic">🎬 Cinematic Soft (word-by-word, sad / slowed)</option>
-                            <option value="cinematic-line">🎬 Cinematic Soft, full line (sad / slowed)</option>
-                            <option value="off">Hidden</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-pos">Lyric Position</label>
-                        <select id="set-lyric-pos">
-                            <option value="auto" selected>Auto (by style)</option>
-                            <option value="upper">Upper Third (open sky)</option>
-                            <option value="center">Center</option>
-                            <option value="lower">Lower Third</option>
-                            <option value="bottom">Bottom Third (just above Shorts UI)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-font">Lyric Font</label>
-                        <select id="set-lyric-font">
-                            <option value="match" selected>Same as title font</option>
-                            <option value="Cormorant Garamond">🥀 Cormorant Italic (sad / emotional)</option>
-                            <option value="Playfair Display">🎞️ Playfair Italic (cinematic)</option>
-                            <option value="Caveat">✍️ Caveat (handwritten diary)</option>
-                            <option value="Montserrat">Montserrat (clean bold)</option>
-                            <option value="Inter">Inter (minimal)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-case">Lyric Letter Case</label>
-                        <select id="set-lyric-case">
-                            <option value="normal" selected>As written</option>
-                            <option value="lower">all lowercase (aesthetic)</option>
-                        </select>
-                    </div>
-                    <textarea id="set-lyrics-text" class="lyrics-textarea" rows="4" placeholder="[00:02.00] First lyric line&#10;[00:06.50] Second lyric line&#10;Or paste plain text &amp; tap Stamp while playing..."></textarea>
-                    <div class="button-group" style="margin-top:6px;">
-                        <button type="button" id="btn-stamp-lyric" style="font-size:0.72rem;padding:6px 10px;">Stamp Current Time</button>
-                        <button type="button" id="btn-clear-lyrics" style="font-size:0.72rem;padding:6px 10px;">Clear Lyrics</button>
                     </div>
                 </div>
 
@@ -817,6 +769,37 @@
                     </div>
                 </div>
 
+                <div class="settings-group" id="vz-pro-group">
+                    <h3>🎛️ Visualizer Pro Controls <span class="shader-rack-badge">NEW v12.9</span></h3>
+                    <p class="setting-hint" style="margin-top:0">Fine-tune any of the 13 visualizers: move, resize, spin, mirror and change what it reacts to. Also applies to exports.</p>
+                    <div class="control-row"><label for="set-vz-scale">Size</label><input type="range" id="set-vz-scale" data-cfg="vzScale" min="40" max="200" step="1" value="100" data-unit="%"></div>
+                    <div class="control-row"><label for="set-vz-x">Position ← →</label><input type="range" id="set-vz-x" data-cfg="vzX" min="-50" max="50" step="1" value="0" data-unit="%" data-signed="true"></div>
+                    <div class="control-row"><label for="set-vz-y">Position ↑ ↓</label><input type="range" id="set-vz-y" data-cfg="vzY" min="-50" max="50" step="1" value="0" data-unit="%" data-signed="true"></div>
+                    <div class="control-row"><label for="set-vz-rotate">Rotation</label><input type="range" id="set-vz-rotate" data-cfg="vzRotate" min="-180" max="180" step="1" value="0" data-unit="°" data-signed="true"></div>
+                    <div class="control-row"><label for="set-vz-spin">Auto Spin</label><input type="range" id="set-vz-spin" data-cfg="vzSpin" min="-90" max="90" step="1" value="0" data-unit="°/s" data-signed="true"></div>
+                    <div class="control-row"><label for="set-vz-bounce">Beat Bounce</label><input type="range" id="set-vz-bounce" data-cfg="vzBounce" min="0" max="100" step="1" value="0" data-unit="%"></div>
+                    <div class="control-row"><label for="set-vz-opacity">Visualizer Opacity</label><input type="range" id="set-vz-opacity" data-cfg="vzOpacity" min="10" max="100" step="1" value="100" data-unit="%"></div>
+                    <div class="control-row">
+                        <label for="set-vz-mirror">Mirror / Kaleidoscope</label>
+                        <select id="set-vz-mirror" data-cfg="vzMirror">
+                            <option value="off" selected>Off</option>
+                            <option value="h">Mirror left ↔ right</option>
+                            <option value="v">Mirror top ↕ bottom</option>
+                            <option value="quad">4-way mirror</option>
+                            <option value="k6">Kaleidoscope (6 slices)</option>
+                            <option value="k8">Kaleidoscope (8 slices)</option>
+                        </select>
+                    </div>
+                    <h3 style="margin-top:14px">Reacts to</h3>
+                    <div class="control-row"><label for="set-vz-bass">Bass</label><input type="range" id="set-vz-bass" data-cfg="vzBass" min="0" max="250" step="5" value="100" data-unit="%"></div>
+                    <div class="control-row"><label for="set-vz-mid">Mids (vocals)</label><input type="range" id="set-vz-mid" data-cfg="vzMid" min="0" max="250" step="5" value="100" data-unit="%"></div>
+                    <div class="control-row"><label for="set-vz-treble">Highs (hats / cymbals)</label><input type="range" id="set-vz-treble" data-cfg="vzTreble" min="0" max="250" step="5" value="100" data-unit="%"></div>
+                    <div class="control-row"><label for="set-vz-lo">Frequency Range Start</label><input type="range" id="set-vz-lo" data-cfg="vzRangeLo" min="0" max="80" step="1" value="0" data-unit="%"></div>
+                    <div class="control-row"><label for="set-vz-hi">Frequency Range End</label><input type="range" id="set-vz-hi" data-cfg="vzRangeHi" min="20" max="100" step="1" value="100" data-unit="%"></div>
+                    <div class="control-row"><label for="set-vz-release">Fall-off Smoothness</label><input type="range" id="set-vz-release" data-cfg="vzRelease" min="0" max="95" step="1" value="0" data-unit="%"></div>
+                    <button type="button" id="btn-vz-reset" style="width:100%;font-size:0.74rem;padding:6px 10px;">↺ Reset Visualizer Pro</button>
+                </div>
+
                 <div class="settings-group">
                     <h3>WebGL2 GPU Beat-Synced Shaders <span class="shader-rack-badge">NEW v10</span></h3>
                     <div class="control-row">
@@ -957,8 +940,133 @@
                 </div>
             </div>
 
-            <!-- TAB 4: PRESETS & SNAPSHOTS -->
+            <!-- TAB: LYRICS (v12.9) -->
+            <div class="settings-pane" id="tab-lyrics" role="tabpanel">
+                <div class="settings-group">
+                    <h3>Synced &amp; Automatic Lyrics (AI / .LRC / .SRT)</h3>
+                    <div class="button-group" style="margin-bottom:8px;">
+                        <button type="button" id="btn-auto-lyrics" class="btn-studio-primary" style="font-size:0.75rem;">Auto-Lyrics (AI)</button>
+                        <button type="button" id="btn-import-lyrics" style="font-size:0.75rem;">Import .LRC / .SRT</button>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-ai-model">AI lyrics model</label>
+                        <select id="set-lyric-ai-model">
+                            <option value="tiny" selected>Fast (Whisper Tiny, ~40 MB)</option>
+                            <option value="base">More accurate (Whisper Base, ~80 MB)</option>
+                        </select>
+                    </div>
+                    <p id="lyrics-status" style="font-size:0.72rem;color:var(--text-muted);margin:0 0 8px;">No lyrics loaded — generate with AI, import .LRC/.SRT, or paste below.</p>
+                    <div class="control-row">
+                        <label for="set-lyric-style">Lyric Display Style</label>
+                        <select id="set-lyric-style">
+                            <option value="karaoke" selected>Karaoke Glow (Active + Next)</option>
+                            <option value="subtitle">Minimal Subtitle Box</option>
+                            <option value="kinetic">Kinetic Center Stage</option>
+                            <option value="cinematic">🎬 Cinematic Soft (word-by-word, sad / slowed)</option>
+                            <option value="cinematic-line">🎬 Cinematic Soft, full line (sad / slowed)</option>
+                            <option value="karaoke-fill">🎤 Karaoke Fill (words light up as they're sung)</option>
+                            <option value="pop">💥 Pop-In Words (bouncy, rap / phonk)</option>
+                            <option value="typewriter">⌨️ Typewriter (letters type in time)</option>
+                            <option value="stack">📜 Scrolling Stack (previous / current / next)</option>
+                            <option value="neon">🔆 Neon Sign (glowing tubes)</option>
+                            <option value="off">Hidden</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-pos">Lyric Position</label>
+                        <select id="set-lyric-pos">
+                            <option value="auto" selected>Auto (by style)</option>
+                            <option value="upper">Upper Third (open sky)</option>
+                            <option value="center">Center</option>
+                            <option value="lower">Lower Third</option>
+                            <option value="bottom">Bottom Third (just above Shorts UI)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-font">Lyric Font</label>
+                        <select id="set-lyric-font">
+                            <option value="match" selected>Same as title font</option>
+                            <option value="Cormorant Garamond">🥀 Cormorant Italic (sad / emotional)</option>
+                            <option value="Playfair Display">🎞️ Playfair Italic (cinematic)</option>
+                            <option value="Caveat">✍️ Caveat (handwritten diary)</option>
+                            <option value="Montserrat">Montserrat (clean bold)</option>
+                            <option value="Inter">Inter (minimal)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-case">Lyric Letter Case</label>
+                        <select id="set-lyric-case">
+                            <option value="normal" selected>As written</option>
+                            <option value="lower">all lowercase (aesthetic)</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-size">Lyric Size</label>
+                        <input type="range" id="set-lyric-size" data-cfg="lyricSize" min="60" max="160" step="5" value="100" data-unit="%">
+                    </div>
+                    <div class="control-row">
+                        <label for="set-lyric-offset">Lyric Timing Offset (all lines)</label>
+                        <input type="range" id="set-lyric-offset" data-cfg="lyricOffset" min="-2" max="2" step="0.05" value="0" data-unit="s" data-signed="true">
+                    </div>
+                    <textarea id="set-lyrics-text" class="lyrics-textarea" rows="4" placeholder="[00:02.00] First lyric line&#10;[00:06.50] Second lyric line&#10;Or paste plain text &amp; tap Stamp while playing..."></textarea>
+                    <div class="button-group" style="margin-top:6px;">
+                        <button type="button" id="btn-stamp-lyric" style="font-size:0.72rem;padding:6px 10px;">Stamp Current Time</button>
+                        <button type="button" id="btn-lyric-editor" class="btn-studio-primary" style="font-size:0.72rem;padding:6px 10px;">⏱ Timing Editor</button>
+                        <button type="button" id="btn-clear-lyrics" style="font-size:0.72rem;padding:6px 10px;">Clear Lyrics</button>
+                    </div>
+                    <div class="button-group" style="margin-top:6px;">
+                        <button type="button" id="btn-download-lrc" style="font-size:0.72rem;padding:6px 10px;">⬇ Download .LRC</button>
+                        <button type="button" id="btn-download-srt" style="font-size:0.72rem;padding:6px 10px;">⬇ Download .SRT</button>
+                    </div>
+                    <p class="setting-hint">Tip: the Timing Editor has <strong>Tap Sync</strong>. Play the song and tap (or press Enter) at the start of each line.</p>
+                </div>
+
+            </div>
+
+            <!-- TAB: LAYERS (v12.9) -->
+            <div class="settings-pane" id="tab-layers" role="tabpanel">
+                <div class="settings-group">
+                    <h3>Layers <span class="shader-rack-badge">NEW v12.9</span></h3>
+                    <p class="setting-hint" style="margin-top:0">Stack text, images, shapes and extra visualizers on top of your video. Each layer can react to the beat and appear only for part of the song. Drag a selected layer on the preview to move it.</p>
+                    <div class="layer-add-row">
+                        <button type="button" data-add-layer="text">＋ Text</button>
+                        <button type="button" data-add-layer="image">＋ Image</button>
+                        <button type="button" data-add-layer="shape">＋ Shape</button>
+                        <button type="button" data-add-layer="viz">＋ Visualizer</button>
+                    </div>
+                    <ul id="layer-list" class="layer-list" aria-label="Layers (top first)"></ul>
+                    <p id="layer-empty" class="setting-hint">No layers yet. Add one above.</p>
+                </div>
+                <div class="settings-group hidden" id="layer-props">
+                    <h3 id="layer-props-title">Layer</h3>
+                    <div id="layer-props-body"></div>
+                </div>
+                <input type="file" id="layer-img-input" accept="image/*" class="visually-hidden" tabindex="-1" aria-label="Choose an image for the layer">
+            </div>
+
+            <!-- TAB: PROJECTS, PRESETS & SNAPSHOTS -->
             <div class="settings-pane" id="tab-system" role="tabpanel">
+                <div class="settings-group">
+                    <h3>💾 My Projects <span class="shader-rack-badge">NEW v12.9</span></h3>
+                    <p class="setting-hint" style="margin-top:0">Saved only in this browser on this device (nothing is uploaded). A project keeps your look, layers, lyrics, background, logo and, if you like, the song.</p>
+                    <div class="control-row">
+                        <label for="proj-name" class="visually-hidden">Project name</label>
+                        <input type="text" id="proj-name" class="text-input" maxlength="60" placeholder="Project name, e.g. Heat Waves slowed">
+                    </div>
+                    <div class="control-row toggle-row">
+                        <label for="proj-with-song">Include the song file</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="proj-with-song" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" id="btn-proj-save" class="btn-studio-primary">💾 Save Project</button>
+                        <button type="button" id="btn-proj-new">＋ New</button>
+                    </div>
+                    <p id="proj-status" class="setting-hint" aria-live="polite"></p>
+                    <ul id="proj-list" class="proj-list" aria-label="Saved projects"></ul>
+                </div>
                 <div class="settings-group">
                     <h3>Presets &amp; Snapshots</h3>
                     <div class="button-group">
@@ -994,7 +1102,7 @@
             </div>
 
             <div class="version-info">
-                WaveForge Studio v12.8 • Free All-Genre Music Visualizer • 13 Engines • 4K MP4<br>
+                WaveForge Studio v12.9 • Free All-Genre Music Visualizer • 13 Engines • 4K MP4<br>
                 <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
                 <a href="index.html">Back to Home</a> •
                 <a href="about.html">About</a> •
@@ -1074,18 +1182,19 @@
             <div class="sheet-handle" aria-hidden="true"></div>
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">VERSION 12.8</span>
+                    <span class="modal-eyebrow">VERSION 12.9</span>
                     <h2 id="whatsnew-title">What's new in the studio</h2>
                 </div>
                 <button type="button" id="btn-close-whatsnew" class="close-icon-btn" aria-label="Close what's new">✕</button>
             </div>
             <div class="wn-list">
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🖼️</span><div><strong>Thumbnail Maker</strong><p>Turn any frame into a YouTube thumbnail or a Shorts cover with big, readable text.</p></div><button type="button" class="wiz-step-btn" id="wn-thumb">Open</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎯</span><div><strong>Auto Shorts</strong><p>Finds the best 10–60 seconds of your song and sets up a vertical Short.</p></div><button type="button" class="wiz-step-btn" id="wn-shorts">Show me</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🔁</span><div><strong>Seamless Loop</strong><p>The end of the video flows into the start: perfect for Spotify Canvas and lo-fi loops.</p></div><button type="button" class="wiz-step-btn" id="wn-loop">Show me</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">⚡</span><div><strong>Lite Preview Mode</strong><p>A smoother preview on phones and older laptops. Exports stay full quality.</p></div><button type="button" class="wiz-step-btn" id="wn-lite">Settings</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🧩</span><div><strong>Editor view on laptops</strong><p>Controls on the left, the live preview on the right, shown in the exact frame you'll export. Press E to switch views.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-branding">Show me</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">❏</span><div><strong>Layers</strong><p>Add text, images, shapes and a second visualizer. Make them pulse to the beat and appear only when you want.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-layers">Open</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎛️</span><div><strong>Visualizer Pro controls</strong><p>Move, resize, spin, mirror or kaleidoscope any visualizer and choose what it reacts to.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-visuals" data-wn-target="vz-pro-group">Open</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎤</span><div><strong>Word-synced lyrics</strong><p>AI lyrics now time every word. 5 new styles, a Timing Editor with Tap Sync, and .LRC / .SRT download.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-lyrics">Open</button></div>
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">💾</span><div><strong>My Projects &amp; short links</strong><p>Save whole projects in your browser and share your look with a much shorter link.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-system">Open</button></div>
             </div>
-            <p class="setting-hint">Tip: load a song first, so the thumbnail and Auto Shorts can use it.</p>
+            <p class="setting-hint">Also new in 12.8: <button type="button" class="inline-link-btn" id="wn-thumb">Thumbnail Maker</button>, <button type="button" class="inline-link-btn" id="wn-shorts">Auto Shorts</button>, <button type="button" class="inline-link-btn" id="wn-loop">Seamless Loop</button> and <button type="button" class="inline-link-btn" id="wn-lite">Lite Preview</button>.</p>
         </div>
     </div>
 
@@ -1313,24 +1422,25 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.8.3" defer></script>
-    <script src="Visualizers/wave.js?v=12.8.3" defer></script>
-    <script src="Visualizers/vinyl.js?v=12.8.3" defer></script>
-    <script src="Visualizers/particles.js?v=12.8.3" defer></script>
-    <script src="Visualizers/edge.js?v=12.8.3" defer></script>
-    <script src="Visualizers/rainy.js?v=12.8.3" defer></script>
-    <script src="Visualizers/cassette.js?v=12.8.3" defer></script>
-    <script src="Visualizers/lasers.js?v=12.8.3" defer></script>
-    <script src="Visualizers/terrain.js?v=12.8.3" defer></script>
-    <script src="Visualizers/tunnel.js?v=12.8.3" defer></script>
-    <script src="Visualizers/aurora.js?v=12.8.3" defer></script>
-    <script src="Visualizers/synthwave.js?v=12.8.3" defer></script>
-    <script src="Visualizers/phonk.js?v=12.8.3" defer></script>
+    <script src="Visualizers/bars.js?v=12.9.0" defer></script>
+    <script src="Visualizers/wave.js?v=12.9.0" defer></script>
+    <script src="Visualizers/vinyl.js?v=12.9.0" defer></script>
+    <script src="Visualizers/particles.js?v=12.9.0" defer></script>
+    <script src="Visualizers/edge.js?v=12.9.0" defer></script>
+    <script src="Visualizers/rainy.js?v=12.9.0" defer></script>
+    <script src="Visualizers/cassette.js?v=12.9.0" defer></script>
+    <script src="Visualizers/lasers.js?v=12.9.0" defer></script>
+    <script src="Visualizers/terrain.js?v=12.9.0" defer></script>
+    <script src="Visualizers/tunnel.js?v=12.9.0" defer></script>
+    <script src="Visualizers/aurora.js?v=12.9.0" defer></script>
+    <script src="Visualizers/synthwave.js?v=12.9.0" defer></script>
+    <script src="Visualizers/phonk.js?v=12.9.0" defer></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.8.3" defer></script>
-    <script src="assets/js/webgl-fx.js?v=12.8.3" defer></script>
-    <script src="assets/js/lyrics.js?v=12.8.3" defer></script>
-    <script src="assets/js/app.js?v=12.8.3" defer></script>
+    <script src="assets/js/ads.js?v=12.9.0" defer></script>
+    <script src="assets/js/webgl-fx.js?v=12.9.0" defer></script>
+    <script src="assets/js/lyrics.js?v=12.9.0" defer></script>
+    <script src="assets/js/app.js?v=12.9.0" defer></script>
+    <script src="assets/js/studio-pro.js?v=12.9.0" defer></script>
 </body>
 </html>
