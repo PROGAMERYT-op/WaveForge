@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.8.2';
+            var VER = '12.8.3';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -23,7 +23,7 @@
         })();
     </script>
 
-    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.2 speed fix) -->
+    <!-- Google Analytics: events queue right away; the gtag library loads after the page has rendered (v12.8.3 speed fix) -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -54,7 +54,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Lyric / title fonts for the canvas: loaded without blocking the first paint (v12.8.2).
+    <!-- Lyric / title fonts for the canvas: loaded without blocking the first paint (v12.8.3).
          The studio UI fonts are self-hosted in app.css. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Montserrat:ital,wght@0,800;1,700;1,900&family=New+Rocker&family=Orbitron:wght@700;900&family=Syne:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Montserrat:ital,wght@0,800;1,700;1,900&family=New+Rocker&family=Orbitron:wght@700;900&family=Syne:wght@700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&display=swap"></noscript>
@@ -95,7 +95,7 @@
             "url": "https://waveforgestudio.in/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.8.2",
+            "softwareVersion": "12.8.3",
             "isAccessibleForFree": true,
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
             "offers": {
@@ -131,10 +131,10 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.8.2">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.8.3">
 
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.2) -->
+    <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.3) -->
 </head>
 <body>
     <!-- VISUALLY-HIDDEN FILE INPUTS AT BODY ROOT (Guarantees 100% reliable click triggers on Mobile Safari/Android/Desktop) -->
@@ -520,6 +520,7 @@
                             <option value="subtitle">Minimal Subtitle Box</option>
                             <option value="kinetic">Kinetic Center Stage</option>
                             <option value="cinematic">🎬 Cinematic Soft (word-by-word, sad / slowed)</option>
+                            <option value="cinematic-line">🎬 Cinematic Soft, full line (sad / slowed)</option>
                             <option value="off">Hidden</option>
                         </select>
                     </div>
@@ -1067,7 +1068,7 @@
         </div>
     </div>
 
-    <!-- WHAT'S NEW MODAL (v12.8.2), opened by visualizer.html?whatsnew=1 -->
+    <!-- WHAT'S NEW MODAL (v12.8.3), opened by visualizer.html?whatsnew=1 -->
     <div id="whatsnew-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="whatsnew-title">
         <div class="modal interactive">
             <div class="sheet-handle" aria-hidden="true"></div>
@@ -1088,7 +1089,7 @@
         </div>
     </div>
 
-    <!-- THUMBNAIL MAKER MODAL (v12.8.2) -->
+    <!-- THUMBNAIL MAKER MODAL (v12.8.3) -->
     <div id="thumb-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="thumb-title">
         <div class="modal interactive thumb-modal">
             <div class="sheet-handle" aria-hidden="true"></div>
@@ -1312,24 +1313,24 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (13 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.8.2" defer></script>
-    <script src="Visualizers/wave.js?v=12.8.2" defer></script>
-    <script src="Visualizers/vinyl.js?v=12.8.2" defer></script>
-    <script src="Visualizers/particles.js?v=12.8.2" defer></script>
-    <script src="Visualizers/edge.js?v=12.8.2" defer></script>
-    <script src="Visualizers/rainy.js?v=12.8.2" defer></script>
-    <script src="Visualizers/cassette.js?v=12.8.2" defer></script>
-    <script src="Visualizers/lasers.js?v=12.8.2" defer></script>
-    <script src="Visualizers/terrain.js?v=12.8.2" defer></script>
-    <script src="Visualizers/tunnel.js?v=12.8.2" defer></script>
-    <script src="Visualizers/aurora.js?v=12.8.2" defer></script>
-    <script src="Visualizers/synthwave.js?v=12.8.2" defer></script>
-    <script src="Visualizers/phonk.js?v=12.8.2" defer></script>
+    <script src="Visualizers/bars.js?v=12.8.3" defer></script>
+    <script src="Visualizers/wave.js?v=12.8.3" defer></script>
+    <script src="Visualizers/vinyl.js?v=12.8.3" defer></script>
+    <script src="Visualizers/particles.js?v=12.8.3" defer></script>
+    <script src="Visualizers/edge.js?v=12.8.3" defer></script>
+    <script src="Visualizers/rainy.js?v=12.8.3" defer></script>
+    <script src="Visualizers/cassette.js?v=12.8.3" defer></script>
+    <script src="Visualizers/lasers.js?v=12.8.3" defer></script>
+    <script src="Visualizers/terrain.js?v=12.8.3" defer></script>
+    <script src="Visualizers/tunnel.js?v=12.8.3" defer></script>
+    <script src="Visualizers/aurora.js?v=12.8.3" defer></script>
+    <script src="Visualizers/synthwave.js?v=12.8.3" defer></script>
+    <script src="Visualizers/phonk.js?v=12.8.3" defer></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.8.2" defer></script>
-    <script src="assets/js/webgl-fx.js?v=12.8.2" defer></script>
-    <script src="assets/js/lyrics.js?v=12.8.2" defer></script>
-    <script src="assets/js/app.js?v=12.8.2" defer></script>
+    <script src="assets/js/ads.js?v=12.8.3" defer></script>
+    <script src="assets/js/webgl-fx.js?v=12.8.3" defer></script>
+    <script src="assets/js/lyrics.js?v=12.8.3" defer></script>
+    <script src="assets/js/app.js?v=12.8.3" defer></script>
 </body>
 </html>

@@ -260,13 +260,16 @@
 
         const elapsed = Math.max(0, timeSec - active.start);
         const dur = Math.max(0.4, active.end - active.start);
-        const fadeIn = Math.min(1, elapsed / (style === 'cinematic' ? 0.35 : 0.18));
-        const fadeOut = Math.min(1, Math.max(0, (active.end - timeSec + 0.15) / (style === 'cinematic' ? 0.4 : 0.22)));
+        // 'cinematic-line' (v12.8.3) is the Cinematic Soft look with the whole line shown at once,
+        // so the words never run ahead of or behind the singer
+        const cine = style === 'cinematic' || style === 'cinematic-line';
+        const fadeIn = Math.min(1, elapsed / (cine ? 0.35 : 0.18));
+        const fadeOut = Math.min(1, Math.max(0, (active.end - timeSec + 0.15) / (cine ? 0.4 : 0.22)));
         const alpha = Math.max(0, Math.min(1, Math.min(fadeIn, fadeOut)));
         if (alpha <= 0.01) return;
 
-        const baseSize = Math.max(16, Math.round(minDim * (style === 'kinetic' ? 0.056 : style === 'cinematic' ? 0.06 : 0.044) * spec.k));
-        const maxW = bounds.fw * (style === 'cinematic' ? 0.8 : 0.84);
+        const baseSize = Math.max(16, Math.round(minDim * (style === 'kinetic' ? 0.056 : cine ? 0.06 : 0.044) * spec.k));
+        const maxW = bounds.fw * (cine ? 0.8 : 0.84);
         const cx = bounds.fx + bounds.fw / 2;
         // Position: 'upper' third (open sky), 'center', 'lower' third, 'bottom' (last third, just above the
         // Shorts/Reels UI) or 'auto' (kinetic = center, others = lower). All stay inside the vertical safe zone.
@@ -300,8 +303,8 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        const popScale = style === 'cinematic' ? 1 : ((opts.beatPulse && opts.isBeat) ? 1.04 : (0.97 + fadeIn * 0.03));
-        ctx.translate(cx, cy + (1 - fadeIn) * (style === 'cinematic' ? 5 : 8));
+        const popScale = cine ? 1 : ((opts.beatPulse && opts.isBeat) ? 1.04 : (0.97 + fadeIn * 0.03));
+        ctx.translate(cx, cy + (1 - fadeIn) * (cine ? 5 : 8));
         ctx.scale(popScale, popScale);
 
         if (style === 'subtitle') {
@@ -313,7 +316,7 @@
             ctx.fill();
         }
 
-        if (style === 'cinematic') {
+        if (cine) {
             // Soft, film-subtitle look: no neon, a wide dark shadow for readability on any background,
             // and the words drift in one after another across the first ~65% of the line.
             ctx.textAlign = 'left';
@@ -326,7 +329,9 @@
                 const y = -totalH / 2 + (rIdx + 0.5) * lineH;
                 parts.forEach((wd) => { words.push({ wd, x, y }); x += ctx.measureText(wd).width + space; });
             });
-            const reveal = Math.min(1, elapsed / Math.max(0.5, Math.min(dur * 0.65, 0.45 * words.length + 0.4))) * words.length;
+            const reveal = style === 'cinematic-line'
+                ? words.length + 1   // whole line at once (it still fades in with the line)
+                : Math.min(1, elapsed / Math.max(0.5, Math.min(dur * 0.65, 0.45 * words.length + 0.4))) * words.length;
             ctx.fillStyle = '#f4f7fb';
             words.forEach((w, i) => {
                 const a = Math.max(0, Math.min(1, (reveal - i) * 1.4 + 0.15));

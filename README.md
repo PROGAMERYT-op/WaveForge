@@ -1,10 +1,15 @@
-# WaveForge Studio v12.8.2 — Emotion Studio
+# WaveForge Studio v12.8.3 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.8.3 — Full-line lyrics and the new ending card
+- **New lyric style "🎬 Cinematic Soft, full line":** the same soft film-subtitle look as Cinematic Soft, but each whole line fades in together when it starts. The original style reveals words one by one on an estimated pace, which can run ahead of or behind the singer.
+- **Ending card (export CTA):** now shows the real brand logo (`icon-512.png`, loaded only when an export uses the ending) and "WaveForge Studio". It was the old drawn bar icon and "WaveForge".
+- Version, service-worker cache (`waveforge-v12.8.3`) and asset query strings moved to `12.8.3`.
 
 ## What's New in v12.8.2 — One logo, one name
 - **One logo everywhere:** the diamond-and-waveform logo (from `logo.png`) is now:
@@ -435,7 +440,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
 - **Creator tools:** Thumbnail Maker, Auto Shorts and Seamless Loop export (v12.8.0).
-- **Offline-ready PWA:** The service worker (`waveforge-v12.8.2`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.8.3`) caches the studio, all 13 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 

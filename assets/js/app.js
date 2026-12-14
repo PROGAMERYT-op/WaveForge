@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.8.2
+ * WaveForge Music Visualizer Studio v12.8.3
  * Features:
  *  - 13 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -850,7 +850,7 @@
     const CONFIG_KEY = 'wf-config-v7';
 
     // ============================================
-    // LITE PREVIEW MODE (v12.8.2): smoother live preview on phones / low-end devices.
+    // LITE PREVIEW MODE (v12.8.3): smoother live preview on phones / low-end devices.
     // Device setting (not part of presets or shared links). Exports always render at
     // full resolution and frame rate.
     // ============================================
@@ -1063,11 +1063,27 @@
     const OUTRO_SEC = 8;
     const OUTRO_URL = 'waveforgestudio.in';
     let _outroAudioPromise = null;
+    // The ending card uses the real brand logo (same tile as the favicon); it is only
+    // downloaded when an export with the ending starts (v12.8.3)
+    let _outroLogo = null;
+    function loadOutroLogo() {
+        if (_outroLogo) return Promise.resolve(_outroLogo);
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => { _outroLogo = img; resolve(img); };
+            img.onerror = () => resolve(null);          // falls back to the drawn mark
+            img.src = 'assets/img/icon-512.png';
+        });
+    }
     function loadOutroAudio() {
+        loadOutroLogo();
         if (!_outroAudioPromise) {
-            _outroAudioPromise = fetch('assets/audio/outro-cta.mp3')
-                .then((r) => { if (!r.ok) throw new Error('outro audio ' + r.status); return r.arrayBuffer(); })
-                .then((buf) => audio.ctx.decodeAudioData(buf))
+            _outroAudioPromise = Promise.all([
+                fetch('assets/audio/outro-cta.mp3')
+                    .then((r) => { if (!r.ok) throw new Error('outro audio ' + r.status); return r.arrayBuffer(); })
+                    .then((buf) => audio.ctx.decodeAudioData(buf)),
+                loadOutroLogo()
+            ]).then(([buf]) => buf)
                 .catch((e) => { _outroAudioPromise = null; throw e; });
         }
         return _outroAudioPromise;
@@ -1099,10 +1115,16 @@
             ctx.moveTo(x + r, y); ctx.arcTo(x + rw, y, x + rw, y + rh, r); ctx.arcTo(x + rw, y + rh, x, y + rh, r);
             ctx.arcTo(x, y + rh, x, y, r); ctx.arcTo(x, y, x + rw, y, r); ctx.closePath();
         };
-        // logo mark (violet→purple tile with waveform bars)
+        // logo mark: the brand logo tile when loaded, otherwise the drawn violet tile with bars
         item(0.3, (a) => {
             const s = base * 1.45 * (0.85 + 0.15 * a);
             const x = cx - s / 2, y = cy - base * 1.75 - s / 2;
+            if (_outroLogo) {
+                ctx.shadowColor = 'rgba(124, 92, 255, 0.55)'; ctx.shadowBlur = base * 0.5;
+                ctx.drawImage(_outroLogo, x, y, s, s);
+                ctx.shadowBlur = 0;
+                return;
+            }
             const g = ctx.createLinearGradient(x, y, x + s, y + s);
             g.addColorStop(0, '#6d5dfc'); g.addColorStop(1, '#a855f7');
             ctx.shadowColor = 'rgba(168, 85, 247, 0.6)'; ctx.shadowBlur = base * 0.5;
@@ -1118,7 +1140,7 @@
         item(0.5, () => {
             ctx.font = `800 ${base}px 'Plus Jakarta Sans', Inter, sans-serif`;
             ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = base * 0.25;
-            ctx.fillStyle = '#ffffff'; ctx.fillText('WaveForge', cx, cy);
+            ctx.fillStyle = '#ffffff'; ctx.fillText('WaveForge Studio', cx, cy, w * 0.88);
         });
         item(0.8, () => {
             ctx.font = `600 ${base * 0.32}px Inter, sans-serif`;
@@ -1218,7 +1240,7 @@
             this.analyser = this.ctx.createAnalyser();
             this.gainNode = this.ctx.createGain();
             // Created on first use (realtime recording only): a live MediaStream track kept
-            // open from page load blocks the browser's instant back/forward cache (v12.8.2)
+            // open from page load blocks the browser's instant back/forward cache (v12.8.3)
             this.destinationNode = null;
 
             this.bassFilter = this.ctx.createBiquadFilter();
@@ -2108,7 +2130,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.8.2',
+        SRC: 'assets/js/song-analyzer.js?v=12.8.3',
         _seq: 0,
 
         _mono(buf) {
@@ -2690,7 +2712,7 @@
             }
 
             if (summaryEl) summaryEl.textContent = summaryText || '✅ Your video is rendered and ready!';
-            // v12.8.2: say plainly when the browser could only make WebM instead of MP4
+            // v12.8.3: say plainly when the browser could only make WebM instead of MP4
             const fmtNote = document.getElementById('export-format-note');
             if (fmtNote) {
                 const isWebm = /\.webm$/i.test(filename || '');
@@ -2734,7 +2756,7 @@
         },
 
         // The MP4 / WebM muxers (~60 KB) are only downloaded when an export needs them,
-        // not on every studio visit (v12.8.2). Prefetched when the Export window opens.
+        // not on every studio visit (v12.8.3). Prefetched when the Export window opens.
         _loadMuxers(timeoutMs = 9000) {
             if (window.Mp4Muxer && window.WebMMuxer) return Promise.resolve(true);
             if (!this._muxerPromise) {
@@ -3334,7 +3356,7 @@
             }
             if (clipDuration <= 0.05) throw new Error('Nothing to export from current position');
 
-            // Seamless loop (v12.8.2): render a short tail past the clip end, then crossfade that
+            // Seamless loop (v12.8.3): render a short tail past the clip end, then crossfade that
             // tail into the clip's opening, so the last frame flows straight into the first.
             let loopXf = 0;
             if (loopMode) {
@@ -5315,7 +5337,7 @@
             audio.updateSettings();
             const btn = document.getElementById('btn-speed');
             if (btn) {
-                // 1 → "1.0×", 0.85 → "0.85×", 1.25 → "1.25×", 0.75 → "0.75×" (v12.8.2: was "1.×")
+                // 1 → "1.0×", 0.85 → "0.85×", 1.25 → "1.25×", 0.75 → "0.75×" (v12.8.3: was "1.×")
                 btn.textContent = (speed === 1 ? '1.0' : String(Math.round(speed * 100) / 100)) + '×';
                 btn.classList.toggle('modified', speed !== 1);
             }
@@ -6697,7 +6719,7 @@
         },
 
         updatePlayButton() {
-            // SVG icons (v12.8.2): the ⏸ text glyph rendered as a square on some systems and looked like Stop
+            // SVG icons (v12.8.3): the ⏸ text glyph rendered as a square on some systems and looked like Stop
             this.els.playIcon.innerHTML = APP_STATE.isPlaying
                 ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.3"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.3"/></svg>'
                 : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L9.1 3.9c-.7-.4-1.6.1-1.6.9z"/></svg>';
@@ -6812,7 +6834,7 @@
     };
 
     // ============================================
-    // CREATOR TOOLS (v12.8.2): Thumbnail Maker + Auto Shorts
+    // CREATOR TOOLS (v12.8.3): Thumbnail Maker + Auto Shorts
     // Thumbnails are rendered by the export renderer at full resolution (not a screenshot
     // of the screen), so they look exactly like the exported video.
     // ============================================
@@ -6846,7 +6868,7 @@
             $('thumb-hide-overlays').addEventListener('change', () => this.capture());
         },
 
-        // ---------------------------------------------------------------- what's new (v12.8.2)
+        // ---------------------------------------------------------------- what's new (v12.8.3)
         openWhatsNew() {
             const m = document.getElementById('whatsnew-modal');
             if (m) m.classList.add('open');
@@ -7320,7 +7342,7 @@
         }
 
         // Draw one frame right away, then start the continuous preview loop once the page
-        // has finished loading, so the visualizer never competes with startup (v12.8.2)
+        // has finished loading, so the visualizer never competes with startup (v12.8.3)
         if (viz) {
             try { viz.renderStill(); } catch (e) {}
             const startLoop = () => { if (!viz._looping) { viz._looping = true; viz.loop(); } };
@@ -7333,7 +7355,7 @@
         if (urlParams.has('template')) {
             UI.applyTemplate(urlParams.get('template'));
         }
-        // v12.8.2: an old or mistyped link no longer fails silently
+        // v12.8.3: an old or mistyped link no longer fails silently
         const badTpl = urlParams.has('template') && !TRENDING_TEMPLATES.some((t) => t.id === urlParams.get('template'));
         const badMode = urlParams.has('mode') && !VIS_MODS[parseInt(urlParams.get('mode'), 10)];
         if (badTpl || badMode) {
@@ -7341,7 +7363,7 @@
         }
         if (urlParams.has('whatsnew')) setTimeout(() => CreatorTools.openWhatsNew(), 500);
 
-        console.log('%c🧠 WaveForge Studio v12.8.2 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.8.3 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
