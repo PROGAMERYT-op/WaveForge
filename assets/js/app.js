@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.10.0
+ * WaveForge Music Visualizer Studio v12.10.1
  * Features:
  *  - 15 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -2147,7 +2147,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.10.0',
+        SRC: 'assets/js/song-analyzer.js?v=12.10.1',
         _seq: 0,
 
         _mono(buf) {
@@ -4492,13 +4492,55 @@
             if (Math.abs(screenRatio - targetRatio) < 0.15) {
                 return { fx: 0, fy: 0, fw: w, fh: h };
             }
-            let fw = h * 0.84 * targetRatio;
-            let fh = h * 0.84;
+            // v12.10.1: in the full-screen live view the letterboxed export frame is fitted into the
+            // space between the top bar and the dock (it used to be a fixed 84% of the height, so its
+            // lower part, where the title and lyrics go, ran under the dock on laptops and phones).
+            const free = this._liveFreeArea(w, h);
+            const areaTop = free ? free.top : h * 0.08;
+            const areaH = free ? free.bottom - free.top : h * 0.84;
+            let fh = areaH;
+            let fw = fh * targetRatio;
             if (fw > w * 0.92) {
                 fw = w * 0.92;
                 fh = fw / targetRatio;
             }
-            return { fx: (w - fw) / 2, fy: (h - fh) / 2, fw, fh };
+            return { fx: (w - fw) / 2, fy: areaTop + (areaH - fh) / 2, fw, fh };
+        }
+
+        // v12.10.1: text overlays (title, lyrics, CTA, player card) use the frame minus the visible
+        // UI. On phones the frame fills the whole screen, and the text used to be drawn behind the
+        // bottom dock. Exports, the desktop editor view and zen mode are unchanged.
+        getTextSafeBounds(w, h, isExport) {
+            const b = this.getActiveFrameBounds(w, h, isExport);
+            const free = isExport ? null : this._liveFreeArea(w, h);
+            if (!free) return b;
+            const top = Math.max(b.fy, free.top);
+            const bottom = Math.min(b.fy + b.fh, free.bottom);
+            if (bottom - top < Math.min(b.fh * 0.4, 160)) return b;   // not enough room left: keep the frame
+            return { fx: b.fx, fy: top, fw: b.fw, fh: bottom - top };
+        }
+
+        // Area of the live full-screen canvas not covered by the top bar or the dock, in canvas
+        // CSS pixels, or null when the canvas is not covered by UI (export, editor view, zen mode,
+        // any other canvas size). Measured at most every 400 ms.
+        _liveFreeArea(w, h) {
+            if (APP_STATE.isZenMode || !this.canvas || w !== this.width || h !== this.height) return null;
+            if (window.__wfPro && window.__wfPro.previewRect && window.__wfPro.previewRect()) return null;
+            const now = performance.now();
+            if (!this._uiInsetAt || now - this._uiInsetAt >= 400) {
+                this._uiInsetAt = now;
+                this._uiInset = null;
+                const cr = this.canvas.getBoundingClientRect();
+                if (cr.height) {
+                    const vis = (el) => el && el.offsetParent !== null && el.getBoundingClientRect().height > 0;
+                    const topEl = document.querySelector('#ui-layer .top-cluster');
+                    const dock = document.querySelector('#ui-layer .control-bar');
+                    const top = vis(topEl) ? topEl.getBoundingClientRect().bottom - cr.top + 8 : 0;
+                    const bottom = vis(dock) ? dock.getBoundingClientRect().top - cr.top - 8 : cr.height;
+                    if (bottom - top > 120) this._uiInset = { top: Math.max(0, top), bottom: Math.min(cr.height, bottom) };
+                }
+            }
+            return this._uiInset;
         }
 
         getActiveMinDim(w, h) {
@@ -4689,30 +4731,31 @@
             }
 
             const bounds = this.getActiveFrameBounds(w, h, isExport);
+            const textBounds = this.getTextSafeBounds(w, h, isExport);   // v12.10.1: clear of the live UI
             const title = (CONFIG.overlayTitle || '').trim();
             const artist = (CONFIG.overlayArtist || '').trim();
             const activeMod = VIS_MODS[APP_STATE.mode];
             if ((title || artist) && !(activeMod && activeMod.ownTitle)) {   // modes with ownTitle draw their own typography
                 ctx.save();
                 const pulse = (CONFIG.overlayBeatPulse && isBeat) ? 1.05 : 1.0;
-                const minFrame = Math.min(bounds.fw, bounds.fh);
-                const baseSize = Math.max(16, Math.round(minFrame * 0.046));
-                const subSize = Math.max(11, Math.round(baseSize * 0.56));
-                let tx = bounds.fx + bounds.fw * 0.07;
-                let ty = bounds.fy + bounds.fh * 0.84;
+                const minFrame = Math.min(textBounds.fw, textBounds.fh);
+                const baseSize = Math.max(Math.min(16, Math.max(8, minFrame * 0.07)), Math.round(minFrame * 0.046));   // v12.10.1: smaller floor in tiny preview frames
+                const subSize = Math.max(Math.min(11, Math.max(7, baseSize * 0.56)), Math.round(baseSize * 0.56));
+                let tx = textBounds.fx + textBounds.fw * 0.07;
+                let ty = textBounds.fy + textBounds.fh * 0.84;
                 let align = 'left';
 
                 if (CONFIG.overlayPosition === 'center') {
-                    tx = bounds.fx + bounds.fw / 2;
-                    ty = bounds.fy + bounds.fh / 2;
+                    tx = textBounds.fx + textBounds.fw / 2;
+                    ty = textBounds.fy + textBounds.fh / 2;
                     align = 'center';
                 } else if (CONFIG.overlayPosition === 'top-center') {
-                    tx = bounds.fx + bounds.fw / 2;
-                    ty = bounds.fy + bounds.fh * 0.14;
+                    tx = textBounds.fx + textBounds.fw / 2;
+                    ty = textBounds.fy + textBounds.fh * 0.14;
                     align = 'center';
                 } else if (CONFIG.overlayPosition === 'bottom-center') {
-                    tx = bounds.fx + bounds.fw / 2;
-                    ty = bounds.fy + bounds.fh * 0.85;
+                    tx = textBounds.fx + textBounds.fw / 2;
+                    ty = textBounds.fy + textBounds.fh * 0.85;
                     align = 'center';
                 }
 
@@ -4721,7 +4764,7 @@
                 ctx.textAlign = align;
                 ctx.textBaseline = 'middle';
 
-                const maxTextW = bounds.fw * (align === 'left' ? 0.86 : 0.9) / pulse;
+                const maxTextW = textBounds.fw * (align === 'left' ? 0.86 : 0.9) / pulse;
                 if (title) {
                     const fontFace = CONFIG.overlayFont || 'Space Grotesk';
                     const fontWeight = (fontFace === 'Anton' || fontFace === 'Bebas Neue' || fontFace === 'New Rocker') ? '400' : '800';
@@ -4730,7 +4773,7 @@
                     ctx.font = `${fontWeight} ${titlePx}px '${fontFace}', 'Space Grotesk', sans-serif`;
                     const tW = ctx.measureText(title).width;
                     if (tW > maxTextW) {                                   // shrink long titles to fit (e.g. 9:16)
-                        titlePx = Math.max(10, Math.floor(titlePx * maxTextW / tW));
+                        titlePx = Math.max(Math.min(10, Math.max(6, minFrame * 0.05)), Math.floor(titlePx * maxTextW / tW));
                         ctx.font = `${fontWeight} ${titlePx}px '${fontFace}', 'Space Grotesk', sans-serif`;
                     }
                     ctx.shadowColor = this.getColor(0);
@@ -4742,7 +4785,7 @@
                     let artistPx = subSize;
                     ctx.font = `600 ${artistPx}px Inter, sans-serif`;
                     const aW = ctx.measureText(artist.toUpperCase()).width;
-                    if (aW > maxTextW) { artistPx = Math.max(9, Math.floor(artistPx * maxTextW / aW)); ctx.font = `600 ${artistPx}px Inter, sans-serif`; }
+                    if (aW > maxTextW) { artistPx = Math.max(Math.min(9, Math.max(6, minFrame * 0.045)), Math.floor(artistPx * maxTextW / aW)); ctx.font = `600 ${artistPx}px Inter, sans-serif`; }
                     ctx.shadowBlur = 6;
                     ctx.shadowColor = 'rgba(0,0,0,0.8)';
                     ctx.fillStyle = this.getColor(0);
@@ -4769,7 +4812,7 @@
                 const lyricTime = ((APP_STATE.exportTime !== null)
                     ? APP_STATE.exportTime
                     : (audio ? audio.getCurrentTime() : 0)) - (Number(CONFIG.lyricOffset) || 0);
-                window.WaveForgeLyrics.renderOnCanvas(ctx, bounds, lyricTime, {
+                window.WaveForgeLyrics.renderOnCanvas(ctx, textBounds, lyricTime, {
                     style: CONFIG.lyricStyle || 'karaoke',
                     position: CONFIG.lyricPosition || 'auto',
                     font: CONFIG.overlayFont || 'Plus Jakarta Sans',
@@ -4783,16 +4826,16 @@
                 });
             }
 
-            if (CONFIG.ctaEnabled && CONFIG.ctaText) MoodFX.drawFullSongCta(ctx, bounds);
+            if (CONFIG.ctaEnabled && CONFIG.ctaText) MoodFX.drawFullSongCta(ctx, textBounds);
 
             // P1: Glassmorphism Music Player Card Overlay (Live + 4K Export)
             if (CONFIG.fxPlayerCard) {
                 ctx.save();
-                const isVert = bounds.fh > bounds.fw;
-                const cardW = isVert ? Math.min(bounds.fw * 0.84, bounds.fw - 28) : Math.min(bounds.fw * 0.42, 460);
-                const cardH = Math.max(62, Math.round(Math.min(bounds.fw, bounds.fh) * (isVert ? 0.145 : 0.125)));
-                const cardX = isVert ? bounds.fx + (bounds.fw - cardW) / 2 : bounds.fx + bounds.fw * 0.04;
-                const cardY = bounds.fy + bounds.fh - cardH - Math.max(18, bounds.fh * (isVert ? 0.14 : 0.06));
+                const isVert = textBounds.fh > textBounds.fw;
+                const cardW = isVert ? Math.min(textBounds.fw * 0.84, textBounds.fw - 28) : Math.min(textBounds.fw * 0.42, 460);
+                const cardH = Math.max(62, Math.round(Math.min(textBounds.fw, textBounds.fh) * (isVert ? 0.145 : 0.125)));
+                const cardX = isVert ? textBounds.fx + (textBounds.fw - cardW) / 2 : textBounds.fx + textBounds.fw * 0.04;
+                const cardY = textBounds.fy + textBounds.fh - cardH - Math.max(18, textBounds.fh * (isVert ? 0.14 : 0.06));
                 const radius = Math.round(cardH * 0.22);
 
                 ctx.fillStyle = 'rgba(14, 14, 18, 0.72)';
@@ -5579,6 +5622,11 @@
                 };
                 grid.appendChild(card);
             });
+            // v12.10.1: the counts come from the mode list (they said 12 and 13 while there were 15 modes)
+            const allPill = document.querySelector('.mode-filter-pill[data-cat="all"]');
+            if (allPill) allPill.textContent = `All (${order.length})`;
+            const eyebrow = document.querySelector('#mode-selector-modal .modal-eyebrow');
+            if (eyebrow) eyebrow.textContent = `${order.length} EMOTION & PRO VISUAL ENGINES`;
 
             const qStrip = document.getElementById('quick-mode-strip');
             if (qStrip) {
@@ -7423,7 +7471,7 @@
         }
         if (urlParams.has('whatsnew')) setTimeout(() => CreatorTools.openWhatsNew(), 500);
 
-        console.log('%c🧠 WaveForge Studio v12.10.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.10.1 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

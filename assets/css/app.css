@@ -1362,7 +1362,7 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255, 2
 }
 
 /* Very small phones (320 px): only the logo fits next to the buttons */
-@media (max-width: 340px) { h1.brand { display: none; } }
+@media (max-width: 349px) { h1.brand { display: none; } }   /* v12.10.1: was 340 px; 341-349 px clipped the name */
 
 /* ==========================================================================
    v12.9 — 6-tab control, Layers, Projects, Lyric timing editor
@@ -1488,3 +1488,86 @@ body.wf-editor #settings-modal #layer-props-body .control-row:not(.toggle-row) >
 .le-list .text-input { background: var(--surface-elevated); border: 1px solid var(--panel-border-strong); color: var(--text-main); border-radius: 8px; font-family: var(--font-family); }
 .le-list .le-time { font-family: var(--font-mono); }
 .le-list .text-input:focus { outline: none; border-color: var(--accent-text); box-shadow: var(--focus-ring); }
+
+/* ==========================================================================
+   v12.10.1 TEXT & LAYOUT FIXES
+   ========================================================================== */
+/* Header status pills: the long AI badge ("Phonk / Hardtekk · 118 BPM · C major · 1 Drop") was
+   flex-shrink: 0, so it squeezed the status pill to a bare dot and the mode pill to an empty
+   sliver, and got cut mid-word on tablets. The badge now gives way first (with an ellipsis),
+   the other pills keep a readable minimum, and lower-priority pills hide on narrower windows. */
+.bpm-pill { display: block; line-height: 1.45; flex: 0 6 auto; min-width: 0; max-width: 360px; overflow: hidden; text-overflow: ellipsis; }   /* block, so the ellipsis works */
+.status-state-pill { min-width: 84px; }
+.mode-indicator-btn { min-width: 104px; max-width: 190px; }
+@media (max-width: 1279px) { #fps-display { display: none; } }
+@media (max-width: 1099px) {
+    .mode-indicator-btn { display: none; }
+    .status-state-pill { min-width: 0; padding: 4px 8px; }   /* status dot only (beat / recording) */
+    .status-state-pill #status-text { display: none; }
+}
+@media (max-width: 899px) {
+    .section-chip { display: none; }
+    .top-icon-btn .btn-text, .tpl-btn-text { display: none; }   /* icon-only header buttons, as on phones */
+    .top-icon-btn, .btn-templates-pill { width: 34px; height: 34px; padding: 0; }
+}
+
+/* Settings tabs on phones: six tabs in a 3 x 2 grid, so no label is ever cut off at the edge. */
+@media (max-width: 560px) {
+    #settings-modal .settings-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; overflow: visible; }
+    #settings-modal .settings-tab { min-width: 0; white-space: normal; text-align: center; line-height: 1.2; padding: 7px 4px; }
+}
+
+/* Bottom dock on tablets (769-959 px) and in the editor view up to ~1380 px, where the dock is
+   narrowed by the side panel: with text labels the buttons ran under the Play button and the
+   volume slider was cut off. Icon-only buttons there (each keeps its aria-label and tooltip). */
+@media (min-width: 769px) and (max-width: 959px) {
+    .control-bar .dock-btn .dock-lbl { display: none; }
+    .control-bar .dock-btn { padding: 7px 10px; }
+}
+@media (min-width: 1100px) and (max-width: 1379px) {
+    body.wf-editor .control-bar .dock-btn .dock-lbl { display: none; }
+    body.wf-editor .control-bar .dock-btn { padding: 7px 10px; }
+}
+
+/* Studio header on 341-369 px phones (360 px is a very common Android width): the buttons
+   pushed over the name, which was cut to "WaveForg". Slightly tighter buttons give it room. */
+@media (max-width: 369px) {
+    .top-bar { padding: 6px 7px; gap: 4px; }
+    .top-actions { gap: 4px; }
+    .top-icon-btn, .btn-templates-pill { width: 30px; height: 30px; }
+    #btn-export { padding: 6px 8px; gap: 4px; }
+    .brand-link { gap: 5px; }
+    h1.brand { font-size: 0.8rem; }
+}
+/* Narrow phones: button labels in the settings button rows may wrap instead of touching the edges */
+@media (max-width: 420px) {
+    #settings-modal .button-group button { white-space: normal; min-width: 0; line-height: 1.25; text-align: center; }
+}
+
+/* Landscape phones and other short windows: the desktop chrome (header pills, template bar,
+   3-row dock) covered almost the whole screen and the welcome card's text ran behind the dock.
+   Keep only what is needed and make every bar shorter. */
+@media (max-height: 520px) and (orientation: landscape) {
+    #ui-layer { padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    .top-cluster { gap: 4px; }
+    .template-wizard-bar,
+    .status-state-pill,
+    .bpm-pill,
+    .section-chip,
+    #fps-display,
+    .mode-indicator-btn,
+    .quick-mode-strip,
+    .top-icon-btn .btn-text,
+    .tpl-btn-text,
+    .dock-lbl { display: none !important; }
+    .top-bar { padding: 5px 10px; min-height: 0; border-radius: 12px; }
+    .top-icon-btn, .btn-templates-pill { width: 32px; height: 32px; padding: 0; }
+    #btn-export { height: 32px; padding: 5px 12px; }
+    .control-bar { padding: 6px 12px; gap: 4px; border-radius: 14px; }
+    .dock-btn { height: 34px; min-width: 38px; padding: 4px 8px; }
+    .play-hero-btn { width: 40px; height: 40px; }
+    #toast-container { top: 52px; }
+    .studio-onboarding { max-height: calc(100dvh - 150px); padding: 14px 16px; top: calc(50% - 14px); }
+    .studio-onboarding p { margin-bottom: 10px; }
+    .modal, .mode-selector-panel { max-height: calc(100dvh - 16px); }
+}

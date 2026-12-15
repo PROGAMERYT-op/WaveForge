@@ -428,10 +428,15 @@
         return { words: out, totalH, rows };
     }
 
+    // v12.10.1: the smallest lyric size scales with very small preview frames (a 9:16 frame on a
+    // landscape phone is ~130 px wide), so a line is not broken one word per row over the title.
+    // Frames wider than ~230 px, and every export, keep the usual minimum.
+    function minFont(px, minDim) { return Math.min(px, Math.max(8, minDim * 0.07)); }
+
     function styleCommon(ctx, bounds, timeSec, idx, o, k) {
         const line = state.lines[idx];
         const txt = o.lower ? line.text.toLowerCase() : line.text;
-        const baseSize = Math.max(16, Math.round(o.minDim * k * o.spec.k * o.sizeMul));
+        const baseSize = Math.max(minFont(16, o.minDim), Math.round(o.minDim * k * o.spec.k * o.sizeMul));
         ctx.font = `${o.spec.st} ${o.spec.w} ${baseSize}px '${o.fontFace}', 'Inter', sans-serif`;
         const lineH = baseSize * (o.spec.k > 1.1 ? 1.12 : 1.24);
         const pos = o.position && o.position !== 'auto' ? o.position : 'lower';
@@ -545,7 +550,7 @@
         // Scrolling stack: previous line above, current line bright, next line below, gliding upward
         stack(ctx, bounds, timeSec, idx, o) {
             const line = state.lines[idx];
-            const baseSize = Math.max(15, Math.round(o.minDim * 0.048 * o.spec.k * o.sizeMul));
+            const baseSize = Math.max(minFont(15, o.minDim), Math.round(o.minDim * 0.048 * o.spec.k * o.sizeMul));
             const gap = baseSize * 1.9;
             const pos = o.position && o.position !== 'auto' ? o.position : 'center';
             const POS_Y = { upper: 0.32, center: 0.5, lower: 0.68, bottom: 0.7 };
@@ -635,7 +640,7 @@
             NEW_STYLES[style](ctx, bounds, timeSec, idx, { ...opts, fontFace, spec, accent, lower, sizeMul, minDim });
             return;
         }
-        const baseSize = Math.max(16, Math.round(minDim * (style === 'kinetic' ? 0.056 : cine ? 0.06 : 0.044) * spec.k * sizeMul));
+        const baseSize = Math.max(minFont(16, minDim), Math.round(minDim * (style === 'kinetic' ? 0.056 : cine ? 0.06 : 0.044) * spec.k * sizeMul));
         const maxW = bounds.fw * (cine ? 0.8 : 0.84);
         const cx = bounds.fx + bounds.fw / 2;
         // Position: 'upper' third (open sky), 'center', 'lower' third, 'bottom' (last third, just above the

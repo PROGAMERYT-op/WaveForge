@@ -227,3 +227,13 @@ main p a:hover, main li a:hover { text-decoration-thickness: 2px; }
 /* v12.8.2 — the header mark is the brand logo tile (same image as the favicon) */
 .logo-mark { background: none; box-shadow: none; overflow: hidden; padding: 0; }
 .logo-mark img { display: block; width: 100%; height: 100%; }
+
+/* v12.10.1: on phones the header name and the back link each broke onto two lines */
+.logo-text, .back-link { white-space: nowrap; }
+@media (max-width: 400px) {
+    .nav-inner { gap: 0.6rem; }
+    .logo { font-size: 1rem; gap: 0.5rem; }
+    .back-link { font-size: 0.84rem; }
+    .nav-actions { gap: 0.5rem; }
+}
+@media (max-width: 340px) { .logo-text { display: none; } }

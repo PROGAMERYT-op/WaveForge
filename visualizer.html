@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.10.0';
+            var VER = '12.10.1';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -95,7 +95,7 @@
             "url": "https://waveforgestudio.in/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.10.0",
+            "softwareVersion": "12.10.1",
             "isAccessibleForFree": true,
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
             "offers": {
@@ -131,7 +131,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.10.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.10.1">
 
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.3) -->
@@ -263,13 +263,13 @@
             <div class="sheet-handle" aria-hidden="true"></div>
             <div class="mode-selector-header">
                 <div>
-                    <span class="modal-eyebrow">12 EMOTION & PRO VISUAL ENGINES</span>
+                    <span class="modal-eyebrow">15 EMOTION &amp; PRO VISUAL ENGINES</span>
                     <h2 id="mode-selector-title">Visualization Mode</h2>
                 </div>
                 <button type="button" id="btn-close-mode-selector" class="close-icon-btn" aria-label="Close mode selector">✕</button>
             </div>
             <div class="mode-filter-row" id="mode-filter-row" role="group" aria-label="Filter visualization modes">
-                <button type="button" class="mode-filter-pill active" data-cat="all">All (13)</button>
+                <button type="button" class="mode-filter-pill active" data-cat="all">All (15)</button>
                 <button type="button" class="mode-filter-pill" data-cat="lofi">🌧️ Lo-Fi &amp; Mood</button>
                 <button type="button" class="mode-filter-pill" data-cat="viral">✨ Featured &amp; Viral</button>
                 <button type="button" class="mode-filter-pill" data-cat="3d">🌀 3D &amp; Retro</button>
@@ -379,7 +379,7 @@
                             <span class="dock-lbl">Music</span>
                         </button>
 
-                        <button type="button" id="dock-btn-templates" class="dock-btn desktop-only-btn" aria-label="Templates: trending templates" title="6 Unique Viral Templates (T)">
+                        <button type="button" id="dock-btn-templates" class="dock-btn desktop-only-btn" aria-label="Templates: trending templates" title="16 Genre &amp; Mood Templates (T)">
                             <span style="font-size:15px;line-height:1;" aria-hidden="true">🔥</span>
                             <span class="dock-lbl">Templates</span>
                         </button>
@@ -1445,27 +1445,27 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (15 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.10.0" defer></script>
-    <script src="Visualizers/wave.js?v=12.10.0" defer></script>
-    <script src="Visualizers/vinyl.js?v=12.10.0" defer></script>
-    <script src="Visualizers/particles.js?v=12.10.0" defer></script>
-    <script src="Visualizers/edge.js?v=12.10.0" defer></script>
-    <script src="Visualizers/rainy.js?v=12.10.0" defer></script>
-    <script src="Visualizers/cassette.js?v=12.10.0" defer></script>
-    <script src="Visualizers/lasers.js?v=12.10.0" defer></script>
-    <script src="Visualizers/terrain.js?v=12.10.0" defer></script>
-    <script src="Visualizers/tunnel.js?v=12.10.0" defer></script>
-    <script src="Visualizers/aurora.js?v=12.10.0" defer></script>
-    <script src="Visualizers/synthwave.js?v=12.10.0" defer></script>
-    <script src="Visualizers/phonk.js?v=12.10.0" defer></script>
-    <script src="Visualizers/radial.js?v=12.10.0" defer></script>
-    <script src="Visualizers/orb.js?v=12.10.0" defer></script>
+    <script src="Visualizers/bars.js?v=12.10.1" defer></script>
+    <script src="Visualizers/wave.js?v=12.10.1" defer></script>
+    <script src="Visualizers/vinyl.js?v=12.10.1" defer></script>
+    <script src="Visualizers/particles.js?v=12.10.1" defer></script>
+    <script src="Visualizers/edge.js?v=12.10.1" defer></script>
+    <script src="Visualizers/rainy.js?v=12.10.1" defer></script>
+    <script src="Visualizers/cassette.js?v=12.10.1" defer></script>
+    <script src="Visualizers/lasers.js?v=12.10.1" defer></script>
+    <script src="Visualizers/terrain.js?v=12.10.1" defer></script>
+    <script src="Visualizers/tunnel.js?v=12.10.1" defer></script>
+    <script src="Visualizers/aurora.js?v=12.10.1" defer></script>
+    <script src="Visualizers/synthwave.js?v=12.10.1" defer></script>
+    <script src="Visualizers/phonk.js?v=12.10.1" defer></script>
+    <script src="Visualizers/radial.js?v=12.10.1" defer></script>
+    <script src="Visualizers/orb.js?v=12.10.1" defer></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.10.0" defer></script>
-    <script src="assets/js/webgl-fx.js?v=12.10.0" defer></script>
-    <script src="assets/js/lyrics.js?v=12.10.0" defer></script>
-    <script src="assets/js/app.js?v=12.10.0" defer></script>
-    <script src="assets/js/studio-pro.js?v=12.10.0" defer></script>
+    <script src="assets/js/ads.js?v=12.10.1" defer></script>
+    <script src="assets/js/webgl-fx.js?v=12.10.1" defer></script>
+    <script src="assets/js/lyrics.js?v=12.10.1" defer></script>
+    <script src="assets/js/app.js?v=12.10.1" defer></script>
+    <script src="assets/js/studio-pro.js?v=12.10.1" defer></script>
 </body>
 </html>

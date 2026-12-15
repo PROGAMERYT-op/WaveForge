@@ -100,7 +100,7 @@
 .seo-prose h2:first-child { margin-top: 0; }
 .seo-prose p, .seo-prose li { color: var(--text-muted); font-size: 0.98rem; line-height: 1.75; margin-bottom: 12px; }
 .seo-prose strong { color: var(--text); }
-.seo-prose ul { padding-left: 1.2rem; }
+.seo-prose ul, .seo-prose ol { padding-left: 1.4rem; }   /* v12.10.1: ol too (its numbers hung off the left edge on phones) */
 .seo-prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 
 /* "Made with WaveForge" showcase (v12.9) */

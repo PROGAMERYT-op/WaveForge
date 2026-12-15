@@ -250,7 +250,8 @@
                 const subSize = Math.max(10, size * 0.36);
                 // Title placement follows Settings → Text Position. When synced lyrics would sit in the
                 // middle of the frame, a centred title moves up so the two never overlap.
-                const fb = engine.getActiveFrameBounds ? engine.getActiveFrameBounds(w, h, state.exportTime !== null && state.exportTime !== undefined) : { fx: 0, fy: 0, fw: w, fh: h };
+                const isExp = state.exportTime !== null && state.exportTime !== undefined;
+                const fb = engine.getTextSafeBounds ? engine.getTextSafeBounds(w, h, isExp) : (engine.getActiveFrameBounds ? engine.getActiveFrameBounds(w, h, isExp) : { fx: 0, fy: 0, fw: w, fh: h });
                 const pos = config.overlayPosition || 'center';
                 const lyr = window.WaveForgeLyrics;
                 const lyricsOn = lyr && lyr.lines && lyr.lines.length > 0 && config.lyricStyle && config.lyricStyle !== 'off';

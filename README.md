@@ -1,10 +1,29 @@
-# WaveForge Studio v12.10.0 — Emotion Studio
+# WaveForge Studio v12.10.1 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.10.1 — Text and layout fixes (phones, tablets, laptops)
+- **Title, artist, lyrics, ending card and player card were hidden behind the control dock on phones.** In the full-screen studio the 9:16 frame fills the screen and these were drawn at ~84% of its height, right where the dock sits. Text overlays now use the frame minus the visible top bar and dock (`getTextSafeBounds`). Exports, the editor view and zen mode are unchanged.
+- **Letterboxed export frame in the full-screen view** (e.g. 9:16 on a laptop or a landscape phone) is now fitted between the top bar and the dock. It was a fixed 84% of the height, so its lower part ran under the dock.
+- **Landscape phones:** new compact layout for short screens (≤ 520 px tall). The header pills, template bar and quick-mode strip are hidden, and the bars are shorter. The welcome card no longer runs behind the dock.
+- **Studio header on tablets and laptops:** the long AI badge ("Phonk / Hardtekk · 118 BPM · C major · 1 Drop") no longer squeezes the status pill to a bare dot and the mode pill to an empty sliver. The badge shrinks first and ends with "…", and lower-priority pills hide on narrower windows.
+- **Bottom dock:** on tablets (769–959 px) and in the editor view up to ~1380 px the buttons ran under the Play button and the volume slider was cut off. The dock buttons are icon-only there; each keeps its label for screen readers and its tooltip.
+- **Settings tabs on phones:** a 3 × 2 grid, so no tab label is cut off at the edge.
+- **Studio header on 341–369 px phones** (360 px is a very common Android width): the buttons pushed over the name, which read "WaveForg". The buttons are slightly tighter there, and below 350 px only the logo is shown.
+- **Settings button rows on narrow phones** ("Save .wfpreset", "Load Preset", …): labels may wrap instead of touching the button edges.
+- **Small preview frames:** lyric and title minimum font sizes scale down with very small frames, so a line is not broken one word per row over the title.
+- **Mode picker counts:** "12 EMOTION & PRO VISUAL ENGINES" and "All (13)" now read 15, and are computed from the mode list. The dock Templates tooltip says 16 templates (was 6).
+- **Homepage on phones:**
+  - The comparison table is a set of labelled cards. It scrolled sideways with no hint and looked cut mid-word.
+  - The demo window title ends with "…".
+  - The demo mode / palette chips wrap instead of being cut off.
+- **Showcase page:** the numbers of the "Get your video featured" list hung off the left edge.
+- **Privacy / Terms:** the header name and "Back to home" no longer break onto two lines on phones.
+- Version, service-worker cache (`waveforge-v12.10.1`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.10.1`.
 
 ## What's New in v12.10.0 — Radial Spectrum, Orb Field and cinematic FX
 - **Mode 13, 🌀 Radial Spectrum (`Visualizers/radial.js`):** a mirrored circular spectrum around your logo or cover art (falls back to a drawn music-note disc), with four looks picked in Visuals & AI → Visualizer Pro: bars with peak caps, smooth wave, dots and LED blocks. Inner echo ring, per-bar auto-level so the whole ring moves (not only the bass at the top), beat flash ring and sparks thrown outward on hits. Glows are drawn once per path, so it stays fast on phones and software renderers.

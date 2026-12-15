@@ -523,3 +523,32 @@ a:focus-visible, button:focus-visible {
 @media (max-width: 1120px) { .nav-opt-3 { display: none; } }
 /* v12.9: tablets and small laptops get the menu button instead of an overflowing nav bar */
 @media (max-width: 1000px) { .nav-links { display: none; } .mobile-toggle { display: inline-flex; } }
+
+/* ==========================================================================
+   v12.10.1 MOBILE TEXT FIXES
+   ========================================================================== */
+/* Demo window title: the ellipsis was set on the flex container, where it has no effect,
+   so the text was cut mid-word ("Real-Time 60"). It now sits on the text itself. */
+.window-title > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 720px) {
+    /* Demo mode / palette chips wrap instead of being cut off at the right edge */
+    .dock-group { flex-wrap: wrap; overflow: visible; }
+    .preview-pill-group { flex-wrap: wrap; min-width: 0; }
+}
+
+/* Comparison table on phones: the table kept a 560 px minimum width and scrolled sideways with
+   no hint, so its text looked cut mid-word. Each row becomes a small labelled card instead. */
+@media (max-width: 640px) {
+    .compare-table-wrap { overflow: visible; }
+    .compare-table { min-width: 0; font-size: 0.86rem; }
+    .compare-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .compare-table tr { display: block; border-bottom: 1px solid var(--border); }
+    .compare-table tbody tr:last-child { border-bottom: none; }
+    .compare-table td { display: block; padding: 4px 16px; border-bottom: none; }
+    .compare-table td:first-child { padding-top: 14px; font-family: var(--font-display); font-weight: 700; color: var(--text); }
+    .compare-table td:last-child { padding-bottom: 14px; }
+    .compare-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
+    .compare-table .highlight-col { background: transparent; }
+    .compare-table td.highlight-col strong { color: var(--accent-text, #a5b4fc); }
+}
