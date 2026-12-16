@@ -39,7 +39,7 @@ REQUIRED=(
     index.html visualizer.html privacy.html terms.html sw.js sitemap.xml robots.txt CNAME ads.txt
     assets/manifest.json
     assets/css/app.css assets/css/landing.css assets/css/landing-fx.css assets/css/legal.css
-    assets/js/app.js assets/js/song-analyzer.js assets/js/ads.js assets/js/lyrics.js assets/js/webgl-fx.js assets/js/landing.js assets/js/landing-fx.js assets/js/legal.js assets/js/studio-pro.js assets/js/showcase.js made-with-waveforge.html
+    assets/js/app.js assets/js/song-analyzer.js assets/js/ads.js assets/js/lyrics.js assets/js/lyrics-worker.js assets/js/webgl-fx.js assets/js/landing.js assets/js/landing-fx.js assets/js/legal.js assets/js/studio-pro.js assets/js/showcase.js made-with-waveforge.html
     Visualizers/bars.js Visualizers/wave.js Visualizers/vinyl.js Visualizers/particles.js Visualizers/edge.js
     Visualizers/rainy.js Visualizers/cassette.js Visualizers/lasers.js Visualizers/terrain.js
     Visualizers/tunnel.js Visualizers/aurora.js Visualizers/synthwave.js Visualizers/phonk.js Visualizers/radial.js Visualizers/orb.js

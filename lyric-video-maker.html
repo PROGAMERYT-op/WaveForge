@@ -96,7 +96,7 @@
           "@type": "HowToStep",
           "position": 3,
           "name": "Get synced lyrics",
-          "text": "In Settings → Lyrics press Auto-Lyrics (AI) to transcribe the vocals right in your browser, or Import .LRC / .SRT if you already have timed lyrics. You can also paste plain text and edit lines.",
+          "text": "In Settings → Lyrics paste your lyrics and press Sync my lyrics (AI): the AI times every line and word to the vocals, and your words stay exactly as written. You can also press Auto-Lyrics (AI) to transcribe the vocals, or Import .LRC / .SRT if you already have timed lyrics.",
           "url": "https://waveforgestudio.in/lyric-video-maker.html#step-3"
         },
         {
@@ -116,7 +116,7 @@
           "name": "How does Auto-Lyrics work without uploading my song?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "WaveForge loads a small speech-recognition model (Whisper) into your browser the first time you use it, then transcribes the vocals on your own device. Nothing is sent to a server."
+            "text": "WaveForge downloads a Whisper speech-recognition model into your browser the first time you use it (it is cached after that), then listens to the vocals on your own device, in the background, so the page stays responsive. Nothing is sent to a server."
           }
         },
         {
@@ -173,8 +173,8 @@
   ]
 }
     </script>
-    <link rel="stylesheet" href="assets/css/landing.css?v=12.10.1">
-    <link rel="stylesheet" href="assets/css/seo.css?v=12.10.1">
+    <link rel="stylesheet" href="assets/css/landing.css?v=12.11.0">
+    <link rel="stylesheet" href="assets/css/seo.css?v=12.11.0">
     <!-- Google AdSense (Auto ads). Deferred, after the stylesheets, so it never measures an unstyled page -->
     <script defer src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3069890543088675" crossorigin="anonymous"></script>
 </head>
@@ -230,7 +230,7 @@
                 <ol class="seo-steps">
                     <li class="seo-step reveal" id="step-1"><span class="seo-step-n" aria-hidden="true">1</span><div><h3>Open the template</h3><p>The button above opens the <strong>Rainy Window Sad Piano</strong> template, a soft, cinematic scene made for lyrics. Any of the 16 templates works too.</p></div></li>
                     <li class="seo-step reveal" id="step-2"><span class="seo-step-n" aria-hidden="true">2</span><div><h3>Add your song</h3><p>Drop in your audio file (MP3, WAV, M4A, FLAC or OGG). Add a background image or video if you have one.</p></div></li>
-                    <li class="seo-step reveal" id="step-3"><span class="seo-step-n" aria-hidden="true">3</span><div><h3>Get synced lyrics</h3><p>In <strong>Settings → Lyrics</strong> press <strong>Auto-Lyrics (AI)</strong> to transcribe the vocals right in your browser, or <strong>Import .LRC / .SRT</strong> if you already have timed lyrics. You can also paste plain text and edit lines.</p></div></li>
+                    <li class="seo-step reveal" id="step-3"><span class="seo-step-n" aria-hidden="true">3</span><div><h3>Get synced lyrics</h3><p>In <strong>Settings → Lyrics</strong> paste your lyrics and press <strong>Sync my lyrics (AI)</strong>: the AI times every line and word to the vocals, and your words stay exactly as written. You can also press <strong>Auto-Lyrics (AI)</strong> to transcribe the vocals, or <strong>Import .LRC / .SRT</strong> if you already have timed lyrics.</p></div></li>
                     <li class="seo-step reveal" id="step-4"><span class="seo-step-n" aria-hidden="true">4</span><div><h3>Style and export</h3><p>Pick a lyric style (Karaoke Glow, Minimal Subtitle, Kinetic Center or Cinematic Soft), a font and a position, then export up to 4K in 16:9 or 9:16.</p></div></li>
                 </ol>
                 <div class="seo-center"><a href="visualizer.html?template=rainy-sad-piano" class="btn btn-primary btn-lg"><span>Open the Lyric Video template</span></a></div>
@@ -262,7 +262,7 @@
                 </div>
                 <ul class="seo-tips reveal">
                     <li><strong>One line on screen at a time</strong> is easiest to read on a phone. Karaoke Glow shows the next line faintly so viewers can sing along.</li>
-                    <li><strong>Check AI lyrics before you export.</strong> Auto-Lyrics is fast but can mishear words; fix any line in the lyrics box.</li>
+                    <li><strong>Paste the real lyrics for a perfect result.</strong> Sync my lyrics (AI) keeps your exact words and only finds the timing. AI transcription on its own can mishear sung words, so check it in the Timing Editor.</li>
                     <li><strong>Keep contrast high:</strong> light text on a dark, softly moving background. Lower the background opacity if your image is busy.</li>
                     <li><strong>For vertical videos</strong> use the lower or bottom-third position so the words never sit behind captions or buttons.</li>
                     <li><strong>Credit the songwriter</strong> in the description and only publish lyrics you have permission to use.</li>
@@ -277,7 +277,7 @@
                     <h2>Frequently asked questions</h2>
                 </div>
                 <div class="seo-faqs">
-                    <details class="seo-faq reveal"><summary>How does Auto-Lyrics work without uploading my song?</summary><p>WaveForge loads a small speech-recognition model (Whisper) into your browser the first time you use it, then transcribes the vocals on your own device. Nothing is sent to a server.</p></details>
+                    <details class="seo-faq reveal"><summary>How does Auto-Lyrics work without uploading my song?</summary><p>WaveForge downloads a Whisper speech-recognition model into your browser the first time you use it (it is cached after that), then listens to the vocals on your own device, in the background, so the page stays responsive. Nothing is sent to a server.</p></details>
                     <details class="seo-faq reveal"><summary>What lyric file formats can I import?</summary><p>.LRC (the karaoke format used by music apps), .SRT subtitles and plain .TXT. Timed formats keep their timing; plain text is spread across the song so you can adjust it.</p></details>
                     <details class="seo-faq reveal"><summary>Can I make a vertical lyric video for TikTok or Reels?</summary><p>Yes. Export in 9:16 at up to 1080×1920 (or 4K). Auto Shorts can pick the best 15 – 60 seconds of the song for you.</p></details>
                     <details class="seo-faq reveal"><summary>Is there a watermark on the lyric video?</summary><p>No. WaveForge never adds a watermark on its own. There is an optional "Made with WaveForge" badge and an optional 8-second ending card, and both stay off unless you turn them on.</p></details>
@@ -327,6 +327,6 @@
         </div>
     </footer>
 
-    <script src="assets/js/legal.js?v=12.10.1" defer></script>
+    <script src="assets/js/legal.js?v=12.11.0" defer></script>
 </body>
 </html>

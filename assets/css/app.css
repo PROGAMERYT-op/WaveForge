@@ -1571,3 +1571,9 @@ body.wf-editor #settings-modal #layer-props-body .control-row:not(.toggle-row) >
     .studio-onboarding p { margin-bottom: 10px; }
     .modal, .mode-selector-panel { max-height: calc(100dvh - 16px); }
 }
+
+/* v12.11 Auto-Lyrics: progress bar, cancel state, tip */
+.lyric-ai-progress { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin: 0 0 8px; }
+.lyric-ai-progress span { display: block; height: 100%; width: 2%; background: var(--accent-color); transition: width 0.4s ease; }
+#btn-auto-lyrics.is-cancel { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+.lyric-ai-tip { margin: 0 0 10px; }

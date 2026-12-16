@@ -1,9 +1,11 @@
 /**
- * WaveForge Studio v12.9 — Synced Lyrics & Client-Side AI Auto-Lyrics Engine
+ * WaveForge Studio v12.11 — Synced Lyrics & Client-Side AI Auto-Lyrics Engine
+ * v12.11: Whisper runs in a background worker (assets/js/lyrics-worker.js) so the page never freezes,
+ *        better models (Small / Large-v3 Turbo, GPU when available), and 'Sync my lyrics' alignment.
  * v12.9: word-level timing (AI word timestamps, enhanced LRC <mm:ss.xx> word tags, or a smart estimate),
  *        5 new animated styles (karaoke fill, pop-in words, typewriter, scrolling stack, neon), size option.
  * Supports:
- *  1) Automatic AI vocal transcription via Transformers.js (Whisper Tiny, loaded on-demand)
+ *  1) Automatic AI vocal transcription via Transformers.js (Whisper Base / Small / Large-v3 Turbo, in a worker)
  *  2) .LRC and .SRT file import & live editable timestamp text
  *  3) Tap-to-Sync & Auto-Spread for plain pasted lyrics
  *  4) Beat-synced karaoke/subtitle canvas rendering (live preview + 4K offline export)
@@ -235,14 +237,12 @@
         const outLen = Math.max(1, Math.floor(srcLen * (targetSr / srcSr)));
         const out = new Float32Array(outLen);
         const ratio = srcSr / targetSr;
+        // box filter over each output sample's source span (anti-aliasing), then sample
         for (let i = 0; i < outLen; i++) {
-            const pos = i * ratio;
-            const i0 = Math.floor(pos);
-            const i1 = Math.min(srcLen - 1, i0 + 1);
-            const frac = pos - i0;
-            const s0 = ch1 ? (ch0[i0] + ch1[i0]) * 0.5 : ch0[i0];
-            const s1 = ch1 ? (ch0[i1] + ch1[i1]) * 0.5 : ch0[i1];
-            out[i] = s0 + (s1 - s0) * frac;
+            const a = Math.floor(i * ratio), b = Math.min(srcLen, Math.max(a + 1, Math.floor((i + 1) * ratio)));
+            let acc = 0;
+            for (let k = a; k < b; k++) acc += ch1 ? (ch0[k] + ch1[k]) * 0.5 : ch0[k];
+            out[i] = acc / (b - a);
         }
         return out;
     }
@@ -268,86 +268,163 @@
         return lines;
     }
 
+    // ---------------- v12.11: lyric sync (align known lyrics to the AI's word timings) ----------------
+    const nrm = (w) => String(w || '').toLowerCase().replace(/[’`]/g, "'").replace(/[^\p{L}\p{N}']/gu, '');
+    function wordSim(a, b) {
+        if (a === b) return 1;
+        if (!a || !b) return 0;
+        if (a.length > 3 && b.length > 3 && (a.startsWith(b) || b.startsWith(a))) return 0.7;
+        const bg = (x) => { const m = new Map(); for (let i = 0; i < x.length - 1; i++) { const k = x.slice(i, i + 2); m.set(k, (m.get(k) || 0) + 1); } return m; };
+        const A = bg(a), B = bg(b);
+        let inter = 0, n = 0;
+        A.forEach((v, k) => { n += v; if (B.has(k)) inter += Math.min(v, B.get(k)); });
+        B.forEach((v) => { n += v; });
+        const d = n ? 2 * inter / n : 0;
+        return d >= 0.5 ? d * 0.8 : 0;
+    }
+
+    // Global in-order alignment of the user's lyric words to the recognised words (handles repeated
+    // choruses, ad-libs and misheard words), then every lyric word gets a time: its match's time, or
+    // a time interpolated between its matched neighbours.
+    function alignLyrics(lineTexts, hyp) {
+        const R = [];
+        lineTexts.forEach((l, li) => l.split(/\s+/).forEach((w) => { const n = nrm(w); if (n) R.push({ n, w, li }); }));
+        const H = hyp.map((h) => ({ n: nrm(h.w), t: h.t, e: h.e })).filter((h) => h.n);
+        const n = R.length, m = H.length;
+        const match = new Int32Array(n).fill(-1);
+        if (n && m) {
+            const GAP = -0.35;
+            const back = new Uint8Array((n + 1) * (m + 1));
+            let prev = new Float32Array(m + 1), cur = new Float32Array(m + 1);
+            for (let j = 1; j <= m; j++) back[j] = 2;
+            for (let i = 1; i <= n; i++) {
+                cur[0] = prev[0] + GAP; back[i * (m + 1)] = 1;
+                for (let j = 1; j <= m; j++) {
+                    const sc = wordSim(R[i - 1].n, H[j - 1].n);
+                    let best = prev[j - 1] + (sc > 0 ? sc : -0.6), bk = 3;
+                    const up = prev[j] + GAP; if (up > best) { best = up; bk = 1; }
+                    const lf = cur[j - 1] + (i === n ? 0 : GAP * 0.5); if (lf > best) { best = lf; bk = 2; }
+                    cur[j] = best; back[i * (m + 1) + j] = bk;
+                }
+                const tmp = prev; prev = cur; cur = tmp;
+            }
+            let i = n, j = m;
+            while (i > 0 && j > 0) {
+                const bk = back[i * (m + 1) + j];
+                if (bk === 3) { if (wordSim(R[i - 1].n, H[j - 1].n) > 0) match[i - 1] = j - 1; i--; j--; }
+                else if (bk === 1) i--;
+                else j--;
+            }
+        }
+        // drop lone matches of short words ("I", "you", "the"): they are often matched in the wrong chorus
+        for (let k = 0; k < n; k++) {
+            if (match[k] < 0 || R[k].n.length > 3) continue;
+            const left = k > 0 && match[k - 1] >= 0 && match[k - 1] === match[k] - 1;
+            const right = k < n - 1 && match[k + 1] >= 0 && match[k + 1] === match[k] + 1;
+            if (!left && !right) match[k] = -2;
+        }
+        for (let k = 0; k < n; k++) if (match[k] === -2) match[k] = -1;
+        const T = new Float64Array(n), E = new Float64Array(n);
+        const known = [];
+        for (let k = 0; k < n; k++) { if (match[k] >= 0) { T[k] = H[match[k]].t; E[k] = H[match[k]].e; known.push(k); } else { T[k] = NaN; } }
+        let ki = 0;
+        for (let k = 0; k < n; k++) {
+            if (match[k] >= 0) { ki++; continue; }
+            const a = ki > 0 ? known[ki - 1] : undefined, b = ki < known.length ? known[ki] : undefined;
+            if (a !== undefined && b !== undefined) T[k] = T[a] + (T[b] - T[a]) * (k - a) / (b - a);
+            else if (a !== undefined) T[k] = T[a] + 0.4 * (k - a);
+            else if (b !== undefined) T[k] = Math.max(0, T[b] - 0.4 * (b - k));
+            else T[k] = k * 0.4;
+            E[k] = T[k] + 0.3;
+        }
+        const lines = lineTexts.map((text) => ({ text: text.trim(), words: [] }));
+        R.forEach((r, k) => lines[r.li].words.push({ w: r.w, t: T[k], e: Math.max(T[k] + 0.05, E[k]) }));
+        const out = lines.filter((l) => l.words.length);
+        out.forEach((l, li) => {
+            l.start = l.words[0].t;
+            const nx = out[li + 1];
+            const lastE = l.words[l.words.length - 1].e;
+            l.end = Math.max(l.start + 0.4, Math.min(nx ? nx.start : lastE + 1.5, lastE + 0.6));
+        });
+        return { lines: out, matched: known.length, total: n };
+    }
+
+    // Plain lyrics in the text box (no [mm:ss] tags, at least two lines) can be synced by the AI
+    function plainLyricLines(text) {
+        const raw = String(text || '').replace(/\r/g, '');
+        if (/\[\d{1,2}:\d{2}|-->/.test(raw)) return null;
+        const rows = raw.split('\n').map((r) => r.trim()).filter((r) => r && !/^\[.*\]$|^\(.*\)$/.test(r));
+        return rows.length >= 2 ? rows : null;
+    }
+
+    // v12.11: 16 kHz mono for Whisper through the browser's own resampler (OfflineAudioContext), which
+    // filters properly. The old linear resampler aliased the cymbals and hi-hats into the speech band,
+    // which cut the share of correctly timed lines from 76% to 56% in our tests.
+    async function to16kMono(buf) {
+        try {
+            const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            const len = Math.max(1, Math.ceil(buf.duration * 16000));
+            const oc = new OAC(1, len, 16000);
+            const src = oc.createBufferSource();
+            src.buffer = buf;
+            src.connect(oc.destination);
+            src.start(0);
+            const out = await oc.startRendering();
+            return new Float32Array(out.getChannelData(0));
+        } catch (e) {
+            return resampleTo16kMono(buf);
+        }
+    }
+
+    // ---------------- v12.11: Auto-Lyrics in a background worker (the page never freezes) ----------------
+    function cancelTranscribe() {
+        if (state._worker) { try { state._worker.terminate(); } catch (e) {} state._worker = null; }
+        if (state._reject) { const r = state._reject; state._reject = null; r(new Error('Auto-Lyrics cancelled')); }
+    }
+
+    function runWorker(pcm, opts, onProgress) {
+        return new Promise((resolve, reject) => {
+            let w;
+            try { w = new Worker('assets/js/lyrics-worker.js?v=12.11.0', { type: 'module' }); }
+            catch (e) { reject(new Error('This browser cannot run Auto-Lyrics. Please update it, or import an .LRC / .SRT file.')); return; }
+            state._worker = w;
+            state._reject = reject;
+            const finish = () => { state._reject = null; try { w.terminate(); } catch (e) {} if (state._worker === w) state._worker = null; };
+            w.onmessage = (e) => {
+                const d = e.data || {};
+                if (d.type === 'progress' && onProgress) onProgress(d.msg, d.pct, d.device);
+                else if (d.type === 'done') { finish(); resolve(d); }
+                else if (d.type === 'error') { finish(); reject(new Error(/fetch|network|Failed to load|import/i.test(d.msg) ? 'Could not download the lyrics AI. Check your internet connection, or import an .LRC / .SRT file.' : 'Auto-Lyrics failed: ' + d.msg)); }
+            };
+            w.onerror = (e) => { finish(); reject(new Error('Auto-Lyrics stopped: ' + ((e && e.message) || 'the browser ran out of memory. Try the lighter model.'))); };
+            w.postMessage({ type: 'run', pcm, model: opts.model, language: opts.language }, [pcm.buffer]);
+        });
+    }
+
     async function autoTranscribe(audioBuffer, onProgress, opts) {
         if (!audioBuffer) throw new Error('Load an audio track first');
-        if (state.isTranscribing) throw new Error('Transcription already running');
+        if (state.isTranscribing) throw new Error('Auto-Lyrics is already running');
         state.isTranscribing = true;
-
+        const o = opts || {};
         try {
-            if (onProgress) onProgress('Loading browser AI model (first run downloads ~40MB)…', 10);
-
-            // Dynamic ESM import so normal studio page load has 0 KB overhead
-            let transformers;
-            try {
-                transformers = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0');
-            } catch (e) {
-                throw new Error('Could not load AI engine (check internet connection or upload an .LRC/.SRT file).');
-            }
-
-            if (transformers.env) {
-                transformers.env.allowLocalModels = false;
-                transformers.env.useBrowserCache = true;
-            }
-
-            const modelId = (opts && opts.model === 'base') ? 'Xenova/whisper-base' : 'Xenova/whisper-tiny';
-            if (!state._pipeline || state._pipelineId !== modelId) {
-                state._pipelineId = modelId;
-                state._pipeline = await transformers.pipeline(
-                    'automatic-speech-recognition',
-                    modelId,
-                    {
-                        dtype: 'q8',
-                        progress_callback: (p) => {
-                            if (p && typeof p.progress === 'number' && onProgress) {
-                                onProgress(`Downloading Whisper AI… ${Math.round(p.progress)}%`, 10 + p.progress * 0.55);
-                            }
-                        }
-                    }
-                );
-            }
-
-            if (onProgress) onProgress('Resampling audio to 16 kHz…', 68);
-            const pcm16k = resampleTo16kMono(audioBuffer);
-
-            if (onProgress) onProgress('Transcribing vocals & word timing…', 75);
-            let result = null;
-            let lines = [];
-            // v12.9: word-level timestamps first (true word-by-word sync), line timestamps as the fallback
-            try {
-                result = await state._pipeline(pcm16k, { chunk_length_s: 25, stride_length_s: 4, return_timestamps: 'word' });
-                const words = ((result && result.chunks) || []).map((c) => {
-                    const ts = Array.isArray(c.timestamp) ? c.timestamp : [];
-                    const t = Number(ts[0]);
-                    const e = Number(ts[1]);
-                    return { w: String(c.text || '').trim(), t: Number.isFinite(t) ? t : NaN, e: Number.isFinite(e) ? e : NaN };
-                }).filter((w) => w.w && Number.isFinite(w.t) && !/^\[.*\]$/.test(w.w));
-                words.forEach((w) => { if (!(w.e > w.t)) w.e = w.t + 0.35; });
-                if (words.length) lines = groupWords(words);
-            } catch (e) { lines = []; }
-            if (!lines.length) {
-                if (onProgress) onProgress('Transcribing vocals & timestamps…', 85);
-                result = await state._pipeline(pcm16k, { chunk_length_s: 25, stride_length_s: 4, return_timestamps: true });
-            }
-            const chunks = (!lines.length && result && Array.isArray(result.chunks)) ? result.chunks : [];
-            for (const ch of chunks) {
-                const txt = String(ch.text || '').trim();
-                if (!txt || /^\[.*\]$/.test(txt)) continue;
-                const ts = Array.isArray(ch.timestamp) ? ch.timestamp : [0, 3];
-                const start = Math.max(0, Number(ts[0]) || 0);
-                const end = Math.max(start + 0.6, Number(ts[1]) || (start + 3.0));
-                lines.push({ start, end, text: txt });
-            }
-
-            if (!lines.length && result && result.text && result.text.trim()) {
-                parseLyricsText(result.text.trim(), audioBuffer.duration);
+            const pcm16k = await to16kMono(audioBuffer);
+            const res = await runWorker(pcm16k, { model: o.model || 'small', language: o.language || 'auto' }, onProgress);
+            const words = (res.words || []).filter((w) => Number.isFinite(w.t));
+            const known = o.lyricsText ? plainLyricLines(o.lyricsText) : null;
+            let synced = 0, total = 0;
+            if (known) {
+                const al = alignLyrics(known, words);
+                setLines(al.lines);
+                synced = al.matched; total = al.total;
             } else {
-                state.lines = lines;
-                state.rawText = toLrcString(lines);
+                setLines(groupWords(words));
             }
-
-            const wordSynced = state.lines.some((l) => l.words && l.words.length);
-            if (onProgress) onProgress(`Done — ${state.lines.length} lyric lines synced${wordSynced ? ' word by word' : ''}`, 100);
-            return { lines: state.lines, lrc: state.rawText };
+            if (!state.lines.length) throw new Error('No singing was found. Try another language setting, or paste the lyrics and use Sync.');
+            const msg = known
+                ? `Synced your ${state.lines.length} lines (the AI heard ${Math.round(100 * synced / Math.max(1, total))}% of the words; the rest are timed between them)`
+                : `Done: ${state.lines.length} lines, timed word by word${res.device === 'webgpu' ? ' (graphics card)' : ''}`;
+            if (onProgress) onProgress(msg, 100);
+            return { lines: state.lines, lrc: state.rawText, mode: known ? 'sync' : 'transcribe', heard: total ? synced / total : null, device: res.device };
         } finally {
             state.isTranscribing = false;
         }
@@ -760,6 +837,9 @@
         formatLrcTime,
         getActiveIndex,
         autoTranscribe,
+        cancelTranscribe,
+        alignLyrics,
+        plainLyricLines,
         renderOnCanvas,
         wordTimes,
         shiftAll,

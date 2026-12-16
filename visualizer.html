@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.10.1';
+            var VER = '12.11.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -95,7 +95,7 @@
             "url": "https://waveforgestudio.in/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.10.1",
+            "softwareVersion": "12.11.0",
             "isAccessibleForFree": true,
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
             "offers": {
@@ -131,7 +131,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.10.1">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.11.0">
 
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.3) -->
@@ -969,13 +969,37 @@
                         <button type="button" id="btn-auto-lyrics" class="btn-studio-primary" style="font-size:0.75rem;">Auto-Lyrics (AI)</button>
                         <button type="button" id="btn-import-lyrics" style="font-size:0.75rem;">Import .LRC / .SRT</button>
                     </div>
+                    <p class="setting-hint lyric-ai-tip"><strong>Best results:</strong> paste the real lyrics in the box below first (plain text, one line per row), then press <strong>Sync my lyrics (AI)</strong>. The AI only works out when each line is sung, so every word stays exactly as you wrote it.</p>
                     <div class="control-row">
                         <label for="set-lyric-ai-model">AI lyrics model</label>
                         <select id="set-lyric-ai-model">
-                            <option value="tiny" selected>Fast (Whisper Tiny, ~40 MB)</option>
-                            <option value="base">More accurate (Whisper Base, ~80 MB)</option>
+                            <option value="small" selected>Accurate: Whisper Small (~240 MB)</option>
+                            <option value="turbo">Best: Whisper Large-v3 Turbo (~550–720 MB, laptop or PC)</option>
+                            <option value="base">Light: Whisper Base (~75 MB, older phones)</option>
                         </select>
                     </div>
+                    <div class="control-row">
+                        <label for="set-lyric-ai-lang">Song language</label>
+                        <select id="set-lyric-ai-lang">
+                            <option value="auto" selected>Detect automatically</option>
+                            <option value="english">English</option>
+                            <option value="hindi">Hindi</option>
+                            <option value="punjabi">Punjabi</option>
+                            <option value="urdu">Urdu</option>
+                            <option value="spanish">Spanish</option>
+                            <option value="portuguese">Portuguese</option>
+                            <option value="french">French</option>
+                            <option value="german">German</option>
+                            <option value="italian">Italian</option>
+                            <option value="korean">Korean</option>
+                            <option value="japanese">Japanese</option>
+                            <option value="indonesian">Indonesian</option>
+                            <option value="turkish">Turkish</option>
+                            <option value="russian">Russian</option>
+                            <option value="arabic">Arabic</option>
+                        </select>
+                    </div>
+                    <div class="lyric-ai-progress hidden" id="lyric-ai-progress" aria-hidden="true"><span id="lyric-ai-bar"></span></div>
                     <p id="lyrics-status" style="font-size:0.72rem;color:var(--text-muted);margin:0 0 8px;">No lyrics loaded — generate with AI, import .LRC/.SRT, or paste below.</p>
                     <div class="control-row">
                         <label for="set-lyric-style">Lyric Display Style</label>
@@ -1123,7 +1147,7 @@
             </div>
 
             <div class="version-info">
-                WaveForge Studio v12.10 • Free All-Genre Music Visualizer • 15 Engines • 4K MP4<br>
+                WaveForge Studio v12.11 • Free All-Genre Music Visualizer • 15 Engines • 4K MP4<br>
                 <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
                 <a href="index.html">Back to Home</a> •
                 <a href="about.html">About</a> •
@@ -1203,12 +1227,13 @@
             <div class="sheet-handle" aria-hidden="true"></div>
             <div class="modal-header">
                 <div>
-                    <span class="modal-eyebrow">VERSION 12.10</span>
+                    <span class="modal-eyebrow">VERSION 12.11</span>
                     <h2 id="whatsnew-title">What's new in the studio</h2>
                 </div>
                 <button type="button" id="btn-close-whatsnew" class="close-icon-btn" aria-label="Close what's new">✕</button>
             </div>
             <div class="wn-list">
+                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎤</span><div><strong>Much better AI lyrics</strong><p>New Whisper models, and the page no longer freezes while the AI listens (you can cancel it). Paste the real lyrics and press <b>Sync my lyrics</b>: the AI only finds the timing, so every word stays exactly yours.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-lyrics">Open</button></div>
                 <div class="wn-item"><span class="wn-ico" aria-hidden="true">🌀</span><div><strong>2 new visualizers</strong><p>Radial Spectrum (a mirrored ring around your cover art: bars, wave, dots or LED blocks) and Orb Field (a 3D sphere of glowing points).</p></div><button type="button" class="wiz-step-btn" data-wn-mode="13">Try it</button></div>
                 <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎞️</span><div><strong>Cinematic FX</strong><p>Light Rays, Echo Trails, a Beat Lens that swells on every hit, and Film Grain. They work on every device and in exports.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-visuals" data-wn-target="set-fx-rays">Open</button></div>
                 <div class="wn-item"><span class="wn-ico" aria-hidden="true">🧩</span><div><strong>Editor view on laptops</strong><p>Controls on the left, the live preview on the right, shown in the exact frame you'll export. Press E to switch views.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-branding">Show me</button></div>
@@ -1445,27 +1470,27 @@
     </div>
 
     <!-- VISUALIZER MODE REGISTRY (15 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.10.1" defer></script>
-    <script src="Visualizers/wave.js?v=12.10.1" defer></script>
-    <script src="Visualizers/vinyl.js?v=12.10.1" defer></script>
-    <script src="Visualizers/particles.js?v=12.10.1" defer></script>
-    <script src="Visualizers/edge.js?v=12.10.1" defer></script>
-    <script src="Visualizers/rainy.js?v=12.10.1" defer></script>
-    <script src="Visualizers/cassette.js?v=12.10.1" defer></script>
-    <script src="Visualizers/lasers.js?v=12.10.1" defer></script>
-    <script src="Visualizers/terrain.js?v=12.10.1" defer></script>
-    <script src="Visualizers/tunnel.js?v=12.10.1" defer></script>
-    <script src="Visualizers/aurora.js?v=12.10.1" defer></script>
-    <script src="Visualizers/synthwave.js?v=12.10.1" defer></script>
-    <script src="Visualizers/phonk.js?v=12.10.1" defer></script>
-    <script src="Visualizers/radial.js?v=12.10.1" defer></script>
-    <script src="Visualizers/orb.js?v=12.10.1" defer></script>
+    <script src="Visualizers/bars.js?v=12.11.0" defer></script>
+    <script src="Visualizers/wave.js?v=12.11.0" defer></script>
+    <script src="Visualizers/vinyl.js?v=12.11.0" defer></script>
+    <script src="Visualizers/particles.js?v=12.11.0" defer></script>
+    <script src="Visualizers/edge.js?v=12.11.0" defer></script>
+    <script src="Visualizers/rainy.js?v=12.11.0" defer></script>
+    <script src="Visualizers/cassette.js?v=12.11.0" defer></script>
+    <script src="Visualizers/lasers.js?v=12.11.0" defer></script>
+    <script src="Visualizers/terrain.js?v=12.11.0" defer></script>
+    <script src="Visualizers/tunnel.js?v=12.11.0" defer></script>
+    <script src="Visualizers/aurora.js?v=12.11.0" defer></script>
+    <script src="Visualizers/synthwave.js?v=12.11.0" defer></script>
+    <script src="Visualizers/phonk.js?v=12.11.0" defer></script>
+    <script src="Visualizers/radial.js?v=12.11.0" defer></script>
+    <script src="Visualizers/orb.js?v=12.11.0" defer></script>
 
     <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.10.1" defer></script>
-    <script src="assets/js/webgl-fx.js?v=12.10.1" defer></script>
-    <script src="assets/js/lyrics.js?v=12.10.1" defer></script>
-    <script src="assets/js/app.js?v=12.10.1" defer></script>
-    <script src="assets/js/studio-pro.js?v=12.10.1" defer></script>
+    <script src="assets/js/ads.js?v=12.11.0" defer></script>
+    <script src="assets/js/webgl-fx.js?v=12.11.0" defer></script>
+    <script src="assets/js/lyrics.js?v=12.11.0" defer></script>
+    <script src="assets/js/app.js?v=12.11.0" defer></script>
+    <script src="assets/js/studio-pro.js?v=12.11.0" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.10.1
+ * WaveForge Music Visualizer Studio v12.11.0
  * Features:
  *  - 15 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -2147,7 +2147,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.10.1',
+        SRC: 'assets/js/song-analyzer.js?v=12.11.0',
         _seq: 0,
 
         _mono(buf) {
@@ -6399,15 +6399,52 @@
 
             const autoLyrBtn = document.getElementById('btn-auto-lyrics');
             if (autoLyrBtn) {
+                // v12.11: the button reads "Sync my lyrics (AI)" when plain lyrics are in the box; while the
+                // AI runs (in a background worker, so the page stays responsive) it becomes a Cancel button.
+                const L = () => window.WaveForgeLyrics;
+                const bar = document.getElementById('lyric-ai-progress');
+                const barFill = document.getElementById('lyric-ai-bar');
+                const syncLabel = () => {
+                    if (autoLyrBtn.dataset.running === '1') return;
+                    const plain = L() && L().plainLyricLines && lyricsArea && L().plainLyricLines(lyricsArea.value);
+                    autoLyrBtn.textContent = plain ? 'Sync my lyrics (AI)' : 'Auto-Lyrics (AI)';
+                };
+                if (lyricsArea) lyricsArea.addEventListener('input', syncLabel);
+                syncLabel();
+                // Model: the user's last choice, else Large-v3 Turbo on computers with a graphics card (WebGPU),
+                // else Small. Phones never default to the 700 MB model.
+                const modelSel0 = document.getElementById('set-lyric-ai-model');
+                const langSel0 = document.getElementById('set-lyric-ai-lang');
+                try {
+                    const saved = localStorage.getItem('wf-lyric-model');
+                    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+                    if (modelSel0) {
+                        modelSel0.value = (saved && [...modelSel0.options].some((o) => o.value === saved)) ? saved : 'small';
+                        // Turbo only when a graphics card really answers (navigator.gpu alone can exist without one)
+                        if (!saved && !coarse && navigator.gpu && navigator.gpu.requestAdapter) {
+                            navigator.gpu.requestAdapter().then((a) => {
+                                if (a && !localStorage.getItem('wf-lyric-model') && modelSel0.value === 'small') modelSel0.value = 'turbo';
+                            }).catch(() => {});
+                        }
+                    }
+                    const savedLang = localStorage.getItem('wf-lyric-lang');
+                    if (langSel0 && savedLang && [...langSel0.options].some((o) => o.value === savedLang)) langSel0.value = savedLang;
+                } catch (e) {}
+                if (modelSel0) modelSel0.addEventListener('change', () => { try { localStorage.setItem('wf-lyric-model', modelSel0.value); } catch (e) {} });
+                if (langSel0) langSel0.addEventListener('change', () => { try { localStorage.setItem('wf-lyric-lang', langSel0.value); } catch (e) {} });
                 autoLyrBtn.onclick = async () => {
-                    if (!window.WaveForgeLyrics) return;
+                    if (!L()) return;
+                    if (autoLyrBtn.dataset.running === '1') { L().cancelTranscribe(); return; }
                     if (!audio || !audio.hasAudio()) {
                         this.showToast('Upload a song first to auto-generate lyrics', 'warning');
                         return;
                     }
-                    autoLyrBtn.disabled = true;
-                    const origText = autoLyrBtn.textContent;
-                    autoLyrBtn.textContent = 'Loading AI…';
+                    const lyricsText = lyricsArea ? lyricsArea.value : '';
+                    autoLyrBtn.dataset.running = '1';
+                    autoLyrBtn.textContent = 'Cancel';
+                    autoLyrBtn.classList.add('is-cancel');
+                    if (bar) bar.classList.remove('hidden');
+                    if (barFill) barFill.style.width = '2%';
                     try {
                         let decoded = APP_STATE.decodedAudioBuffer;
                         if (!decoded || APP_STATE.decodedAudioSrc !== audio.audioElement.src) {
@@ -6418,17 +6455,22 @@
                             APP_STATE.decodedAudioSrc = audio.audioElement.src;
                         }
                         const modelSel = document.getElementById('set-lyric-ai-model');
-                        const out = await window.WaveForgeLyrics.autoTranscribe(decoded, (msg) => {
+                        const langSel = document.getElementById('set-lyric-ai-lang');
+                        const out = await L().autoTranscribe(decoded, (msg, pct) => {
                             setLyricsStatus(msg);
-                        }, { model: modelSel ? modelSel.value : 'tiny' });
+                            if (barFill && typeof pct === 'number') barFill.style.width = Math.max(2, Math.min(100, pct)) + '%';
+                        }, { model: modelSel ? modelSel.value : 'small', language: langSel ? langSel.value : 'auto', lyricsText });
                         if (lyricsArea) lyricsArea.value = out.lrc;
-                        this.showToast(`Auto-generated ${out.lines.length} lyric lines!`, 'success');
+                        this.showToast(out.mode === 'sync' ? `✅ Synced your ${out.lines.length} lyric lines` : `✅ Auto-generated ${out.lines.length} lyric lines. Check the words in the Timing Editor`, 'success');
                     } catch (err) {
-                        setLyricsStatus(err.message || 'Auto-lyrics failed (offline or unsupported)');
-                        this.showToast(err.message || 'Auto-lyrics unavailable — upload .LRC/.SRT instead', 'error');
+                        const msg = (err && err.message) || 'Auto-lyrics failed (offline or unsupported)';
+                        setLyricsStatus(msg);
+                        if (!/cancelled/i.test(msg)) this.showToast(msg, 'error');
                     } finally {
-                        autoLyrBtn.disabled = false;
-                        autoLyrBtn.textContent = origText;
+                        delete autoLyrBtn.dataset.running;
+                        autoLyrBtn.classList.remove('is-cancel');
+                        if (bar) bar.classList.add('hidden');
+                        syncLabel();
                     }
                 };
             }
@@ -7471,7 +7513,7 @@
         }
         if (urlParams.has('whatsnew')) setTimeout(() => CreatorTools.openWhatsNew(), 500);
 
-        console.log('%c🧠 WaveForge Studio v12.10.1 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%c🧠 WaveForge Studio v12.11.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

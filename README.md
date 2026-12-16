@@ -1,10 +1,34 @@
-# WaveForge Studio v12.10.1 — Emotion Studio
+# WaveForge Studio v12.11.0 — Emotion Studio
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.11.0 — Auto-Lyrics rebuilt: no more freezing, much better models, Sync my lyrics
+- **The page no longer freezes.** Whisper used to run on the page's main thread, so the whole studio locked up until it finished (148 s in a row on a 2:40 song in our test). It now runs in a background worker (`assets/js/lyrics-worker.js`): the longest pause in the same test is 0.1 s, a progress bar shows real progress (30-second windows), and the button turns into **Cancel**. The worker is closed when it finishes, so the model's memory is given back.
+- **Whisper Tiny is gone.** It produced 195 lines for a 22-line song (stuck in loops; 620% word errors in our benchmark). New choices, all "_timestamped" exports so word-by-word timing works:
+  - **Accurate: Whisper Small** (~240 MB; the default on phones and on computers without WebGPU)
+  - **Best: Whisper Large-v3 Turbo** (~550–720 MB; the default on computers with WebGPU)
+  - **Light: Whisper Base** (~75 MB, older phones)
+  Models are downloaded once and cached by the browser. The graphics card (WebGPU, 4-bit weights) is used when available, otherwise the CPU; a failing GPU driver falls back to the CPU. The model and language choices are remembered.
+- **Song language** setting (auto-detect, English, Hindi, Punjabi, Urdu, Spanish, Portuguese, French, German, Italian, Korean, Japanese, Indonesian, Turkish, Russian, Arabic).
+- **Sync my lyrics (AI):** paste the real lyrics (plain text, one line per row) and the button changes to *Sync my lyrics*. The AI only works out *when* each word is sung: a global in-order alignment with fuzzy word matching, then interpolation for words it did not hear. Lone matches of short words (I, you, the) are ignored, because they are often matched in the wrong chorus. The words stay exactly as written, and word timing is kept for the karaoke styles.
+- **Correct audio for the AI:** the song is converted to 16 kHz with the browser's own resampler (OfflineAudioContext). The old linear resampler aliased cymbals and hi-hats into the speech range; in our test that alone cut correctly timed lines from 76% to 56%. The fallback resampler now low-pass filters too.
+- Quiet windows are skipped (Whisper invents words in silence), and phrases repeated 4+ times in a row by the model are dropped.
+- **Benchmark** (full songs vs hand-checked lyrics; word errors from transcription, timing from Sync my lyrics):
+
+  | Model | Djo – word errors | Heat Waves – word errors | Heat Waves – synced lines within 1 s |
+  |---|---|---|---|
+  | Tiny (old) | 620% | 298% | 0% |
+  | Base | 47% | 63% | 47% |
+  | Small | 30% | 53% | 76% (71% in Chromium) |
+  | Large-v3 Turbo | 43% | 24% | 98% |
+
+  Transcription alone is still far from perfect on sung, processed vocals; Sync my lyrics with the real lyrics is the recommended way and is what the Lyrics tab now says.
+- Lyric guide pages and the Privacy Policy (model sizes, browser cache) updated. What's new window, homepage banner and version chip updated.
+- Version, service-worker cache (`waveforge-v12.11.0`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.11.0`.
 
 ## What's New in v12.10.1 — Text and layout fixes (phones, tablets, laptops)
 - **Title, artist, lyrics, ending card and player card were hidden behind the control dock on phones.** In the full-screen studio the 9:16 frame fills the screen and these were drawn at ~84% of its height, right where the dock sits. Text overlays now use the frame minus the visible top bar and dock (`getTextSafeBounds`). Exports, the editor view and zen mode are unchanged.
@@ -480,7 +504,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
 - **Creator tools:** Thumbnail Maker, Auto Shorts and Seamless Loop export (v12.8.0).
-- **Offline-ready PWA:** The service worker (`waveforge-v12.10.0`) caches the studio, all 15 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.11.0`) caches the studio, all 15 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
@@ -522,7 +546,8 @@ sw.js                 Service worker (offline cache)
 assets/
   js/app.js           Studio engine: audio, emotion AI, beat detection, export, UI
   js/studio-pro.js    Editor view, Layers, Visualizer Pro, cinematic FX, My Projects, short links, lyric Timing Editor (v12.9–12.10)
-  js/lyrics.js        Synced lyrics (word timing, 10 styles) + Whisper auto-lyrics
+  js/lyrics.js        Synced lyrics (word timing, 10 styles), Auto-Lyrics and Sync my lyrics
+  js/lyrics-worker.js Whisper speech recognition in a background worker (v12.11)
   js/showcase.js      Click-to-load YouTube players for the showcase page
   js/webgl-fx.js      WebGL2 post-FX shaders
   js/ads.js           Google AdSense manager (lazy manual ad units, off until IDs are set)
