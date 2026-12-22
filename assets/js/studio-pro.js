@@ -636,6 +636,7 @@
             if (this.selected === id) this.selected = null;
             persistSoon();
             UIL.refresh();
+            try { W().UI.showToast('Layer deleted', 'info', { label: 'Undo', run: () => W().History.undo() }); } catch (e) {}
         },
         move(id, d) {
             const arr = this.list();

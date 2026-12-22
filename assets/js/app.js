@@ -946,7 +946,61 @@
         try {
             sessionStorage.setItem('wf-session', JSON.stringify({ touched: [...APP_STATE.touched], lockedLook: APP_STATE.userLockedLook, lockedStyle: APP_STATE.userLockedStyle }));
         } catch (e) {}
+        History.note();
     }
+
+    // ============================================
+    // UNDO / REDO (v12.12): every change to the look, by you, a preset or the AI, is one step
+    // ============================================
+    const History = {
+        steps: [],
+        at: -1,
+        MAX: 80,
+        _timer: 0,
+        _look() { return JSON.stringify([CONFIG, APP_STATE.mode, APP_STATE.playbackSpeed || 1, APP_STATE.activeTemplateId]); },
+        _meta() { return { lookBase: APP_STATE.lookBase, touched: [...APP_STATE.touched], look: APP_STATE.userLockedLook, style: APP_STATE.userLockedStyle }; },
+        // Called on every change; a burst of changes (dragging a slider) becomes one step
+        note() {
+            clearTimeout(this._timer);
+            this._timer = setTimeout(() => this.commit(), 350);
+        },
+        commit() {
+            clearTimeout(this._timer);
+            if (APP_STATE.isRecording) return;
+            const look = this._look();
+            const cur = this.steps[this.at];
+            if (cur && cur.look === look) { cur.meta = this._meta(); return; }
+            this.steps.length = this.at + 1;
+            this.steps.push({ look, meta: this._meta() });
+            if (this.steps.length > this.MAX) this.steps.shift();
+            this.at = this.steps.length - 1;
+            this.sync();
+        },
+        canUndo() { return this.at > 0; },
+        canRedo() { return this.at < this.steps.length - 1; },
+        undo() { this.commit(); if (this.canUndo()) { this.at--; this._restore(); return true; } return false; },
+        redo() { this.commit(); if (this.canRedo()) { this.at++; this._restore(); return true; } return false; },
+        _restore() {
+            const s = this.steps[this.at];
+            const [cfg, mode, speed, tpl] = JSON.parse(s.look);
+            Object.keys(CONFIG).forEach((k) => { CONFIG[k] = cfg[k] !== undefined ? cfg[k] : JSON.parse(JSON.stringify(DEFAULT_CONFIG[k])); });
+            APP_STATE.mode = mode;
+            APP_STATE.activeTemplateId = tpl;
+            APP_STATE.lookBase = s.meta.lookBase;
+            APP_STATE.touched = new Set(s.meta.touched);
+            APP_STATE.userLockedLook = s.meta.look;
+            APP_STATE.userLockedStyle = s.meta.style;
+            UI.setPlaybackSpeed(speed);
+            UI.syncAll();
+            persistConfig();
+            this.sync();
+        },
+        sync() {
+            const u = document.getElementById('btn-undo'), r = document.getElementById('btn-redo');
+            if (u) u.disabled = !this.canUndo();
+            if (r) r.disabled = !this.canRedo();
+        }
+    };
 
     // ============================================
     // LOOKS (v12.12): one way to apply a template, preset, music style or AI pick
@@ -1485,6 +1539,8 @@
             }
 
             // AI Auto-Director: pick the look & tune every setting for this exact song
+            History.commit();
+            const lookBefore = History.at;
             if (CONFIG.autoStyleMatch && !keepExact && typeof UI !== 'undefined') {
                 if (APP_STATE.songAI) {
                     AutoDirector.direct(APP_STATE.songAI, { lookLocked: APP_STATE.userLockedLook || APP_STATE.userLockedStyle });
@@ -1493,6 +1549,8 @@
                 }
             }
             if (typeof UI !== 'undefined' && UI.renderSongReport) UI.renderSongReport();
+            History.commit();
+            const aiChanged = History.at !== lookBefore;
 
             this.updateSettings();
             this.audioElement.play().then(() => {
@@ -1501,8 +1559,12 @@
                 const styleTxt = APP_STATE.detectedStyleLabel ? `${APP_STATE.detectedStyleLabel}` : 'Synced';
                 const bpmTxt = APP_STATE.predBpm ? ` · ${APP_STATE.predBpm} BPM` : '';
                 const dropTxt = APP_STATE.predDrops.length ? ` · ${APP_STATE.predDrops.length} ${APP_STATE.predDrops.length === 1 ? 'drop' : 'drops'}` : '';
-                const aiTxt = APP_STATE.aiDirected ? ' — AI set everything up (tap the badge for the report)' : '';
-                UI.showToast(`${styleTxt}${bpmTxt}${dropTxt}${aiTxt}`, 'success');
+                const locked = AutoDirector.last && AutoDirector.last.locked;
+                const aiTxt = !APP_STATE.aiDirected ? '' : locked ? '. Your look is kept, timing tuned' : '. AI picked the look';
+                UI.showToast(`${styleTxt}${bpmTxt}${dropTxt}${aiTxt}`, 'success', aiChanged ? {
+                    label: 'Undo',
+                    run: () => { History.undo(); APP_STATE.userLockedLook = true; persistConfig(); }
+                } : null);
             }).catch((err) => {
                 if (this.fileURL !== url) return;
                 APP_STATE.isPlaying = false;
@@ -5568,6 +5630,7 @@
         },
 
         setPlaybackSpeed(speed) {
+            if (APP_STATE.playbackSpeed !== speed) History.note();
             APP_STATE.playbackSpeed = speed;
             audio.updateSettings();
             const btn = document.getElementById('btn-speed');
@@ -6204,6 +6267,14 @@
         setupKeyboard() {
             document.addEventListener('keydown', (e) => {
                 const tag = e.target.tagName;
+                // Undo / redo everywhere except while typing (text fields have their own undo)
+                if ((e.ctrlKey || e.metaKey) && !e.altKey && /^(KeyZ|KeyY)$/.test(e.code)) {
+                    const typing = tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|number|search|)$/.test(e.target.type || ''));
+                    if (typing || Exporter.busy()) return;
+                    e.preventDefault();
+                    if (e.code === 'KeyY' || e.shiftKey) History.redo(); else History.undo();
+                    return;
+                }
                 if ((tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') && !(e.code === 'Escape' && this.isAnyModalOpen())) return;
                 if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+R, Ctrl+C, Ctrl+F… belong to the browser
                 if (Exporter.busy()) return;                      // nothing may change while a video renders
@@ -6776,7 +6847,7 @@
                     this.setPlaybackSpeed(1);
                     this.syncAll();
                     persistConfig();
-                    this.showToast('↺ Settings reset to studio defaults', 'success');
+                    this.showToast('Settings reset to studio defaults', 'success', { label: 'Undo', run: () => History.undo() });
                 };
             }
 
@@ -7689,9 +7760,10 @@
         window.__wf = {
             CONFIG, DEFAULT_CONFIG, APP_STATE, VIS_MODS, PALETTES, UI, Exporter, TRENDING_TEMPLATES,
             get viz() { return viz; }, get audio() { return audio; },
-            persistConfig, sanitizeConfig, nowSec, drawBackdropMedia, LitePreview, findLook, resolveLook, putLook, setMode, PredictiveChoreographer, SECTION_META
+            persistConfig, sanitizeConfig, nowSec, drawBackdropMedia, LitePreview, findLook, resolveLook, putLook, setMode, History, PredictiveChoreographer, SECTION_META
         };
         UI.init();
+        setTimeout(() => History.commit(), 0);   // the first step: how the studio opened
         try { Exporter.init(); } catch (e) { console.warn('Exporter init error:', e); }
         try { CreatorTools.init(); } catch (e) { console.warn('Creator tools init error:', e); }
 
