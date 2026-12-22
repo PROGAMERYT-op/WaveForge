@@ -82,10 +82,11 @@ self.addEventListener('install', (event) => {
     );
 });
 
+// Only our own old versions are deleted: the lyrics AI (75-720 MB) and the video muxers stay on the device
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION && k !== MUXER_CACHE).map((k) => caches.delete(k))))
+            .then((keys) => Promise.all(keys.filter((k) => /^waveforge-v/.test(k) && k !== CACHE_VERSION).map((k) => caches.delete(k))))
             .then(() => self.clients.claim())
     );
 });
@@ -133,7 +134,8 @@ self.addEventListener('fetch', (event) => {
                         if (hit) return hit;
                         if (isNavigate) {
                             if (url.pathname.endsWith('visualizer.html')) {
-                                return caches.match('visualizer.html', { ignoreSearch: true }) || caches.match('index.html', { ignoreSearch: true });
+                                return caches.match('visualizer.html', { ignoreSearch: true })
+                                    .then((page) => page || caches.match('index.html', { ignoreSearch: true }));
                             }
                             return caches.match('index.html', { ignoreSearch: true });
                         }

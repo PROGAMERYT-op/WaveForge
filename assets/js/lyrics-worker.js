@@ -115,7 +115,9 @@ self.onmessage = async (e) => {
             (out.chunks || []).forEach((c) => {
                 const ts = c.timestamp || [];
                 const t = s + (Number(ts[0]) || 0);
-                const en = s + (Number.isFinite(Number(ts[1])) ? Number(ts[1]) : (Number(ts[0]) || 0) + 0.35);
+                // Whisper leaves the end of the last word open (null): give it a short length
+                const e1 = ts[1] === null || ts[1] === undefined ? NaN : Number(ts[1]);
+                const en = Math.max(t + 0.05, s + (Number.isFinite(e1) ? e1 : (Number(ts[0]) || 0) + 0.35));
                 const text = String(c.text || '').trim();
                 if (!text || /^\[.*\]$|^\(.*\)$/.test(text) || t < lo || t >= hi) return;
                 // line-level fallback chunks hold several words: spread them across the chunk

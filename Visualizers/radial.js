@@ -8,9 +8,11 @@
     'use strict';
 
     const N = 72;                       // bars per half circle (mirrored to 144)
-    const S = { lv: null, peak: null, top: null, sparks: [], last: 0, rot: 0, flash: 0 };
+    const fresh = () => ({ lv: null, peak: null, top: null, sparks: [], last: 0, rot: 0, flash: 0 });
+    let S = fresh();                    // lives on engine.state, so preview and export never share it
 
-    function bins(freq, sens) {
+    function bins(freq, sens, dt) {
+        const k60 = dt * 60;
         if (!S.lv) { S.lv = new Float32Array(N); S.peak = new Float32Array(N); S.top = new Float32Array(N).fill(0.3); }
         const n = freq.length;
         // bass sits at the top, highs fall toward the bottom (log-ish spread)
@@ -22,10 +24,10 @@
             let v = (s / Math.max(1, Math.min(b, n) - a)) / 255;
             v = Math.pow(v, 1.35) * sens * (1 + i / N * 0.9);   // lift the quieter highs
             // per-bar auto level: every part of the ring moves, not only the bass at the top
-            S.top[i] = Math.max(v, S.top[i] * 0.995, 0.12);
+            S.top[i] = Math.max(v, S.top[i] * Math.pow(0.995, k60), 0.12);
             v = Math.min(1.25, v * 0.45 + (v / S.top[i]) * 0.55 * Math.min(1, sens));
-            S.lv[i] += (v - S.lv[i]) * (v > S.lv[i] ? 0.62 : 0.2);
-            S.peak[i] = Math.max(S.lv[i], S.peak[i] - 0.012);
+            S.lv[i] += (v - S.lv[i]) * (1 - Math.pow(v > S.lv[i] ? 0.38 : 0.8, k60));
+            S.peak[i] = Math.max(S.lv[i], S.peak[i] - 0.012 * k60);
         }
     }
 
@@ -70,11 +72,12 @@
         const cfg = engine.config;
         const st = engine.state;
         const t = engine.nowSec();
-        const dt = Math.min(0.1, Math.max(0, t - (S.last || t)));
+        S = st.radialMem || (st.radialMem = fresh());
+        const dt = S.last ? Math.min(0.1, Math.max(0, t - S.last)) : 1 / 60;
         S.last = t;
         const live = st.isPlaying || st.exportTime !== null;
         const freq = data.freq;
-        bins(freq, live ? (cfg.sensitivity || 1.6) * 0.85 : 0);
+        bins(freq, live ? (cfg.sensitivity || 1.6) * 0.85 : 0, dt);
         let bass = 0;
         for (let i = 0; i < 8; i++) bass += S.lv[i];
         bass /= 8;

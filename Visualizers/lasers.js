@@ -77,7 +77,9 @@
             const rigPositions = [w * 0.14, w * 0.38, w * 0.62, w * 0.86];
             const rigY = h * 0.03;
             const beamColors = [c0, c1, c2, c0];
-            const sweepSpeed = isActive ? (1.1 + bass * 1.4) : 0.35;
+            // Sweep position grows with the current speed, so louder parts sweep faster without the beams jumping
+            state.laserBass = (state.laserBass || 0) + (bass - (state.laserBass || 0)) * Math.min(1, dt * 8);
+            state.laserSweep = (state.laserSweep || 0) + (isActive ? (1.1 + state.laserBass * 1.4) : 0.35) * dt;
 
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
@@ -85,7 +87,7 @@
             for (let r = 0; r < rigPositions.length; r++) {
                 const rx = rigPositions[r];
                 const col = beamColors[r];
-                const baseSweep = Math.sin(t * sweepSpeed + r * 1.45) * 0.42;
+                const baseSweep = Math.sin(state.laserSweep + r * 1.45) * 0.42;
                 const fanCount = 3;
 
                 for (let b = 0; b < fanCount; b++) {

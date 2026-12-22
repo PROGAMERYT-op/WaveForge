@@ -10,7 +10,7 @@
                     localStorage.setItem('wf_app_ver', VER);
                     if ('caches' in window) {
                         caches.keys().then(function (names) {
-                            names.forEach(function (n) { caches.delete(n); });
+                            names.forEach(function (n) { if (/^waveforge-v/.test(n)) caches.delete(n); });
                         });
                     }
                     if ('serviceWorker' in navigator) {
@@ -1053,7 +1053,7 @@
                         <label for="set-lyric-offset">Lyric Timing Offset (all lines)</label>
                         <input type="range" id="set-lyric-offset" data-cfg="lyricOffset" min="-2" max="2" step="0.05" value="0" data-unit="s" data-signed="true">
                     </div>
-                    <textarea id="set-lyrics-text" class="lyrics-textarea" rows="4" placeholder="[00:02.00] First lyric line&#10;[00:06.50] Second lyric line&#10;Or paste plain text &amp; tap Stamp while playing..."></textarea>
+                    <textarea id="set-lyrics-text" class="lyrics-textarea" rows="4" aria-label="Lyrics (plain text or [mm:ss] timed lines)" placeholder="[00:02.00] First lyric line&#10;[00:06.50] Second lyric line&#10;Or paste plain text &amp; tap Stamp while playing..."></textarea>
                     <div class="button-group" style="margin-top:6px;">
                         <button type="button" id="btn-stamp-lyric" style="font-size:0.72rem;padding:6px 10px;">Stamp Current Time</button>
                         <button type="button" id="btn-lyric-editor" class="btn-studio-primary" style="font-size:0.72rem;padding:6px 10px;">⏱ Timing Editor</button>
@@ -1464,8 +1464,6 @@
             <p id="export-engine-note" class="engine-note">
                 ⚡ Checking hardware encoder support…
             </p>
-        </div>
-    </div>
         </div>
     </div>
 

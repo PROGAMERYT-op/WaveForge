@@ -91,7 +91,13 @@
             }
 
             const hLines = 16;
-            const scroll = (t * (0.8 + bass * 1.4)) % 1;
+            // distance driven so far: bass makes the road faster, never makes it jump
+            const st = engine.state;
+            const dt = st.lastSynthT ? Math.max(0, Math.min(0.1, t - st.lastSynthT)) : 0;
+            st.lastSynthT = t;
+            st.synthBass = (st.synthBass || 0) + (bass - (st.synthBass || 0)) * Math.min(1, dt * 10);
+            st.synthDist = ((st.synthDist || 0) + (0.8 + st.synthBass * 1.4) * dt) % 1;
+            const scroll = st.synthDist;
             for (let j = 0; j < hLines; j++) {
                 const p = (j + scroll) / hLines;
                 const y = horizonY + Math.pow(p, 2.2) * (h - horizonY);

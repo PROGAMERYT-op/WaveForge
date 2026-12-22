@@ -24,7 +24,13 @@
             for (let i = 20; i < Math.min(80, freqData.length); i++) mid += freqData[i];
             mid = (mid / 60) / 255;
 
-            const speed = 0.65 + bass * 1.4;
+            // Distance flown so far. (time × speed made every bass change move the whole tunnel, so it jittered
+            // instead of speeding up, more and more the longer it ran.)
+            const st = engine.state;
+            const dt = st.lastTunnelT ? Math.max(0, Math.min(0.1, t - st.lastTunnelT)) : 0;
+            st.lastTunnelT = t;
+            st.tunnelBass = (st.tunnelBass || 0) + (bass - (st.tunnelBass || 0)) * Math.min(1, dt * 10);
+            st.tunnelDist = (st.tunnelDist || 0) + (0.65 + st.tunnelBass * 1.4) * 0.35 * dt;
             const rings = 22;
             const sides = 8;
             const maxR = Math.hypot(cx, cy) * 1.15;
@@ -48,7 +54,7 @@
             }
 
             for (let i = 0; i < rings; i++) {
-                const depth = ((i / rings) + (t * speed * 0.35)) % 1;
+                const depth = ((i / rings) + st.tunnelDist) % 1;
                 const persp = Math.pow(depth, 2.35);
                 const r = Math.max(4 * resScale, persp * maxR);
                 const fIdx = Math.floor((1 - depth) * freqData.length * 0.45);

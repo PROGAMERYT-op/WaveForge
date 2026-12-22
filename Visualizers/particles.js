@@ -106,10 +106,7 @@
         desc: 'Quantum constellation plexus network with bass vortex physics.',
 
         render(engine, ctx, w, h, cx, cy, data, isBeat) {
-            renderConstellation(engine, ctx, w, h, cx, cy, data, isBeat, 1, 1);
-        },
-
-        renderExport(engine, ctx, w, h, cx, cy, data, isBeat) {
+            // the star field always fills the given box (full frame, export size or a layer)
             const scaleX = w / (engine.width || w);
             const scaleY = h / (engine.height || h);
             renderConstellation(engine, ctx, w, h, cx, cy, data, isBeat, scaleX, scaleY);

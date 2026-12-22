@@ -10,7 +10,7 @@
                     localStorage.setItem('wf_app_ver', VER);
                     if ('caches' in window) {
                         caches.keys().then(function (names) {
-                            names.forEach(function (n) { caches.delete(n); });
+                            names.forEach(function (n) { if (/^waveforge-v/.test(n)) caches.delete(n); });
                         });
                     }
                     if ('serviceWorker' in navigator) {

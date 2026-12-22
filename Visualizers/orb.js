@@ -9,7 +9,9 @@
 
     const COUNT = 900;
     const BANDS = 24;
-    const S = { pts: null, lv: new Float32Array(BANDS), rx: 0, ry: 0, last: 0, shock: 0, buf: null };
+    let pts0 = null;
+    const fresh = () => ({ pts: pts0 || (pts0 = build()), lv: new Float32Array(BANDS), rx: 0, ry: 0, last: 0, shock: 0, buf: new Float32Array(COUNT * 4) });
+    let S = null;                       // lives on engine.state, so preview and export never share it
 
     function build() {
         // Fibonacci sphere: evenly spread points
@@ -24,16 +26,15 @@
             pts[i * 4 + 2] = Math.sin(th) * r;
             pts[i * 4 + 3] = Math.min(BANDS - 1, Math.floor(Math.abs(y) * BANDS));   // band by latitude
         }
-        S.pts = pts;
-        S.buf = new Float32Array(COUNT * 4);
+        return pts;
     }
 
     function render(engine, ctx, w, h, cx, cy, data, isBeat) {
-        if (!S.pts) build();
         const cfg = engine.config;
         const st = engine.state;
         const t = engine.nowSec();
-        const dt = Math.min(0.1, Math.max(0, t - (S.last || t)));
+        S = st.orbMem || (st.orbMem = fresh());
+        const dt = S.last ? Math.min(0.1, Math.max(0, t - S.last)) : 1 / 60;
         S.last = t;
         const live = st.isPlaying || st.exportTime !== null;
         const freq = data.freq;
@@ -47,7 +48,7 @@
             let s = 0;
             for (let j = a; j < e && j < n; j++) s += freq[j];
             const v = Math.min(1.3, Math.pow((s / Math.max(1, Math.min(e, n) - a)) / 255, 1.3) * sens * (1 + f * 0.8));
-            S.lv[b] += (v - S.lv[b]) * (v > S.lv[b] ? 0.55 : 0.18);
+            S.lv[b] += (v - S.lv[b]) * (1 - Math.pow(v > S.lv[b] ? 0.45 : 0.82, dt * 60));
         }
         let bass = 0;
         for (let b = BANDS - 5; b < BANDS; b++) bass += S.lv[b];

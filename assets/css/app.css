@@ -1577,3 +1577,8 @@ body.wf-editor #settings-modal #layer-props-body .control-row:not(.toggle-row) >
 .lyric-ai-progress span { display: block; height: 100%; width: 2%; background: var(--accent-color); transition: width 0.4s ease; }
 #btn-auto-lyrics.is-cancel { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
 .lyric-ai-tip { margin: 0 0 10px; }
+
+/* v12.12: messages with a button (Undo, Keep them…) */
+.toast.has-action { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+.toast-action { flex: none; min-height: 32px; padding: 4px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 0.78rem/1 var(--font-body, Inter), sans-serif; cursor: pointer; }
+.toast-action:hover { background: rgba(255, 255, 255, 0.16); }

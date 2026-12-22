@@ -203,6 +203,28 @@
         state.rawText = toLrcString();
     }
 
+    // Tap Sync: line idx starts at `sec`; every later line moves by the same amount, so the order never changes
+    function tapLine(idx, sec) {
+        const l = state.lines[idx];
+        if (!l) return;
+        const prev = state.lines[idx - 1];
+        const start = Math.max(0, prev ? prev.start + 0.05 : 0, sec);
+        const d = start - l.start;
+        for (let i = idx; i < state.lines.length; i++) {
+            const x = state.lines[i];
+            x.start += d;
+            x.end = Math.max(x.start + 0.3, x.end + d);
+            if (x.words) x.words.forEach((w) => { w.t += d; w.e += d; });
+            x._est = null;
+        }
+        if (prev) {
+            // the tapped line follows straight on from a sung line, but a long pause stays a pause
+            if (prev.end > start || start - prev.end < 0.6) prev.end = Math.max(prev.start + 0.05, start);
+            prev._est = null;
+        }
+        state.rawText = toLrcString();
+    }
+
     function setLines(lines) {
         state.lines = (lines || []).filter((l) => l && l.text).map((l) => ({
             start: Math.max(0, Number(l.start) || 0), end: Math.max(Number(l.start) + 0.3, Number(l.end) || 0),
@@ -378,6 +400,7 @@
 
     // ---------------- v12.11: Auto-Lyrics in a background worker (the page never freezes) ----------------
     function cancelTranscribe() {
+        state._run = (state._run || 0) + 1;   // also stops a run that is still preparing the audio
         if (state._worker) { try { state._worker.terminate(); } catch (e) {} state._worker = null; }
         if (state._reject) { const r = state._reject; state._reject = null; r(new Error('Auto-Lyrics cancelled')); }
     }
@@ -406,9 +429,13 @@
         if (state.isTranscribing) throw new Error('Auto-Lyrics is already running');
         state.isTranscribing = true;
         const o = opts || {};
+        const run = state._run = (state._run || 0) + 1;
+        const stillMine = () => { if (run !== state._run) throw new Error('Auto-Lyrics cancelled'); };
         try {
             const pcm16k = await to16kMono(audioBuffer);
+            stillMine();
             const res = await runWorker(pcm16k, { model: o.model || 'small', language: o.language || 'auto' }, onProgress);
+            stillMine();
             const words = (res.words || []).filter((w) => Number.isFinite(w.t));
             const known = o.lyricsText ? plainLyricLines(o.lyricsText) : null;
             let synced = 0, total = 0;
@@ -844,6 +871,7 @@
         wordTimes,
         shiftAll,
         setLineStart,
+        tapLine,
         setLines,
         get hasWordTiming() { return state.lines.some((l) => l.words && l.words.length); },
         clear() {

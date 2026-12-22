@@ -20,7 +20,9 @@
     // Built-in dusk sky (used when no backdrop is uploaded). Cached per size.
     function fallbackArt(state, w, h) {
         const key = w + 'x' + h;
-        if (state.edgeArt && state.edgeArtKey === key) return state.edgeArt;
+        const cache = state.edgeArts || (state.edgeArts = new Map());
+        if (cache.has(key)) return cache.get(key);
+        if (cache.size >= 3) cache.delete(cache.keys().next().value);   // main view + layers can differ in size
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
         const g = c.getContext('2d');
@@ -57,7 +59,8 @@
             g.fillStyle = `rgba(255,255,255,${0.25 + rnd() * 0.6})`;
             g.beginPath(); g.arc(x, y, Math.max(0.6, Math.min(w, h) * 0.0016 * rnd()), 0, Math.PI * 2); g.fill();
         }
-        state.edgeArt = c; state.edgeArtKey = key;
+        c.isFallbackArt = true;
+        cache.set(key, c);
         return c;
     }
 
@@ -124,7 +127,7 @@
             ctx.fillStyle = '#05060c'; ctx.fillRect(0, 0, w, h);
             const baseZoom = 1.06 + 0.02 * Math.sin(t * 0.07) + 0.045 * kick;
             const dx = Math.sin(t * 0.05) * minDim * 0.012, dy = Math.cos(t * 0.043) * minDim * 0.008;
-            const userAlpha = media === state.edgeArt ? 1 : clamp((config.bgOpacity || 80) / 100, 0.2, 1);
+            const userAlpha = media.isFallbackArt ? 1 : clamp((config.bgOpacity || 80) / 100, 0.2, 1);
             ctx.save();
             drawCover(ctx, media, w, h, baseZoom, dx, dy, userAlpha, engine);
             // radial zoom-blur on hits (stacked, faded upscaled copies)
@@ -155,7 +158,7 @@
             ctx.globalCompositeOperation = 'lighter';
             for (const p of state.edgeSparks) {
                 p.y -= p.v * dt * (1 + kick * 2);
-                p.x += Math.sin(t * 0.6 + p.ph) * 0.0004;
+                p.x += Math.sin(t * 0.6 + p.ph) * 0.024 * dt;
                 if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
                 const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.7 + p.ph));
                 const a = clamp((0.18 + high * 1.6) * tw, 0, 0.9);
@@ -188,7 +191,7 @@
                 for (let j = 0; j < N_POINTS; j++) {                         // spatial smoothing
                     const a = raw[Math.max(0, j - 1)], b = raw[j], c = raw[Math.min(N_POINTS - 1, j + 1)];
                     const target = (a + 2 * b + c) / 4;
-                    const rate = target > amps[j] ? 0.55 : 0.12;               // fast attack, slow release
+                    const rate = 1 - Math.pow(target > amps[j] ? 0.45 : 0.88, dt * 60);   // fast attack, slow release
                     amps[j] += (target - amps[j]) * rate;
                 }
                 const pts = [];

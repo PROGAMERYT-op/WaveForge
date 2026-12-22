@@ -244,11 +244,12 @@
     // VISUALIZER PRO (data shaping + transform + mirror)
     // =====================================================================
     const VZ_DEFAULTS = { vzScale: 100, vzX: 0, vzY: 0, vzRotate: 0, vzSpin: 0, vzBounce: 0, vzOpacity: 100, vzMirror: 'off', vzBass: 100, vzMid: 100, vzTreble: 100, vzRangeLo: 0, vzRangeHi: 100, vzRelease: 0 };
-    const slots = { live: { env: 0, last: 0, prev: null, lv: { bass: 0, mid: 0, treble: 0, vol: 0 }, lvEnv: 0, lvLast: 0 }, exp: { env: 0, last: 0, prev: null, lv: { bass: 0, mid: 0, treble: 0, vol: 0 }, lvEnv: 0, lvLast: 0 } };
-    const slotOf = () => {
-        const st = W().APP_STATE;
-        return (st.exportTime !== null && st.exportTime !== undefined) ? slots.exp : slots.live;
-    };
+    // Beat envelopes, levels and echo trails of whatever is being rendered: the preview, an export, or the
+    // tail of a seamless loop. app.js swaps the slot together with the visualizers' own memory (v12.12).
+    Pro.freshSlot = () => ({ env: 0, last: 0, prev: null, lv: { bass: 0, mid: 0, treble: 0, vol: 0 }, lvEnv: 0, lvLast: 0, trail: null, trailT: 0 });
+    let slot = Pro.freshSlot();
+    Pro.swapSlot = (s) => { const old = slot; slot = s || Pro.freshSlot(); return old; };
+    const slotOf = () => slot;
 
     let _shapeBuf = null;
     Pro.shapeData = function (data) {
@@ -266,7 +267,10 @@
         const gB = C.vzBass / 100, gM = C.vzMid / 100, gT = C.vzTreble / 100;
         const s = slotOf();
         if (!s.prev || s.prev.length !== n) s.prev = new Float32Array(n);
-        const rel = clamp(C.vzRelease || 0, 0, 95) / 100;
+        const relT = W().nowSec();
+        const relDt = clamp(relT - (s.relT || relT), 0, 0.1) || 1 / 60;
+        s.relT = relT;
+        const rel = Math.pow(clamp(C.vzRelease || 0, 0, 95) / 100, relDt * 60);   // by time, so it looks the same at any frame rate
         for (let i = 0; i < n; i++) {
             const f = lo + (hi - lo) * (i / n);
             const pos = f * (n - 1);
@@ -312,6 +316,21 @@
         if (o.c.width !== w || o.c.height !== h) { o.c.width = w; o.c.height = h; }
         return o;
     }
+
+    // Canvases of deleted layers, and the export-size buffers once a video is done, are given back
+    function freeOffscreens(test) {
+        Object.keys(offs).forEach((k) => { if (offs[k] && test(k)) { offs[k].c.width = offs[k].c.height = 1; delete offs[k]; } });
+    }
+    let wasExporting = false;
+    setInterval(() => {
+        const w = W();
+        if (!w) return;
+        const busy = w.APP_STATE.isRecording;
+        if (busy) { wasExporting = true; return; }
+        const live = new Set((w.CONFIG.layers || []).map((l) => l.id));
+        freeOffscreens((k) => /^(ly[EL]|crop)/.test(k) && !live.has(k.replace(/^(ly[EL]|crop)/, '')));
+        if (wasExporting) { wasExporting = false; freeOffscreens((k) => /^(lyE|vzE)/.test(k) || ['mirror', 'lens', 'raysSrc', 'raysAcc'].includes(k)); }
+    }, 4000);
 
     function applyMirror(ctx, mode) {
         const c = ctx.canvas;
@@ -387,13 +406,12 @@
     function postFX(ctx, isExport) {
         const C = W().CONFIG;
         const rays = (C.fxRays || 0) / 100, trails = (C.fxTrails || 0) / 100, lens = (C.fxLens || 0) / 100, grain = (C.fxGrain || 0) / 100;
-        if (rays <= 0 && trails <= 0 && lens <= 0 && grain <= 0) { if (!isExport) offs.trailL = null; return; }
+        if (rays <= 0 && trails <= 0 && lens <= 0 && grain <= 0) { slotOf().trail = null; return; }
         const c = ctx.canvas;
         const Wd = c.width, Hd = c.height;
         if (!Wd || !Hd) return;
         const s = slotOf();
         const kick = s.env || 0;
-        const st = W().APP_STATE;
         const pcx = Wd / 2 + (C.vzX || 0) / 100 * Wd, pcy = Hd / 2 + (C.vzY || 0) / 100 * Hd;
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -402,15 +420,19 @@
 
         // Echo trails: the last frames linger and fade (feedback through a held copy)
         if (trails > 0) {
-            const key = isExport ? 'trailE' : 'trailL';
-            const o = offscreen(key, Wd, Hd);
-            // a new export (time jumped back) starts without trails from the last one
-            if (isExport && st.exportTime < (o.t || 0)) o.ready = false;
-            o.t = isExport ? st.exportTime : 0;
+            let o = s.trail;
+            if (!o || o.c.width !== Wd || o.c.height !== Hd) {
+                const tc = document.createElement('canvas');
+                tc.width = Wd; tc.height = Hd;
+                o = s.trail = { c: tc, g: tc.getContext('2d'), ready: false };
+            }
+            const tn = W().nowSec();
+            const tdt = clamp(tn - (s.trailT || tn), 0, 0.1) || 1 / 60;
+            s.trailT = tn;
             if (o.ready) {
                 // 'lighten' keeps still areas unchanged; moving bright parts leave fading trails
                 ctx.globalCompositeOperation = 'lighten';
-                ctx.globalAlpha = 0.45 + trails * 0.5;
+                ctx.globalAlpha = Math.pow(0.45 + trails * 0.5, tdt * 60);
                 ctx.drawImage(o.c, 0, 0);
                 ctx.globalCompositeOperation = 'source-over';
                 ctx.globalAlpha = 1;
@@ -420,7 +442,7 @@
             o.g.drawImage(c, 0, 0);
             o.g.globalCompositeOperation = 'source-over';
             o.ready = true;
-        }
+        } else s.trail = null;
 
         // Beat lens: the middle of the picture swells like a fisheye on every hit
         if (lens > 0 && kick > 0.02) {
@@ -558,7 +580,7 @@
     const FONT_FALLBACK = ['Plus Jakarta Sans', 'Inter', 'Montserrat', 'Anton', 'Bebas Neue', 'New Rocker', 'Cormorant Garamond', 'Playfair Display', 'Caveat', 'Space Grotesk'];
     const BLENDS = { 'source-over': 'Normal', screen: 'Screen (hide dark areas)', lighter: 'Add (glow)', multiply: 'Multiply (hide light areas)', overlay: 'Overlay', 'soft-light': 'Soft light', difference: 'Difference' };
     const LAYER_DEFAULTS = {
-        common: { visible: true, x: 0.5, y: 0.5, scale: 1, rot: 0, opacity: 1, blend: 'source-over', react: 'none', reactTo: 'scale', reactAmt: 40, tIn: 0, tOut: 0, anim: 'fade', animDur: 0.6 },
+        common: { visible: true, x: 0.5, y: 0.5, scale: 1, rot: 0, opacity: 1, blend: 'source-over', react: 'none', reactTo: 'scale', reactAmt: 40, tIn: 0, tOut: 0, anim: 'fade', animDur: 0.6, preset: false },
         text: { name: 'Text', text: 'Your text', font: 'Plus Jakarta Sans', size: 7, color: '#ffffff', weight: '800', italic: false, glow: 30, glowColor: '', stroke: 0, strokeColor: '#000000', pill: false, upper: false },
         image: { name: 'Image', assetId: '', w: 0.3, radius: 0, circle: false, spin: 0, shadow: 30 },
         shape: { name: 'Shape', shape: 'ring', color: '#ffffff', w: 0.32, h: 0.32, thick: 6, filled: false, glow: 40 },
@@ -609,9 +631,8 @@
         },
         remove(id) {
             const C = W().CONFIG;
-            const l = this.get(id);
-            C.layers = C.layers.filter((x) => x.id !== id);
-            if (l && l.assetId && !C.layers.some((x) => x.assetId === l.assetId)) DB.del('assets', l.assetId).catch(() => {});
+            C.layers = C.layers.filter((x) => x.id !== id);   // its picture is kept until the next visit, so Undo can bring it back
+            this.boxes.delete(id);
             if (this.selected === id) this.selected = null;
             persistSoon();
             UIL.refresh();
@@ -638,6 +659,11 @@
             persistSoon();
             UIL.refresh();
         },
+        // Pictures no layer uses any more (deleted layers, replaced images) are removed at the next start
+        async cleanAssets() {
+            const used = new Set(this.list().filter((l) => l.assetId).map((l) => l.assetId));
+            try { for (const a of await DB.all('assets')) if (!used.has(a.id)) await DB.del('assets', a.id); } catch (e) {}
+        },
         async loadImages() {
             const ids = [...new Set(this.list().filter((l) => l.type === 'image' && l.assetId).map((l) => l.assetId))];
             for (const id of ids) {
@@ -651,9 +677,10 @@
         imageFromBlob(id, blob) {
             return new Promise((resolve) => {
                 const img = new Image();
-                img.onload = () => { images.set(id, img); resolve(img); };
-                img.onerror = () => resolve(null);
-                img.src = URL.createObjectURL(blob);
+                const url = URL.createObjectURL(blob);
+                img.onload = () => { URL.revokeObjectURL(url); images.set(id, img); resolve(img); };
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+                img.src = url;
             });
         },
 
@@ -1014,7 +1041,7 @@
                 if (!f) return;
                 if (!/^image\//.test(f.type)) { toast('Please choose an image file', 'warning'); return; }
                 const id = 'img_' + uid();
-                await Layers.imageFromBlob(id, f);
+                if (!await Layers.imageFromBlob(id, f)) { toast("This image can't be opened here. Try a PNG, JPG or WebP.", 'error'); return; }
                 DB.put('assets', { id, blob: f, name: f.name, type: f.type }).catch(() => toast('Could not keep the image after a reload (browser storage is full or blocked)', 'warning'));
                 const target = this._pendingImage && Layers.get(this._pendingImage);
                 if (target) { target.assetId = id; persistSoon(); this.renderProps(); }
@@ -1047,6 +1074,7 @@
                 if (p === 'mode') v = parseInt(v, 10);
                 if (p === 'mode' && W().VIS_MODS[v]) l.name = l.name.startsWith('Visualizer') ? 'Visualizer: ' + W().VIS_MODS[v].name : l.name;
                 l[p] = v;
+                l.preset = false;   // edited: it is your layer now, and stays when you try other presets
                 if (el.type === 'range') { this.label(el); try { W().UI.syncRangeTrack(el); } catch (er) {} }
                 if (p === 'name') { const n = document.querySelector(`#layer-list li[data-id="${l.id}"] .ly-name`); if (n) n.lastChild.textContent = v; $('layer-props-title').textContent = 'Edit: ' + v; }
                 if (p === 'mode' || p === 'shape') this.renderProps();
@@ -1099,6 +1127,7 @@
                 const p = toLocal(e);
                 l.x = clamp(drag.ox + (p.x - drag.sx) / drag.fw, -0.2, 1.2);
                 l.y = clamp(drag.oy + (p.y - drag.sy) / drag.fh, -0.2, 1.2);
+                l.preset = false;
                 ['x', 'y'].forEach((k) => { const el = $('lp-' + k); if (el) { el.value = Math.round(l[k] * 1000) / 10; this.label(el); try { W().UI.syncRangeTrack(el); } catch (er) {} } });
             });
             const end = () => { if (drag) { drag = null; persistSoon(); } };
@@ -1177,7 +1206,7 @@
     // When the look started from a template, the link names the template and carries only what differs from it
     function templateBase() {
         const id = W().APP_STATE.activeTemplateId;
-        const t = id && (W().TRENDING_TEMPLATES || []).find((x) => x.id === id);
+        const t = W().findLook(id);
         return t ? { id, settings: t.settings } : null;
     }
     function lookDiff() {
@@ -1222,6 +1251,8 @@
     async function readShortLink() {
         const h = location.hash || '';
         if (!/^#[sj]=/.test(h)) return;
+        // The link is applied once: keeping it in the address bar would undo later edits on every reload
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
         try {
             let bytes = unb64url(h.slice(3));
             if (h[1] === 's') {
@@ -1229,10 +1260,9 @@
                 bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
             }
             let obj = JSON.parse(new TextDecoder().decode(bytes));
-            const t = obj.tpl && (W().TRENDING_TEMPLATES || []).find((x) => x.id === obj.tpl);
+            const t = W().findLook(obj.tpl);
             if (t) obj = Object.assign({}, t.settings, obj);
             W().UI.applyPresetObject(obj, { fromDefaults: true });
-            if (t) W().APP_STATE.activeTemplateId = t.id;
             toast('🔗 Shared look loaded. Add your song to start', 'success');
         } catch (e) {
             toast("That share link couldn't be read, so your last look is kept", 'warning');
@@ -1280,6 +1310,10 @@
                 config: JSON.parse(JSON.stringify(C)),
                 mode: st.mode,
                 speed: st.playbackSpeed || 1,
+                lookId: st.activeTemplateId,
+                lookBase: st.lookBase,
+                touched: [...st.touched],
+                hadSong: st.audioName && st.audioName !== 'Demo Track' ? st.audioName : null,
                 lyrics: L ? L.lines.map((l) => ({ start: l.start, end: l.end, text: l.text, words: l.words })) : [],
                 audio: (withSong && st.audioFile) ? { blob: st.audioFile, name: st.audioFile.name, type: st.audioFile.type } : (st.audioName === 'Demo Track' ? { demo: true } : null),
                 bg: st.bgFile ? { blob: st.bgFile, name: st.bgFile.name, type: st.bgFile.type } : null,
@@ -1305,7 +1339,9 @@
             for (const [aid, blob] of Object.entries(rec.layerAssets || {})) {
                 try { await DB.put('assets', { id: aid, blob }); await Layers.imageFromBlob(aid, blob); } catch (e) {}
             }
-            const preset = Object.assign({}, rec.config, { mode: rec.mode, playbackSpeed: rec.speed });
+            if (W().Exporter.busy()) { toast('Wait until the video is rendered, or cancel it first', 'warning'); return; }
+            const preset = Object.assign({}, rec.config, { mode: rec.mode, playbackSpeed: rec.speed, lookId: rec.lookId, lookBase: rec.lookBase, touched: rec.touched });
+            st.audioName = null;   // these lyrics belong to this project's song
             UI.applyPresetObject(preset, { fromDefaults: true });
             const L = window.WaveForgeLyrics;
             if (L) {
@@ -1323,6 +1359,8 @@
                 if (/^video\//.test(f.type) || /\.(mp4|webm|mov)$/i.test(f.name)) UI._loadCustomVideo(f); else UI._loadCustomImage(f, 'bg');
             }
             if (rec.logo && rec.logo.blob) UI._loadCustomImage(asFile(rec.logo), 'logo');
+            // the project's settings are used exactly as they were saved: the AI does not re-tune them
+            st.skipDirectorOnce = Boolean(rec.audio && (rec.audio.blob || rec.audio.demo));
             if (rec.audio && rec.audio.blob) UI.handleFile(asFile(rec.audio));
             else if (rec.audio && rec.audio.demo) UI.loadDemoTrack();
             this.current = id;
@@ -1331,7 +1369,7 @@
             Layers.selected = null;
             UIL.refresh();
             this.refresh();
-            toast(`📂 Opened "${rec.name}"${rec.audio && !rec.audio.blob && !rec.audio.demo ? '. Add the song again to play it' : ''}`, 'success');
+            toast(`📂 Opened "${rec.name}"${!rec.audio && rec.hadSong ? `. Add the song again to play it (${rec.hadSong})` : ''}`, 'success');
         },
         async remove(id) {
             const rec = await DB.get('projects', id).catch(() => null);
@@ -1387,6 +1425,9 @@
     // =====================================================================
     // LYRIC TIMING EDITOR (+ Tap Sync, .LRC / .SRT download)
     // =====================================================================
+    // Song time on the lyrics' own clock (the "Timing Offset" slider shifts when lines are shown)
+    const lyricNow = () => Math.max(0, songTime() - (Number(W().CONFIG.lyricOffset) || 0));
+
     const LyricEditor = {
         open: false,
         tap: -1,
@@ -1418,6 +1459,7 @@
                     <ol class="le-list" id="le-list"></ol>
                 </div>`;
             document.body.appendChild(m);
+            if (W().UI.watchDialog) W().UI.watchDialog(m);
             m.addEventListener('click', (e) => { if (e.target === m) this.close(); });
             $('le-close').addEventListener('click', () => this.close());
             $('le-shift-m').addEventListener('click', () => { window.WaveForgeLyrics.shiftAll(-0.1); this.commit(); });
@@ -1425,7 +1467,7 @@
             $('le-add').addEventListener('click', () => {
                 const L = window.WaveForgeLyrics;
                 const last = L.lines[L.lines.length - 1];
-                const t = last ? last.end + 0.2 : songTime();
+                const t = last ? last.end + 0.2 : lyricNow();
                 L.setLines(L.lines.concat([{ start: t, end: t + 3, text: 'New line' }]));
                 this.commit();
             });
@@ -1448,9 +1490,9 @@
                 const line = L.lines[i];
                 if (!line) return;
                 if (b.dataset.act === 'play' && a && a.audioElement) {
-                    a.audioElement.currentTime = Math.max(0, line.start - 0.3);
+                    a.audioElement.currentTime = Math.max(0, line.start + (Number(W().CONFIG.lyricOffset) || 0) - 0.3);
                     if (!W().APP_STATE.isPlaying) a.togglePlay();
-                } else if (b.dataset.act === 'now') { L.setLineStart(i, songTime()); this.commit(); }
+                } else if (b.dataset.act === 'now') { L.setLineStart(i, lyricNow()); this.commit(); }
                 else if (b.dataset.act === 'm') { L.setLineStart(i, line.start - 0.1); this.commit(); }
                 else if (b.dataset.act === 'p') { L.setLineStart(i, line.start + 0.1); this.commit(); }
                 else if (b.dataset.act === 'del') { L.setLines(L.lines.filter((_, k) => k !== i)); this.commit(); }
@@ -1484,6 +1526,18 @@
             const L = window.WaveForgeLyrics;
             const list = $('le-list');
             if (!list) return;
+            // Same number of lines: update the rows in place. Rebuilding them swallowed the click on a
+            // row's button right after typing in one of its fields.
+            const rows = list.querySelectorAll('li[data-i]');
+            if (L.lines.length && rows.length === L.lines.length) {
+                L.lines.forEach((l, i) => {
+                    const t = rows[i].querySelector('.le-time'), x = rows[i].querySelector('.le-text');
+                    if (t !== document.activeElement) t.value = L.formatLrcTime(l.start);
+                    if (x !== document.activeElement) x.value = l.text;
+                });
+                this.highlight(true);
+                return;
+            }
             list.innerHTML = L.lines.length ? L.lines.map((l, i) => `
                 <li data-i="${i}">
                     <button type="button" data-act="play" aria-label="Play from line ${i + 1}" title="Play from here">▶</button>
@@ -1499,7 +1553,7 @@
         highlight(force) {
             if (!this.open) return;
             const L = window.WaveForgeLyrics;
-            const t = songTime() - (Number(W().CONFIG.lyricOffset) || 0);
+            const t = lyricNow();
             const idx = L.getActiveIndex(t);
             if (idx === this._hl && !force) return;
             this._hl = idx;
@@ -1537,9 +1591,8 @@
         tapNow() {
             const L = window.WaveForgeLyrics;
             if (this.tap < 0 || this.tap >= L.lines.length) return;
-            const t = songTime();
-            L.setLineStart(this.tap, t);   // word timing moves with the line
-            // keep the next lines after this one, spaced like before, until they are tapped too
+            // the line starts now (its words move with it); the lines still to come move along, spaced like before
+            L.tapLine(this.tap, lyricNow());
             this.tap++;
             if (this.tap >= L.lines.length) { this.stopTap(); toast('✅ All lines synced', 'success'); }
             else $('le-tap-next').textContent = L.lines[this.tap].text;
@@ -1598,7 +1651,7 @@
             Controls.sync();
             UIL.bind();
             UIL.refresh();
-            Layers.loadImages();
+            Layers.cleanAssets().then(() => Layers.loadImages());
             Projects.bind();
             bindLyricExtras();
             Layout.init();
@@ -1626,7 +1679,7 @@
             }));
             document.addEventListener('keydown', (e) => {
                 const tag = e.target.tagName;
-                if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+                if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey || W().Exporter.busy() || W().UI.isAnyModalOpen()) return;
                 if (e.code === 'KeyE' && Layout.fits()) Layout.toggleLayout();
                 if ((e.code === 'Delete' || e.code === 'Backspace') && Layers.selected && UIL.isLayersTabVisible()) { e.preventDefault(); Layers.remove(Layers.selected); }
             });
