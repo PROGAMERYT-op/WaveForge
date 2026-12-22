@@ -244,7 +244,7 @@
             if (title || sub) {
                 const face = config.overlayFont || 'Montserrat';
                 const pulse = config.overlayBeatPulse === false ? 1 : 1 + 0.045 * kick;
-                let size = minDim * (w > h ? 0.135 : 0.11);
+                let size = minDim * (w > h ? 0.135 : 0.11) * (config.overlaySize || 100) / 100;
                 ctx.save();
                 ctx.font = `italic 900 ${size}px '${face}', 'Montserrat', 'Plus Jakarta Sans', sans-serif`;
                 const maxW = w * 0.8 - margin * 4;

@@ -136,1336 +136,637 @@
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.3) -->
 </head>
-<body>
-    <!-- VISUALLY-HIDDEN FILE INPUTS AT BODY ROOT (Guarantees 100% reliable click triggers on Mobile Safari/Android/Desktop) -->
-    <input type="file" id="file-input" aria-label="Upload audio, video or preset file" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.json,.wfpreset,video/mp4,video/webm" class="visually-hidden" tabindex="-1">
-    <input type="file" id="logo-bg-input" aria-label="Upload background image or video" accept="image/*,video/mp4,video/webm,video/quicktime" class="visually-hidden" tabindex="-1">
-    <input type="file" id="logo-img-input" aria-label="Upload logo or cover image" accept="image/*" class="visually-hidden" tabindex="-1">
-    <input type="file" id="lyrics-file-input" aria-label="Upload lyrics file (.lrc, .srt or .txt)" accept=".lrc,.srt,.txt" class="visually-hidden" tabindex="-1">
+<body class="wf-editor wf-stack">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-presets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/></symbol><symbol id="i-viz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></symbol><symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol><symbol id="i-fx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol><symbol id="i-audio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v7M5 15v5M12 4v3M12 11v9M19 4v9M19 17v3M3 13h4M10 9h4M17 15h4"/></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol><symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol><symbol id="i-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-timeline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L6 20"/></symbol><symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol><symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol><symbol id="i-keys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v4M17 18h4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-4 5 5 0 0 1 9 4c-2 4.600-9 9-9 9z"/></symbol><symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 17h.01"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></symbol><symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol><symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-magnet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></symbol></defs></svg>
+    <!-- File inputs at the body root: reliable on mobile Safari and Android -->
+    <input accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.json,.wfpreset,video/mp4,video/webm" aria-label="Upload audio, video or preset file" class="visually-hidden" id="file-input" tabindex="-1" type="file"/>
+    <input accept="image/*,video/mp4,video/webm,video/quicktime" aria-label="Upload background image or video" class="visually-hidden" id="logo-bg-input" tabindex="-1" type="file"/>
+    <input accept="image/*" aria-label="Upload logo or cover image" class="visually-hidden" id="logo-img-input" tabindex="-1" type="file"/>
+    <input accept=".lrc,.srt,.txt" aria-label="Upload lyrics file (.lrc, .srt or .txt)" class="visually-hidden" id="lyrics-file-input" tabindex="-1" type="file"/>
 
-    <main class="visually-hidden" role="main">
-        <article>
-            <h2>WaveForge Studio — Free Online Music Visualizer for Every Genre</h2>
-            <p>Browser-based music visualizer with offline song pre-analysis, predictive beat-drop choreography, 16 emotion &amp; genre templates, trending edit fonts, 15 pro visualizers, 3-band EQ, and 4K MP4 exports.</p>
-        </article>
+    <header class="st-top" id="st-top">
+        <a href="index.html" class="brand-link" aria-label="WaveForge Studio home page"><img src="assets/img/logo-mark.png" width="28" height="28" alt=""><h1 class="brand">WaveForge<span class="brand-sub"> Studio</span></h1></a>
+        <button type="button" id="btn-project" class="st-project" aria-haspopup="dialog" title="Projects and studio settings"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-folder"/></svg><span id="st-project-name">My project</span><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="st-hist"><button type="button" id="btn-undo" class="icon-only-btn" aria-label="Undo" title="Undo (Ctrl Z)" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-undo"/></svg></button><button type="button" id="btn-redo" class="icon-only-btn" aria-label="Redo" title="Redo (Ctrl Shift Z)" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-redo"/></svg></button></div>
+        <div class="st-spacer"></div>
+        <button type="button" id="btn-share" class="icon-only-btn" aria-label="Share this look" title="Share this look"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-share"/></svg></button>
+        <div class="st-menu-wrap"><button type="button" id="btn-more" class="icon-only-btn" aria-label="More" aria-haspopup="menu" aria-expanded="false" title="More"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-more"/></svg></button><div class="st-menu" id="st-menu" role="menu" hidden><button type="button" role="menuitem" id="btn-thumbnail"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-image"/></svg><span>Thumbnail maker</span></button><button type="button" role="menuitem" id="btn-screenshot"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-camera"/></svg><span>Screenshot</span></button><button type="button" role="menuitem" id="btn-demo"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-music"/></svg><span>Load the demo song</span></button><button type="button" role="menuitem" id="btn-mic"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-mic"/></svg><span>React to the microphone</span></button><hr><button type="button" role="menuitem" id="btn-zen"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-eye"/></svg><span>Hide the controls</span></button><button type="button" role="menuitem" id="btn-fullscreen"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-full"/></svg><span>Full screen</span></button><button type="button" role="menuitem" id="btn-shortcuts"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-keys"/></svg><span>Keyboard shortcuts</span></button><button type="button" role="menuitem" id="btn-whatsnew"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-spark"/></svg><span>What's new</span></button><hr><a role="menuitem" href="index.html"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-home"/></svg><span>Home page</span></a><a role="menuitem" href="about.html"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-help"/></svg><span>About WaveForge Studio</span></a><a role="menuitem" href="https://www.youtube.com/@WaveForge_Official" target="_blank" rel="noopener me"><svg class="ic" width="17" height="17" aria-hidden="true"><use href="#i-play"/></svg><span>Official YouTube channel</span></a></div></div>
+        <button type="button" id="btn-export" class="btn-studio-primary st-export" title="Export video"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-export"/></svg><span class="export-label">Export</span></button>
+    </header>
+
+    <main id="stage" class="st-stage" aria-label="Preview">
+        <div class="visually-hidden"><h2>Free online music visualizer</h2><p>Browser-based music visualizer with song analysis, keyframes, 15 visualizers, 98 presets by mood, synced lyrics, layers, a 3-band equalizer and 4K MP4 export without a watermark.</p></div>
+        <canvas id="viz-canvas" role="img" aria-label="Live preview of your music video"></canvas>
+        <div id="studio-onboarding" class="studio-onboarding" role="region" aria-label="Start here">
+            <button type="button" class="onboard-dismiss" id="onboard-close-btn" aria-label="Close"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <h2>Make your music video</h2>
+            <ol class="ob-steps">
+                <li><span class="ob-n">1</span><div><strong>Add your song</strong><button type="button" id="onboard-upload-btn" class="btn-studio-primary ob-main"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-music"/></svg>Choose a song</button><small>MP3, WAV, FLAC or M4A. It never leaves your device.</small></div></li>
+                <li><span class="ob-n">2</span><div><strong>Pick a mood</strong><div class="chip-row" id="ob-moods"></div></div></li>
+                <li><span class="ob-n">3</span><div><strong>Export in up to 4K</strong><small>Free, no watermark, no sign-up.</small></div></li>
+            </ol>
+            <button type="button" id="onboard-demo-btn" class="inline-link-btn">No song at hand? Try the demo</button>
+        </div>
     </main>
 
-    <!-- MAIN CANVAS -->
-    <canvas id="viz-canvas" role="img" aria-label="Music visualization display showing audio reactive graphics"></canvas>
+    <aside id="settings-modal" class="st-panel" aria-label="Settings">
+        <div class="settings-tabs" role="tablist" aria-label="Studio sections"><button type="button" class="settings-tab active" id="tabbtn-presets" data-tab="tab-presets" role="tab" aria-controls="tab-presets" aria-selected="true"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-presets"/></svg><span class="tab-txt">Presets</span></button><button type="button" class="settings-tab" id="tabbtn-visualizer" data-tab="tab-visualizer" role="tab" aria-controls="tab-visualizer" aria-selected="false" tabindex="-1"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-viz"/></svg><span class="tab-txt">Visualizer</span></button><button type="button" class="settings-tab" id="tabbtn-text" data-tab="tab-text" role="tab" aria-controls="tab-text" aria-selected="false" tabindex="-1"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-text"/></svg><span class="tab-txt">Text &amp; Lyrics</span></button><button type="button" class="settings-tab" id="tabbtn-layers" data-tab="tab-layers" role="tab" aria-controls="tab-layers" aria-selected="false" tabindex="-1"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-layers"/></svg><span class="tab-txt">Media &amp; Layers</span></button><button type="button" class="settings-tab" id="tabbtn-effects" data-tab="tab-effects" role="tab" aria-controls="tab-effects" aria-selected="false" tabindex="-1"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-fx"/></svg><span class="tab-txt">Effects</span></button><button type="button" class="settings-tab" id="tabbtn-audio" data-tab="tab-audio" role="tab" aria-controls="tab-audio" aria-selected="false" tabindex="-1"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-audio"/></svg><span class="tab-txt">Audio</span></button></div>
+        <div class="modal st-panel-body">
+            <div class="modal-header"><h2 id="settings-title">Presets</h2>
+                <button type="button" id="btn-find" class="icon-only-btn" aria-label="Find a setting" aria-expanded="false" title="Find a setting"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg></button>
+                <button type="button" id="btn-close-settings" class="icon-only-btn" aria-label="Hide the panel" title="Hide the panel (E)"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+            <div class="search-field hidden" id="find-box"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="find-setting" class="text-input" placeholder="Find a setting: shake, bass, font…" aria-label="Find a setting" autocomplete="off"></div>
+            <p class="empty-state hidden" id="find-empty">No setting matches. Try another word.</p>
+<div class="settings-pane active" id="tab-presets" role="tabpanel" aria-labelledby="tabbtn-presets">
+<div class="pb-top">
+<div class="search-field"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="pb-search" class="text-input" placeholder="Search presets: sad, phonk, neon…" aria-label="Search presets" autocomplete="off"></div>
+<div class="chip-row" id="pb-moods" role="group" aria-label="Mood"></div>
+<div class="pb-filters"><select id="pb-genre" aria-label="Genre"></select><select id="pb-platform" aria-label="Made for"></select><button type="button" id="pb-fav" class="icon-only-btn" aria-pressed="false" aria-label="Show favourites only" title="Favourites"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-heart"/></svg></button><button type="button" id="btn-random" class="icon-only-btn" aria-label="Surprise me: a random preset" title="Surprise me (R)"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-shuffle"/></svg></button></div>
+<p class="pb-count" id="pb-count" aria-live="polite"></p>
+</div>
+<div class="pb-grid" id="pb-grid"></div>
+<div class="pb-try hidden" id="pb-try" role="status"><span id="pb-try-name"></span><button type="button" id="pb-undo">Undo</button><button type="button" id="pb-keep" class="btn-studio-primary">Keep</button></div>
+<section class="settings-group"><h3>Auto</h3>
+<p class="setting-hint">WaveForge listens to your song, picks a look and times every hit. Anything you change yourself is never overwritten.</p>
+<div class="control-row toggle-row"><label for="set-auto-style">Pick and tune the look for each song</label><label class="toggle-switch"><input checked="" id="set-auto-style" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row toggle-row"><label for="set-ai-live">Follow the song: calm verses, bigger drops</label><label class="toggle-switch"><input checked="" id="set-ai-live" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<button type="button" class="ai-report-open-btn" id="btn-open-ai-report" disabled>Open the song report</button></section>
 
-    <!-- PREDICTIVE AUDIO ANALYSIS OVERLAY -->
-    <div id="analysis-overlay" class="analysis-overlay hidden" role="status" aria-live="polite">
-        <div class="analysis-card">
-            <div class="analysis-spinner" aria-hidden="true"></div>
-            <div class="analysis-text">
-                <strong id="analysis-title">🧠 Listening &amp; Analyzing Track...</strong>
-                <span id="analysis-sub">Computing BPM, bass drops &amp; predictive shake map</span>
-            </div>
-            <div class="analysis-bar">
-                <div class="analysis-fill" id="analysis-fill"></div>
+</div>
+<div class="settings-pane" id="tab-visualizer" role="tabpanel" aria-labelledby="tabbtn-visualizer">
+<section class="settings-group"><h3><span id="mode-name"></span></h3>
+<div class="mode-grid" id="mode-grid" role="group" aria-label="Choose a visualizer"></div></section>
+<section class="settings-group"><h3>Look</h3>
+<div class="control-row palette-row"><label for="set-palette">Colors</label><select id="set-palette">
+<option value="synthwave">Synthwave</option>
+<option value="cyberpunk">Cyberpunk</option>
+<option value="trapneon">Trap Neon</option>
+<option value="vaporwave">Vaporwave</option>
+<option value="fire">Inferno</option>
+<option value="ocean">Oceanic</option>
+<option value="matrix">Matrix</option>
+<option value="rainbow">Spectrum</option>
+<option value="gold">Luxury</option>
+<option value="sunset">Sunset</option>
+<option value="arctic">Arctic</option>
+<option value="noir">Monochrome Noir</option>
+<option value="melancholy">Melancholy Rain</option>
+</select></div><div class="palette-chips" id="palette-chips" role="group" aria-label="Color palettes"></div>
+<div class="control-row"><label for="set-vz-scale">Size</label><input data-cfg="vzScale" data-unit="%" id="set-vz-scale" max="200" min="40" step="1" type="range" value="100"/></div>
+<div class="control-row"><label for="set-sensitivity">Reaction strength</label><input data-unit="×" id="set-sensitivity" max="5.0" min="0.5" step="0.1" type="range" value="1.65"/></div>
+<div class="control-row"><label for="set-bloom">Glow</label><input data-unit="%" id="set-bloom" max="100" min="0" type="range" value="60"/></div>
+<div class="control-row"><label for="set-smoothing">Smoothness</label><input id="set-smoothing" max="0.99" min="0" step="0.01" type="range" value="0.85"/></div>
+<div data-mode-only="13"><div class="control-row"><label for="set-radial-style">Radial Spectrum style</label><select data-cfg="radialStyle" id="set-radial-style">
+<option selected="" value="bars">Bars with peak caps</option>
+<option value="wave">Smooth wave</option>
+<option value="dots">Dots</option>
+<option value="blocks">LED blocks</option>
+</select></div>
+</div><div data-mode-only="14"><div class="control-row"><label for="set-orb-style">Orb Field style</label><select data-cfg="orbStyle" id="set-orb-style">
+<option selected="" value="points">Glowing points</option>
+<option value="rings">Points + latitude rings</option>
+</select></div>
+</div></section>
+<section class="settings-group" id="logo-viz-settings"><h3>Hardtekk ring</h3>
+<div class="control-row toggle-row"><label for="set-wave-color">Ring color</label><input id="set-wave-color" type="color" value="#a855f7"/></div><div aria-label="Quick ring color swatches" class="color-swatch-row" role="group">
+<button aria-label="Electric Purple" class="color-swatch active" data-color="#a855f7" style="background:#a855f7;" type="button"></button>
+<button aria-label="Toxic Green" class="color-swatch" data-color="#00ff88" style="background:#00ff88;" type="button"></button>
+<button aria-label="Glacier Cyan" class="color-swatch" data-color="#00c4ff" style="background:#00c4ff;" type="button"></button>
+<button aria-label="Blood Crimson" class="color-swatch" data-color="#ff0055" style="background:#ff0055;" type="button"></button>
+<button aria-label="Inferno Orange" class="color-swatch" data-color="#ff6600" style="background:#ff6600;" type="button"></button>
+<button aria-label="24K Gold" class="color-swatch" data-color="#fbbf24" style="background:#fbbf24;" type="button"></button>
+<button aria-label="Pure White" class="color-swatch" data-color="#ffffff" style="background:#ffffff;" type="button"></button>
+</div>
+<div class="control-row"><label for="set-phonk-bg">Backdrop scene</label><select id="set-phonk-bg">
+<option selected="" value="mage">Dark Mage &amp; Arcane Halo</option>
+<option value="drift">Drift Shadow Silhouette</option>
+<option value="cyber">Cyber Neon Horizon Grid</option>
+<option value="none">Minimal Atmospheric Void</option>
+</select></div>
+<div class="control-row toggle-row"><label for="set-phonk-intro">Earbuds volume intro</label><label class="toggle-switch"><input checked="" id="set-phonk-intro" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row" id="row-phonk-intro-dur"><label for="set-phonk-intro-dur">Intro ends at</label><input data-unit="s" id="set-phonk-intro-dur" max="8" min="0" step="0.5" type="range" value="3.5"/></div>
+<div class="control-row toggle-row"><label for="set-handheld">Handheld phone camera</label><label class="toggle-switch"><input checked="" id="set-handheld" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row" id="row-handheld-int"><label for="set-handheld-int">Camera movement</label><input data-unit="×" id="set-handheld-int" max="2" min="0" step="0.1" type="range" value="1"/></div>
+<div class="control-row"><label for="set-shake">Kick shake</label><input data-unit="px" id="set-shake" max="40" min="0" step="1" type="range" value="16"/></div>
+<div class="control-row"><label for="set-glow-size">Ring glow</label><input data-unit="px" id="set-glow-size" max="80" min="0" step="5" type="range" value="40"/></div>
+<div class="control-row"><label for="set-ray-count">Ring detail</label><input id="set-ray-count" max="256" min="32" step="16" type="range" value="128"/></div>
+<div class="control-row"><label for="set-line-thick">Line thickness</label><input data-unit="px" id="set-line-thick" max="6" min="1" step="0.5" type="range" value="2"/></div>
+<div class="control-row toggle-row"><label for="set-logo-particles">Flying sparks</label><label class="toggle-switch"><input checked="" id="set-logo-particles" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row toggle-row"><label for="set-logo-rotate">Rotate the ring</label><label class="toggle-switch"><input id="set-logo-rotate" type="checkbox"/><span class="toggle-slider"></span></label></div>
+</section>
+<details class="more" id="vz-pro-group"><summary>Position and motion<svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="more-body">
+<div class="control-row"><label for="set-vz-x">Left / right</label><input data-cfg="vzX" data-signed="true" data-unit="%" id="set-vz-x" max="50" min="-50" step="1" type="range" value="0"/></div>
+<div class="control-row"><label for="set-vz-y">Up / down</label><input data-cfg="vzY" data-signed="true" data-unit="%" id="set-vz-y" max="50" min="-50" step="1" type="range" value="0"/></div>
+<div class="control-row"><label for="set-vz-rotate">Rotation</label><input data-cfg="vzRotate" data-signed="true" data-unit="°" id="set-vz-rotate" max="180" min="-180" step="1" type="range" value="0"/></div>
+<div class="control-row"><label for="set-vz-spin">Spin</label><input data-cfg="vzSpin" data-signed="true" data-unit="°/s" id="set-vz-spin" max="90" min="-90" step="1" type="range" value="0"/></div>
+<div class="control-row"><label for="set-vz-bounce">Bounce on the beat</label><input data-cfg="vzBounce" data-unit="%" id="set-vz-bounce" max="100" min="0" step="1" type="range" value="0"/></div>
+<div class="control-row"><label for="set-vz-opacity">Opacity</label><input data-cfg="vzOpacity" data-unit="%" id="set-vz-opacity" max="100" min="10" step="1" type="range" value="100"/></div>
+<div class="control-row"><label for="set-vz-mirror">Mirror</label><select data-cfg="vzMirror" id="set-vz-mirror">
+<option selected="" value="off">Off</option>
+<option value="h">Mirror left right</option>
+<option value="v">Mirror top bottom</option>
+<option value="quad">4-way mirror</option>
+<option value="k6">Kaleidoscope</option>
+<option value="k8">Kaleidoscope</option>
+</select></div>
+</div></details>
+<details class="more"><summary>What it reacts to<svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="more-body">
+<div class="control-row"><label for="set-vz-bass">Bass</label><input data-cfg="vzBass" data-unit="%" id="set-vz-bass" max="250" min="0" step="5" type="range" value="100"/></div>
+<div class="control-row"><label for="set-vz-mid">Vocals and mids</label><input data-cfg="vzMid" data-unit="%" id="set-vz-mid" max="250" min="0" step="5" type="range" value="100"/></div>
+<div class="control-row"><label for="set-vz-treble">Hi-hats and highs</label><input data-cfg="vzTreble" data-unit="%" id="set-vz-treble" max="250" min="0" step="5" type="range" value="100"/></div>
+<div class="control-row"><label for="set-vz-lo">Lowest sound used</label><input data-cfg="vzRangeLo" data-unit="%" id="set-vz-lo" max="80" min="0" step="1" type="range" value="0"/></div>
+<div class="control-row"><label for="set-vz-hi">Highest sound used</label><input data-cfg="vzRangeHi" data-unit="%" id="set-vz-hi" max="100" min="20" step="1" type="range" value="100"/></div>
+<div class="control-row"><label for="set-vz-release">Fall slowly</label><input data-cfg="vzRelease" data-unit="%" id="set-vz-release" max="95" min="0" step="1" type="range" value="0"/></div>
+<div class="control-row toggle-row"><label for="set-beat-enabled">Pulse on the beat</label><label class="toggle-switch"><input checked="" id="set-beat-enabled" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row" id="row-beat-thresh"><label for="set-beat-thresh">Beat strictness</label><input data-unit="×" id="set-beat-thresh" max="2.0" min="1.0" step="0.05" type="range" value="1.3"/></div>
+</div></details>
+<button type="button" id="btn-vz-reset" class="wide-btn">Reset position and reactions</button>
+</div>
+<div class="settings-pane" id="tab-text" role="tabpanel" aria-labelledby="tabbtn-text">
+<section class="settings-group"><h3>Title</h3>
+<div class="control-row"><label for="set-overlay-title">Song title</label><input class="text-input" id="set-overlay-title" maxlength="60" placeholder="e.g. Midnight Rain (Lo-Fi Mix)" type="text"/></div>
+<div class="control-row"><label for="set-overlay-artist">Artist</label><input class="text-input" id="set-overlay-artist" maxlength="60" placeholder="e.g. @YourChannelName" type="text"/></div>
+<div class="control-row"><label for="set-overlay-font">Font</label><select id="set-overlay-font">
+<option value="New Rocker">New Rocker</option>
+<option value="Anton">Anton</option>
+<option value="Orbitron">Orbitron</option>
+<option value="Syne">Syne</option>
+<option value="Cinzel">Cinzel</option>
+<option value="Bebas Neue">Bebas Neue</option>
+<option selected="" value="Space Grotesk">Space Grotesk</option>
+<option value="Montserrat">Montserrat Italic</option>
+<option value="Playfair Display">Playfair Italic</option><option value="Cormorant Garamond">Cormorant Italic</option><option value="Caveat">Caveat Handwriting</option></select></div>
+<div class="control-row"><label for="set-overlay-pos">Position</label><select id="set-overlay-pos">
+<option selected="" value="bottom-left">Bottom Left</option>
+<option value="bottom-center">Bottom Center</option>
+<option value="top-center">Top Center</option>
+<option value="center">Center Canvas</option>
+</select></div>
+<div class="control-row"><label for="set-overlay-size">Title size</label><input type="range" id="set-overlay-size" data-cfg="overlaySize" min="50" max="220" step="5" value="100" data-unit="%"></div>
+<details class="more"><summary>More title options<svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="more-body">
+<div class="control-row toggle-row"><label for="set-overlay-pulse">Title pulses on the beat</label><label class="toggle-switch"><input checked="" id="set-overlay-pulse" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row toggle-row"><label for="set-fx-player-card">Player card (cover, title, progress)</label><label class="toggle-switch"><input id="set-fx-player-card" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row toggle-row"><label for="set-cta">"Full song" arrow for Shorts</label><label class="toggle-switch"><input id="set-cta" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row" id="row-cta-text"><label for="set-cta-text">Arrow text</label><input class="text-input" id="set-cta-text" maxlength="40" placeholder="listen to the full song" type="text"/></div>
+</div></details>
+</section>
+<section class="settings-group"><h3>Lyrics</h3>
+<textarea aria-label="Lyrics, plain text or [mm:ss] timed lines" class="lyrics-textarea" id="set-lyrics-text" placeholder="[00:02.00] First lyric line
+[00:06.50] Second lyric line
+Or paste plain text &amp; tap Stamp while playing..." rows="5"></textarea>
+<div class="button-group"><button type="button" id="btn-auto-lyrics" class="btn-studio-primary">Auto-Lyrics (AI)</button><button type="button" id="btn-import-lyrics">Import .LRC / .SRT</button></div>
+<div class="lyric-ai-progress hidden" id="lyric-ai-progress" aria-hidden="true"><span id="lyric-ai-bar"></span></div>
+<p id="lyrics-status" class="setting-hint" role="status">Paste the lyrics (one line per row) and press Sync, or let the AI write them down.</p>
+<div class="control-row"><label for="set-lyric-style">Style</label><select id="set-lyric-style">
+<option selected="" value="karaoke">Karaoke Glow</option>
+<option value="subtitle">Minimal Subtitle Box</option>
+<option value="kinetic">Kinetic Center Stage</option>
+<option value="cinematic">Cinematic Soft</option>
+<option value="cinematic-line">Cinematic Soft, full line</option>
+<option value="karaoke-fill">Karaoke Fill</option>
+<option value="pop">Pop-In Words</option>
+<option value="typewriter">⌨Typewriter</option>
+<option value="stack">Scrolling Stack</option>
+<option value="neon">Neon Sign</option>
+<option value="off">Hidden</option>
+</select></div>
+<div class="control-row"><label for="set-lyric-size">Size</label><input data-cfg="lyricSize" data-unit="%" id="set-lyric-size" max="160" min="60" step="5" type="range" value="100"/></div>
+<div class="control-row"><label for="set-lyric-pos">Position</label><select id="set-lyric-pos">
+<option selected="" value="auto">Auto</option>
+<option value="upper">Upper Third</option>
+<option value="center">Center</option>
+<option value="lower">Lower Third</option>
+<option value="bottom">Bottom Third</option>
+</select></div>
+<div class="button-group"><button type="button" id="btn-lyric-editor">Timing editor</button><button type="button" id="btn-clear-lyrics">Clear</button></div><details class="more"><summary>More lyric options<svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="more-body">
+<div class="control-row"><label for="set-lyric-font">Font</label><select id="set-lyric-font">
+<option selected="" value="match">Same as title font</option>
+<option value="Cormorant Garamond">Cormorant Italic</option>
+<option value="Playfair Display">Playfair Italic</option>
+<option value="Caveat">Caveat</option>
+<option value="Montserrat">Montserrat</option>
+<option value="Inter">Inter</option>
+</select></div>
+<div class="control-row"><label for="set-lyric-case">Letters</label><select id="set-lyric-case">
+<option selected="" value="normal">As written</option>
+<option value="lower">all lowercase</option>
+</select></div>
+<div class="control-row"><label for="set-lyric-offset">Show earlier / later</label><input data-cfg="lyricOffset" data-signed="true" data-unit="s" id="set-lyric-offset" max="2" min="-2" step="0.05" type="range" value="0"/></div>
+<div class="control-row"><label for="set-lyric-ai-model">AI model</label><select id="set-lyric-ai-model">
+<option selected="" value="small">Accurate: Whisper Small (~240 MB)</option>
+<option value="turbo">Best: Whisper Large-v3 Turbo (~550–720 MB, laptop or PC)</option>
+<option value="base">Light: Whisper Base (~75 MB, older phones)</option>
+</select></div>
+<div class="control-row"><label for="set-lyric-ai-lang">Song language</label><select id="set-lyric-ai-lang">
+<option selected="" value="auto">Detect automatically</option>
+<option value="english">English</option>
+<option value="hindi">Hindi</option>
+<option value="punjabi">Punjabi</option>
+<option value="urdu">Urdu</option>
+<option value="spanish">Spanish</option>
+<option value="portuguese">Portuguese</option>
+<option value="french">French</option>
+<option value="german">German</option>
+<option value="italian">Italian</option>
+<option value="korean">Korean</option>
+<option value="japanese">Japanese</option>
+<option value="indonesian">Indonesian</option>
+<option value="turkish">Turkish</option>
+<option value="russian">Russian</option>
+<option value="arabic">Arabic</option>
+</select></div>
+<div class="button-group"><button type="button" id="btn-stamp-lyric">Stamp current time</button><button type="button" id="btn-download-lrc">Download .LRC</button><button type="button" id="btn-download-srt">Download .SRT</button></div></div></details>
+</section>
+
+</div>
+<div class="settings-pane" id="tab-layers" role="tabpanel" aria-labelledby="tabbtn-layers">
+<section class="settings-group"><h3>Background and logo</h3>
+<div class="upload-btn-group"><button type="button" class="upload-btn" id="btn-upload-bg"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-image"/></svg><span id="bg-label">Background image or video</span></button><button type="button" class="upload-btn" id="btn-upload-logo"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-logo"/></svg><span id="logo-label">Logo or cover art</span></button></div>
+<div id="clear-branding-row" class="hidden"><button type="button" id="btn-clear-branding" class="wide-btn">Remove background and logo</button></div>
+<div class="control-row"><label for="set-bg-opacity">Background brightness</label><input data-unit="%" id="set-bg-opacity" max="100" min="20" step="5" type="range" value="80"/></div>
+<div class="control-row"><label for="set-bg-fit">Fit</label><select id="set-bg-fit">
+<option selected="" value="auto">Auto</option>
+<option value="cover">Fill frame</option>
+<option value="fit">Fit whole image</option>
+</select></div>
+<details class="more"><summary>More background options<svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="more-body">
+<div class="control-row"><label for="set-bg-speed">Video speed</label><input data-unit="×" id="set-bg-speed" max="2.0" min="0.5" step="0.1" type="range" value="1.0"/></div>
+<div class="control-row toggle-row"><label for="set-auto-color-art">Match the accent color to my picture</label><label class="toggle-switch"><input checked="" id="set-auto-color-art" type="checkbox"/><span class="toggle-slider"></span></label></div>
+</div></details>
+</section>
+<section class="settings-group"><h3>Layers</h3>
+<div class="layer-add-row"><button type="button" data-add-layer="text"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-text"/></svg>Text</button><button type="button" data-add-layer="image"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-image"/></svg>Image</button><button type="button" data-add-layer="shape"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-logo"/></svg>Shape</button><button type="button" data-add-layer="viz"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-viz"/></svg>Visualizer</button></div>
+<ul id="layer-list" class="layer-list" aria-label="Layers, top first"></ul>
+<p id="layer-empty" class="empty-state">Add text, pictures, shapes or a second visualizer. Drag them on the preview, make them pulse to the beat, or show them for only part of the song.</p>
+</section>
+<section class="settings-group hidden" id="layer-props"><h3 id="layer-props-title">Layer</h3><div id="layer-props-body"></div></section>
+<input type="file" id="layer-img-input" accept="image/*" class="visually-hidden" tabindex="-1" aria-label="Choose an image for the layer">
+</div>
+<div class="settings-pane" id="tab-effects" role="tabpanel" aria-labelledby="tabbtn-effects">
+<section class="settings-group"><h3>Mood</h3>
+<div class="control-row"><label for="set-color-grade">Color grade</label><select id="set-color-grade">
+<option selected="" value="off">Off</option>
+<option value="sad-blue">Sad Blue</option>
+<option value="noir">Noir</option>
+<option value="warm-fade">Warm Fade</option>
+</select></div>
+<div class="control-row"><label for="set-atmosphere">Weather and air</label><select id="set-atmosphere">
+<option selected="" value="off">Off</option>
+<option value="rain">Rain &amp; Glass Droplets</option>
+<option value="storm">Night Storm</option>
+<option value="dust">Warm Lo-Fi Dust</option>
+<option value="embers">Rising Embers</option>
+<option value="haze">Club Haze &amp; Glow</option>
+<option value="snow">Snowfall / Starlight</option>
+</select></div>
+<div class="control-row toggle-row"><label for="set-hue-cycle">Colors change over time</label><label class="toggle-switch"><input id="set-hue-cycle" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row" id="row-hue-speed"><label for="set-hue-speed">Color change speed</label><input data-unit="°/s" id="set-hue-speed" max="60" min="3" step="1" type="range" value="15"/></div>
+</section>
+<section class="settings-group"><h3>Film and light</h3>
+<div class="control-row"><label for="set-fx-rays">Light rays</label><input data-cfg="fxRays" data-unit="%" id="set-fx-rays" max="100" min="0" step="5" type="range" value="0"/></div>
+<div class="control-row"><label for="set-fx-trails">Motion trails</label><input data-cfg="fxTrails" data-unit="%" id="set-fx-trails" max="100" min="0" step="5" type="range" value="0"/></div>
+<div class="control-row"><label for="set-fx-lens">Beat lens</label><input data-cfg="fxLens" data-unit="%" id="set-fx-lens" max="100" min="0" step="5" type="range" value="0"/></div>
+<div class="control-row"><label for="set-fx-grain">Film grain</label><input data-cfg="fxGrain" data-unit="%" id="set-fx-grain" max="100" min="0" step="5" type="range" value="0"/></div>
+<div class="control-row toggle-row"><label for="set-fx-vignette">Dark edges</label><label class="toggle-switch"><input checked="" id="set-fx-vignette" type="checkbox"/><span class="toggle-slider"></span></label></div>
+</section>
+<section class="settings-group"><h3>Camera</h3>
+<div class="control-row"><label for="set-shake-mode">Camera shake</label><select id="set-shake-mode">
+<option value="off">Off</option>
+<option value="gentle">Gentle</option>
+<option selected="" value="punchy">Punchy</option>
+<option value="extreme">Extreme</option>
+</select></div>
+<div class="control-row" id="row-pred-intensity"><label for="set-pred-intensity">Strength</label><input data-unit="×" id="set-pred-intensity" max="2" min="0" step="0.1" type="range" value="1.1"/></div>
+<div class="control-row toggle-row"><label for="set-pred-enabled">Time shake and flashes to the drops</label><label class="toggle-switch"><input checked="" id="set-pred-enabled" type="checkbox"/><span class="toggle-slider"></span></label></div>
+</section>
+<details class="more" id="fx-retro"><summary>Glitch and retro<svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="more-body">
+<div class="control-row"><label for="set-fx-chromatic">Color split</label><input data-unit="%" id="set-fx-chromatic" max="100" min="0" step="5" type="range" value="25"/></div>
+<div class="control-row"><label for="set-fx-glitch">Glitch on drops</label><input data-unit="%" id="set-fx-glitch" max="100" min="0" step="5" type="range" value="0"/></div>
+<div class="control-row"><label for="set-fx-vhs">VHS tape</label><input data-unit="%" id="set-fx-vhs" max="100" min="0" step="5" type="range" value="0"/></div>
+<div class="control-row"><label for="set-fx-zoomblur">Zoom blur on kicks</label><input data-unit="%" id="set-fx-zoomblur" max="100" min="0" step="5" type="range" value="30"/></div>
+<div class="control-row toggle-row"><label for="set-fx-scanlines">Old TV lines</label><label class="toggle-switch"><input id="set-fx-scanlines" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row toggle-row"><label for="set-mirror">Floor reflection</label><label class="toggle-switch"><input id="set-mirror" type="checkbox"/><span class="toggle-slider"></span></label></div>
+</div></details>
+<details class="more"><summary>On the video<svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="more-body">
+<div class="control-row toggle-row"><label for="set-fx-progress">Progress bar at the bottom</label><label class="toggle-switch"><input checked="" id="set-fx-progress" type="checkbox"/><span class="toggle-slider"></span></label></div>
+</div></details>
+
+</div>
+<div class="settings-pane" id="tab-audio" role="tabpanel" aria-labelledby="tabbtn-audio">
+<section class="settings-group"><h3>Speed and space</h3>
+<button type="button" id="btn-slowed-reverb" class="wide-btn">1-Click Slowed + Reverb</button><div class="control-row"><label for="set-playback-speed">Speed</label><select id="set-playback-speed">
+<option value="0.75">0.75× (Ultra Slowed)</option>
+<option value="0.85">0.85× (Slowed)</option>
+<option selected="" value="1">1.0× (Original)</option>
+<option value="1.15">1.15× (Sped Up)</option>
+<option value="1.25">1.25× (Nightcore)</option>
+</select></div>
+<div class="control-row"><label for="set-fx-reverb">Reverb</label><input data-unit="%" id="set-fx-reverb" max="100" min="0" step="2" type="range" value="0"/></div>
+</section>
+<section class="settings-group"><h3>Equalizer</h3>
+<div aria-label="Quick EQ Presets" class="eq-preset-row" id="eq-presets" role="group">
+<button class="eq-preset-btn" data-eq="0,0,0" type="button">Flat</button>
+<button class="eq-preset-btn" data-eq="8,1,3" type="button">Phonk Bass</button>
+<button class="eq-preset-btn" data-eq="10,-1,4" type="button">Hardtekk</button>
+<button class="eq-preset-btn" data-eq="13,-2,2" type="button">Sub Destroyer</button>
+<button class="eq-preset-btn" data-eq="2,4,3" type="button">Vocal</button>
+</div><div class="control-row"><label for="set-eq-bass">Bass</label><input data-signed="true" data-unit=" dB" id="set-eq-bass" max="15" min="-12" step="1" type="range" value="6"/></div>
+<div class="control-row"><label for="set-eq-mid">Mids</label><input data-signed="true" data-unit=" dB" id="set-eq-mid" max="12" min="-12" step="1" type="range" value="0"/></div>
+<div class="control-row"><label for="set-eq-treble">Treble</label><input data-signed="true" data-unit=" dB" id="set-eq-treble" max="12" min="-12" step="1" type="range" value="2"/></div>
+</section>
+<details class="more"><summary>More sound options<svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="more-body">
+<div class="control-row"><label for="set-fx-saturation">Warm bass drive</label><input data-unit="%" id="set-fx-saturation" max="100" min="0" step="5" type="range" value="0"/></div>
+<div class="control-row"><label for="set-audio-fadein">Fade in (export)</label><input data-unit="s" id="set-audio-fadein" max="5" min="0" step="0.5" type="range" value="0"/></div>
+<div class="control-row"><label for="set-audio-fadeout">Fade out (export)</label><input data-unit="s" id="set-audio-fadeout" max="5" min="0" step="0.5" type="range" value="0"/></div>
+</div></details>
+
+</div>
+
+        </div>
+    </aside>
+
+    <footer id="ui-layer" class="st-dock" aria-label="Playback and timeline">
+        <div class="st-transport">
+            <button type="button" id="btn-upload" class="st-song" title="Choose a song"><span class="st-song-ic"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-music"/></svg></span><span class="st-song-txt"><strong id="status-text">Add a song</strong><small id="bpm-badge" class="hidden"></small></span></button>
+            <button type="button" id="btn-play" class="play-hero-btn" aria-label="Play" title="Play / pause (Space)"><span id="play-icon"><svg class="ic" width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span></button>
+            <span class="time-display"><span id="time-current">0:00</span><span class="time-sep"> / </span><span id="time-total">0:00</span></span>
+            <div class="st-tools">
+                <button type="button" id="btn-stop" class="icon-only-btn wide-only" aria-label="Stop" title="Stop (S)"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-stop"/></svg></button>
+                <button type="button" id="btn-loop" class="icon-only-btn wide-only" aria-label="Loop the song" aria-pressed="false" title="Loop (L)"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-loop"/></svg></button>
+                <button type="button" id="btn-speed" class="speed-pill-btn wide-only" aria-label="Playback speed" title="Speed">1.0×</button>
+                <div class="volume-control wide-only"><button type="button" id="btn-mute" class="mute-icon-btn" aria-label="Mute" aria-pressed="false" title="Mute"><svg aria-hidden="true" fill="none" height="15" id="icon-vol-on" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg><svg aria-hidden="true" class="hidden" fill="none" height="15" id="icon-vol-off" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" x2="17" y1="9" y2="15"></line><line x1="17" x2="23" y1="9" y2="15"></line></svg></button><input aria-label="Volume" id="vol-slider" max="1" min="0" step="0.05" type="range" value="0.8"/></div>
+                <button type="button" id="btn-timeline" class="st-tl-btn" aria-expanded="false" aria-controls="tl-lanes" title="Timeline and keyframes (G)"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-timeline"/></svg><span>Timeline</span></button>
             </div>
         </div>
-    </div>
-
-    <!-- ZEN MODE EXIT PILL -->
-    <button type="button" id="btn-exit-zen" class="zen-exit-pill hidden" aria-label="Show controls" title="Exit Zen Mode (H)">
-        <span>👁 Show Controls</span>
-    </button>
-
-    <!-- DRAG & DROP OVERLAY -->
-    <div id="drop-overlay" aria-hidden="true">
-        <div class="drop-box">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Drop Audio, MP4 Video BG, Image or Preset</span>
-            <small>MP3, WAV, FLAC, MP4/WebM Video Loop, PNG/JPG &amp; .wfpreset / .json</small>
+        <div class="tl" id="tl">
+            <div class="tl-wave" id="tl-wave"><canvas id="tl-canvas" aria-hidden="true"></canvas><div class="seek-tooltip" id="seek-tooltip" aria-hidden="true">0:00</div>
+                <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" aria-label="Song position">
+                <button type="button" class="tl-range tl-range-a" id="tl-in" aria-label="Start of the export" title="Export starts here (drag)"></button><button type="button" class="tl-range tl-range-b" id="tl-out" aria-label="End of the export" title="Export ends here (drag)"></button></div>
+            <div class="tl-more" id="tl-lanes" hidden></div>
         </div>
-    </div>
+        <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+    </footer>
 
-    <!-- TOAST NOTIFICATIONS -->
+    <div id="analysis-overlay" class="analysis-overlay hidden" role="status" aria-live="polite"><div class="analysis-card"><div class="analysis-spinner" aria-hidden="true"></div><div class="analysis-text"><strong id="analysis-title">Listening to your song</strong><span id="analysis-sub">Finding the beat, the drops and the mood</span></div><div class="analysis-bar"><div class="analysis-fill" id="analysis-fill"></div></div></div></div>
+    <button type="button" id="btn-exit-zen" class="zen-exit-pill hidden" title="Show the controls (H)"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-eye"/></svg><span>Show controls</span></button>
+    <div id="drop-overlay" aria-hidden="true"><div class="drop-box"><svg class="ic" width="40" height="40" aria-hidden="true"><use href="#i-plus"/></svg><span>Drop it here</span><small>A song, a background picture or video, or a preset file</small></div></div>
     <div id="toast-container" role="status" aria-live="polite"></div>
 
-    <!-- COMPACT QUICK-START ONBOARDING CARD (Auto-hides on play or dismiss) -->
-    <div id="studio-onboarding" class="studio-onboarding interactive" role="region" aria-label="Quick start guide">
-        <button type="button" class="onboard-dismiss" id="onboard-close-btn" aria-label="Dismiss welcome card">✕</button>
-        <div class="onboard-icon-ring" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
-        </div>
-        <h2>WaveForge Music Visualizer</h2>
-        <p>Auto-detects your track's vibe (Sad Lo-Fi, Piano, Chill, EDM, Hip-Hop, Phonk) — or pick your music style below:</p>
-        <div class="style-picker-grid" role="group" aria-label="Choose your music style">
-            <button type="button" class="style-pill" data-style="sad-lofi">Sad Lo-Fi</button>
-            <button type="button" class="style-pill" data-style="lofi">Vinyl Lo-Fi</button>
-            <button type="button" class="style-pill" data-style="ambient">Aurora / Indie</button>
-            <button type="button" class="style-pill" data-style="hiphop">Hip-Hop / Pop</button>
-            <button type="button" class="style-pill" data-style="party">Party / Club</button>
-            <button type="button" class="style-pill" data-style="edm">3D Techno / EDM</button>
-            <button type="button" class="style-pill" data-style="phonk">Phonk / Funk</button>
-        </div>
-        <div class="onboard-actions onboard-actions-single">
-            <button type="button" id="onboard-templates-btn" class="btn-studio-primary onboard-btn">
-                <span>Browse Genre Presets</span>
-            </button>
-        </div>
-        <div class="onboard-actions" style="margin-top:8px;">
-            <button type="button" id="onboard-upload-btn" class="onboard-btn-secondary">
-                <span>Upload Audio</span>
-            </button>
-            <button type="button" id="onboard-demo-btn" class="onboard-btn-secondary">
-                <span>Play Demo</span>
-            </button>
-        </div>
-    </div>
+<div id="projects-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="projects-modal-title">
+<div class="modal "><div class="sheet-handle" aria-hidden="true"></div>
+<div class="modal-header"><h2 id="projects-modal-title">Project</h2><button type="button" id="btn-close-projects" class="close-icon-btn" aria-label="Close"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<section class="settings-group"><p class="setting-hint">Saved in this browser on this device. Nothing is uploaded. A project keeps the look, layers, keyframes, lyrics, pictures and, if you like, the song.</p>
+<div class="control-row"><label for="proj-name">Name</label><input class="text-input" id="proj-name" maxlength="60" placeholder="Project name, e.g. Heat Waves slowed" type="text"/></div>
+<div class="control-row toggle-row"><label for="proj-with-song">Include the song file</label><label class="toggle-switch"><input checked="" id="proj-with-song" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="button-group"><button type="button" id="btn-proj-save" class="btn-studio-primary">Save project</button><button type="button" id="btn-proj-new">Save as new</button></div>
+<p id="proj-status" class="setting-hint" aria-live="polite"></p><ul id="proj-list" class="proj-list" aria-label="Saved projects"></ul></section>
+<section class="settings-group"><h3>Preset file</h3><div class="button-group"><button type="button" id="btn-export-preset">Save as file</button><button type="button" id="btn-import-preset">Open a file</button><button type="button" id="btn-reset-settings" class="danger">Reset everything</button></div></section>
+<section class="settings-group"><h3>Studio</h3><div class="control-row toggle-row"><label for="set-lite-preview">Lighter preview <span class="lite-state" id="lite-preview-state"></span></label><label class="toggle-switch"><input type="checkbox" id="set-lite-preview"><span class="toggle-slider"></span></label></div><p class="row-hint">Smoother on phones and older laptops. Exports are always full quality.</p>
+<div class="control-row toggle-row"><label for="set-watermark">Add a “Made with WaveForge” badge to my videos</label><label class="toggle-switch"><input id="set-watermark" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<p class="setting-hint">Preview speed: <span id="fps-display">60 FPS</span></p></section></div></div>
+<div id="ai-report-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ai-report-title">
+<div class="modal ai-report"><div class="sheet-handle" aria-hidden="true"></div>
+<div class="modal-header"><h2 id="ai-report-title">Your song</h2><button type="button" id="btn-close-ai-report" class="close-icon-btn" aria-label="Close"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div id="ai-report-body" class="ai-report-body"></div></div></div>
+<div id="share-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+<div class="modal "><div class="sheet-handle" aria-hidden="true"></div>
+<div class="modal-header"><h2 id="share-modal-title">Share this look</h2><button type="button" id="btn-close-share" class="close-icon-btn" aria-label="Close"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 
-    <!-- TRENDING TEMPLATES GALLERY MODAL / BOTTOM SHEET -->
-    <div id="ai-report-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ai-report-title">
-        <div class="modal interactive ai-report" style="max-width: 820px;">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="modal-header">
-                <div>
-                    <span class="modal-eyebrow">AI SONG REPORT · ANALYZED ON YOUR DEVICE</span>
-                    <h2 id="ai-report-title">Your Song</h2>
-                </div>
-                <button type="button" id="btn-close-ai-report" class="close-icon-btn" aria-label="Close AI song report">✕</button>
-            </div>
-            <div id="ai-report-body" class="ai-report-body"></div>
-        </div>
-    </div>
 
-    <div id="templates-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="templates-title">
-        <div class="modal interactive" style="max-width: 780px;">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="modal-header">
-                <div>
-                    <span class="modal-eyebrow">16 EMOTION & GENRE VISUALIZER PRESETS</span>
-                    <h2 id="templates-title">Music Genre Presets</h2>
-                </div>
-                <button type="button" id="btn-close-templates" class="close-icon-btn" aria-label="Close templates">✕</button>
-            </div>
-            <p class="modal-lead">
-                Choose a preset tailored to your music style — automatically sets the matching visualizer, color palette, typography, aspect ratio, and EQ.
+
+<p class="share-lead">The link opens the studio with this exact look: visualizer, colors, text, layers and keyframes. Your song, pictures and lyrics stay on your device.</p>
+<div class="share-url-preview">
+<input aria-label="Shareable preset URL" id="share-url-input" readonly="" type="text"/>
+</div>
+<div class="share-buttons" id="share-buttons">
+<button class="share-btn share-native hidden" id="btn-native-share" type="button">
+<span>Share via Device</span>
+</button>
+<a class="share-btn share-x" data-share-network="x" href="#" rel="noopener" target="_blank">
+<span>Post on X</span>
+</a>
+<a class="share-btn share-reddit" data-share-network="reddit" href="#" rel="noopener" target="_blank">
+<span>Share on Reddit</span>
+</a>
+<a class="share-btn share-facebook" data-share-network="facebook" href="#" rel="noopener" target="_blank">
+<span>Share on Facebook</span>
+</a>
+<button class="share-btn share-copy" id="btn-copy-link" type="button">
+<span>Copy Preset Link</span>
+</button>
+</div>
+</div></div>
+<div id="shortcuts-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+<div class="modal "><div class="sheet-handle" aria-hidden="true"></div>
+<div class="modal-header"><h2 id="shortcuts-modal-title">Keyboard shortcuts</h2><button type="button" id="btn-close-shortcuts" class="close-icon-btn" aria-label="Close"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="shortcut-list"><div class="shortcut-row"><span>Play / pause</span><kbd>Space</kbd></div><div class="shortcut-row"><span>Undo / redo</span><kbd>Ctrl Z / Ctrl Shift Z</kbd></div><div class="shortcut-row"><span>Add a keyframe for the last setting</span><kbd>K</kbd></div><div class="shortcut-row"><span>Previous / next keyframe</span><kbd>, / .</kbd></div><div class="shortcut-row"><span>Presets</span><kbd>T</kbd></div><div class="shortcut-row"><span>Visualizers</span><kbd>M</kbd></div><div class="shortcut-row"><span>Surprise me</span><kbd>R</kbd></div><div class="shortcut-row"><span>Open or close the timeline</span><kbd>G</kbd></div><div class="shortcut-row"><span>Hide or show the panel</span><kbd>E</kbd></div><div class="shortcut-row"><span>Hide everything</span><kbd>H</kbd></div><div class="shortcut-row"><span>Full screen</span><kbd>F</kbd></div><div class="shortcut-row"><span>Loop</span><kbd>L</kbd></div><div class="shortcut-row"><span>Stop</span><kbd>S</kbd></div><div class="shortcut-row"><span>Thumbnail maker</span><kbd>B</kbd></div><div class="shortcut-row"><span>Screenshot</span><kbd>C</kbd></div><div class="shortcut-row"><span>Seek 5 seconds</span><kbd>← →</kbd></div><div class="shortcut-row"><span>Volume</span><kbd>↑ ↓</kbd></div><div class="shortcut-row"><span>This list</span><kbd>?</kbd></div><div class="shortcut-row"><span>Close</span><kbd>Esc</kbd></div></div></div></div>
+<div id="whatsnew-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="whatsnew-modal-title">
+<div class="modal "><div class="sheet-handle" aria-hidden="true"></div>
+<div class="modal-header"><h2 id="whatsnew-modal-title">What's new in 12.12</h2><button type="button" id="btn-close-whatsnew" class="close-icon-btn" aria-label="Close"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="wn-list">
+<div class="wn-item"><div><strong>Keyframes</strong><p>Press the diamond next to almost any setting and it changes over the song: zooms, fades, color shifts, layers that fly in. The video comes out exactly like the preview.</p></div><button type="button" data-wn-timeline="1">Open the timeline</button></div>
+<div class="wn-item"><div><strong>98 presets, sorted by mood</strong><p>Search for sad, dreamy, aggressive… and try each one live on your own song before you keep it.</p></div><button type="button" data-wn-tab="tab-presets">Browse</button></div>
+<div class="wn-item"><div><strong>A cleaner studio</strong><p>A bigger preview, the waveform of your song under it, six clear tabs, and a search box for every setting. Phones get the same studio, with the preview always in view.</p></div><button type="button" data-wn-tab="tab-visualizer">Look around</button></div>
+<div class="wn-item"><div><strong>Undo and redo</strong><p>Ctrl Z takes back any change to the look, also the ones the AI made.</p></div></div>
+<div class="wn-item"><div><strong>40 fixes</strong><p>Exports react exactly like the preview, slowed songs drop in pitch while you listen, Tap Sync keeps your lines in order, and your finished video is kept until you download it.</p></div></div>
+</div></div></div>
+<div id="thumb-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="thumb-modal-title">
+<div class="modal thumb-modal"><div class="sheet-handle" aria-hidden="true"></div>
+<div class="modal-header"><h2 id="thumb-modal-title">Thumbnail maker</h2><button type="button" id="btn-close-thumb" class="close-icon-btn" aria-label="Close"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+
+
+
+<div class="thumb-stage" id="thumb-stage">
+<canvas aria-label="Thumbnail preview" height="720" id="thumb-canvas" width="1280"></canvas>
+<div class="thumb-busy hidden" id="thumb-busy">Rendering frame…</div>
+</div>
+<p class="setting-hint">Uses the frame at the current playback position. Pause on a moment you like, then press <b>Capture this moment</b>.</p>
+<div class="thumb-grid">
+<div class="control-row">
+<label for="thumb-text">Big text</label>
+<input class="text-input" id="thumb-text" maxlength="48" placeholder="Song title" type="text"/>
+</div>
+<div class="control-row">
+<label for="thumb-sub">Small text</label>
+<input class="text-input" id="thumb-sub" maxlength="48" placeholder="slowed + reverb" type="text"/>
+</div>
+<div class="control-row">
+<label for="thumb-style">Style</label>
+<select id="thumb-style">
+<option value="bold">Bold (big title, high contrast)</option>
+<option value="cinematic">Cinematic (letterbox, elegant)</option>
+<option value="neon">Neon glow (centered)</option>
+<option value="clean">Clean (no text)</option>
+</select>
+</div>
+<div class="control-row">
+<label for="thumb-size">Size</label>
+<select id="thumb-size">
+<option value="1280x720">YouTube video · 1280×720</option>
+<option value="1080x1920">Shorts / Reels / TikTok cover · 1080×1920</option>
+<option value="1080x1080">Square · 1080×1080</option>
+</select>
+</div>
+<div class="control-row toggle-row">
+<label for="thumb-pop">Punchy colors (brighter, more contrast)</label>
+<label class="toggle-switch"><input checked="" id="thumb-pop" type="checkbox"/><span class="toggle-slider"></span></label>
+</div>
+<div class="control-row toggle-row">
+<label for="thumb-hide-overlays">Hide the video's own title &amp; lyrics</label>
+<label class="toggle-switch"><input checked="" id="thumb-hide-overlays" type="checkbox"/><span class="toggle-slider"></span></label>
+</div>
+</div>
+<div class="button-group thumb-actions">
+<button class="wiz-step-btn" id="btn-thumb-capture" type="button">Capture this moment</button>
+<button class="btn-studio-primary" id="btn-thumb-download" type="button"><span>Download JPG</span></button>
+</div>
+</div></div>
+<div id="export-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+<div class="modal "><div class="sheet-handle" aria-hidden="true"></div>
+<div class="modal-header"><h2 id="export-modal-title">Export video</h2><button type="button" id="btn-close-export" class="close-icon-btn" aria-label="Close"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+
+<div class="settings-group">
+<h3>Quality</h3>
+<div class="export-options" id="quality-options">
+<label class="export-option">
+<input name="export-quality" type="radio" value="720"/>
+<div class="export-option-info">
+<div class="export-option-title">720p HD</div>
+<div class="export-option-desc">Fastest mobile encode</div>
+</div>
+</label>
+<label class="export-option selected">
+<input checked="" name="export-quality" type="radio" value="1080"/>
+<div class="export-option-info">
+<div class="export-option-title">1080p Full HD <span class="rec-tag">Best</span></div>
+<div class="export-option-desc">Crisp TikTok &amp; YouTube</div>
+</div>
+</label>
+<label class="export-option">
+<input name="export-quality" type="radio" value="1440"/>
+<div class="export-option-info">
+<div class="export-option-title">1440p 2K QHD</div>
+<div class="export-option-desc">Studio master quality</div>
+</div>
+</label>
+<label class="export-option">
+<input name="export-quality" type="radio" value="2160"/>
+<div class="export-option-info">
+<div class="export-option-title">4K Ultra HD</div>
+<div class="export-option-desc">Maximum cinema detail</div>
+</div>
+</label>
+</div>
+</div>
+<div class="settings-group">
+<h3>Clip</h3>
+<div class="control-row">
+<label for="export-aspect">Frame</label>
+<select id="export-aspect">
+<option selected="" value="9:16">9:16 Vertical (TikTok / Reels / Shorts)</option>
+<option value="16:9">16:9 Widescreen (YouTube)</option>
+<option value="1:1">1:1 Square (Spotify / Instagram)</option>
+<option value="4:5">4:5 Portrait (Instagram Feed)</option>
+</select>
+</div>
+<div class="spotify-canvas-bar">
+<button class="btn-spotify-canvas" id="btn-spotify-canvas-preset" type="button">Spotify Canvas (8 s, silent, vertical)</button>
+<button class="btn-canvas-mute" id="btn-canvas-mute-test" title="Test how your loop looks muted like on Spotify" type="button">Test muted</button>
+</div>
+<div class="control-row">
+<label for="export-duration">Length</label>
+<select id="export-duration">
+<option value="5">5 seconds (Spotify Canvas Loop)</option>
+<option value="8">8 seconds (Spotify Canvas Max)</option>
+<option value="15">15 seconds (TikTok / Reels Drop)</option>
+<option selected="" value="30">30 seconds (Viral Edit Length)</option>
+<option value="60">1 minute</option>
+<option value="120">2 minutes</option>
+<option value="180">3 minutes</option>
+<option value="full">Full Track</option>
+</select>
+</div>
+<div class="control-row">
+<label for="export-start-time">Start at (s)</label>
+<div class="export-start-row">
+<input class="text-input" id="export-start-time" min="0" step="0.5" style="min-width:86px;width:90px;" type="number" value="0"/>
+<button class="wiz-step-btn" id="btn-export-drop1" title="Start right before your predicted Drop #1" type="button">First drop</button>
+<button class="wiz-step-btn autoshort-btn" id="btn-export-autoshort" title="Find the most energetic hook of your song and set up a vertical Short" type="button">Best moment</button>
+</div>
+</div>
+
+<div class="control-row toggle-row">
+<label for="export-loop">Seamless loop: the end flows into the start</label>
+<label class="toggle-switch">
+<input id="export-loop" type="checkbox"/>
+<span class="toggle-slider"></span>
+</label>
+</div>
+<p aria-live="polite" class="setting-hint autoshort-note hidden" id="autoshort-note"></p>
+
+
+
+<details class="more"><summary>More export options<svg aria-hidden="true" class="ic" height="14" width="14"><use href="#i-chev"></use></svg></summary><div class="more-body">
+<div class="control-row toggle-row">
+<label for="export-outro">Add an 8 s ending with a voice call-to-action</label>
+<label class="toggle-switch">
+<input id="export-outro" type="checkbox"/>
+<span class="toggle-slider"></span>
+</label>
+</div><div class="control-row toggle-row">
+<label for="export-silent">No sound (Spotify Canvas)</label>
+<label class="toggle-switch">
+<input id="export-silent" type="checkbox"/>
+<span class="toggle-slider"></span>
+</label>
+</div><div class="control-row">
+<label for="export-fps">Frame rate</label>
+<select id="export-fps">
+<option value="30">30 FPS (Fastest on Mobile)</option>
+<option selected="" value="60">60 FPS (Ultra Smooth)</option>
+</select>
+</div><div class="control-row">
+<label for="export-mode">Visualizer</label>
+<select id="export-mode"></select>
+</div></div></details>
+</div>
+<!-- RENDER PROGRESS BAR -->
+<div class="progress-container" id="export-progress">
+<div class="progress-bar">
+<div class="progress-fill" id="progress-fill"></div>
+</div>
+<div class="progress-text">
+<span id="progress-status">Preparing...</span>
+<span id="progress-percent">0%</span>
+</div>
+</div>
+<!-- INSTANT WATERMARK-FREE DOWNLOAD READY CARD -->
+<div class="export-unlock-gate hidden" id="export-unlock-gate">
+<div class="unlock-gate-title" id="unlock-gate-summary">Your video is rendered and ready!</div>
+<p class="unlock-gate-sub">100% free, zero watermarks, rendered locally in your browser. Click below to save your video immediately.</p>
+<p class="setting-hint format-note hidden" id="export-format-note" role="status"></p>
+<div class="unlock-gate-actions">
+<button class="btn-unlock-timer" id="btn-download-ready" type="button">
+<span>Download Video Now</span>
+</button>
+<button class="btn-ready-thumb" id="btn-ready-thumbnail" type="button">
+<span>Make a Matching Thumbnail</span>
+</button>
+</div>
+</div>
+<div class="button-group" style="margin-top: 14px;">
+<button class="btn-studio-primary" id="btn-start-export" style="padding:12px 20px;font-size:0.9rem;" type="button">
+<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="16"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+<span>Render Video</span>
+</button>
+<button class="danger" id="btn-cancel-export" style="display: none;" type="button">
+<span>Cancel Render</span>
+</button>
+</div>
+<p class="engine-note" id="export-engine-note">
+                Checking hardware encoder support…
             </p>
-            <div class="mode-filter-row" id="tpl-filter-row" role="group" aria-label="Filter presets by music genre">
-                <button type="button" class="mode-filter-pill tpl-filter-pill active" data-genre="all">All Genres (16)</button>
-                <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="lofi">Lo-Fi &amp; Indie</button>
-                <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="hiphop">Hip-Hop &amp; Pop</button>
-                <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="edm">EDM &amp; Bass</button>
-                <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="synthwave">Synthwave</button>
-                <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="phonk">Phonk &amp; Funk</button>
-                <button type="button" class="mode-filter-pill tpl-filter-pill" data-genre="podcast">Podcast</button>
-            </div>
-            <div class="templates-grid" id="templates-grid"></div>
-        </div>
-    </div>
-
-    <!-- MODE SELECTOR MODAL / MOBILE BOTTOM SHEET -->
-    <div id="mode-selector-modal" role="dialog" aria-modal="true" aria-labelledby="mode-selector-title">
-        <div class="mode-selector-panel">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="mode-selector-header">
-                <div>
-                    <span class="modal-eyebrow">15 EMOTION &amp; PRO VISUAL ENGINES</span>
-                    <h2 id="mode-selector-title">Visualization Mode</h2>
-                </div>
-                <button type="button" id="btn-close-mode-selector" class="close-icon-btn" aria-label="Close mode selector">✕</button>
-            </div>
-            <div class="mode-filter-row" id="mode-filter-row" role="group" aria-label="Filter visualization modes">
-                <button type="button" class="mode-filter-pill active" data-cat="all">All (15)</button>
-                <button type="button" class="mode-filter-pill" data-cat="lofi">🌧️ Lo-Fi &amp; Mood</button>
-                <button type="button" class="mode-filter-pill" data-cat="viral">✨ Featured &amp; Viral</button>
-                <button type="button" class="mode-filter-pill" data-cat="3d">🌀 3D &amp; Retro</button>
-                <button type="button" class="mode-filter-pill" data-cat="classic">📊 Studio &amp; Ambient</button>
-            </div>
-            <div class="mode-grid" id="mode-grid"></div>
-        </div>
-    </div>
-
-    <!-- STUDIO UI LAYER -->
-    <nav id="ui-layer" role="navigation" aria-label="Visualizer controls">
-
-        <!-- TOP CLUSTER: HEADER + 3-STEP TEMPLATE CREATOR BAR -->
-        <div class="top-cluster">
-            <header class="top-bar interactive">
-                <div class="brand-cluster">
-                    <a href="index.html" class="brand-link" aria-label="Back to WaveForge Studio home">
-                        <span class="brand-mark" aria-hidden="true"><img src="assets/img/logo-mark.png" width="28" height="28" alt=""></span>
-                        <h1 class="brand">WaveForge<span class="brand-sub"> Studio</span></h1>
-                    </a>
-
-                    <div id="status-display" class="status-pills">
-                        <span class="status-pill status-state-pill">
-                            <span class="status-dot" id="status-dot"></span>
-                            <span id="status-text">Ready</span>
-                        </span>
-                        <span class="status-pill mono-pill bpm-pill hidden" id="bpm-badge" role="button" tabindex="0" title="Predicted BPM & detected drops">⚡ -- BPM</span>
-                        <span class="status-pill section-chip hidden" id="ai-section-chip" aria-live="polite" title="Current song section (AI)"></span>
-                        <span class="status-pill mono-pill desktop-only-pill" id="fps-display">60 FPS</span>
-                        <button type="button" class="status-pill mode-indicator-btn" id="top-mode-pill" title="Switch visualization mode (M)">
-                            <span class="mode-name" id="mode-name">Hardtekk Phonk</span>
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="top-actions">
-                    <button type="button" id="btn-templates" class="btn-templates-pill" aria-label="Open templates" title="Creator Templates (T)">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                        <span class="tpl-btn-text">Templates</span>
-                    </button>
-                    <button type="button" id="btn-export" class="btn-studio-primary" aria-label="Export video" title="Export 4K MP4 / WebM Video">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span class="export-label">Export</span>
-                    </button>
-                    <button type="button" id="btn-settings" class="top-icon-btn" aria-label="Open studio settings" title="Studio Settings, Fonts &amp; EQ">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                        <span class="btn-text">Settings</span>
-                    </button>
-                    <button type="button" id="btn-thumbnail" class="top-icon-btn icon-only-btn" aria-label="Thumbnail maker" title="Thumbnail Maker: YouTube / Shorts cover from your visualizer (B)">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
-                    </button>
-                    <button type="button" id="btn-share" class="top-icon-btn icon-only-btn" aria-label="Share preset link" title="Share Custom Preset Link">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                    </button>
-                    <button type="button" id="btn-layout" class="top-icon-btn icon-only-btn editor-only-btn" aria-label="Switch between editor view and full-screen view" aria-pressed="true" title="Editor view / Full-screen view (E)">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-                    </button>
-                    <button type="button" id="btn-zen" class="top-icon-btn icon-only-btn desktop-only-btn" aria-label="Hide UI controls" title="Zen Mode — Hide UI (H)">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                    </button>
-                    <button type="button" id="btn-fullscreen" class="top-icon-btn icon-only-btn" aria-label="Toggle fullscreen" title="Fullscreen (F)">
-                        <svg id="icon-fs-enter" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-                        <svg id="icon-fs-exit" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
-                    </button>
-                </div>
-            </header>
-
-            <!-- 3-STEP GUIDED TEMPLATE CUSTOMIZATION BAR -->
-            <div id="template-wizard-bar" class="template-wizard-bar interactive">
-                <div class="wiz-info">
-                    <span class="wiz-tag">ACTIVE TEMPLATE:</span>
-                    <strong id="wizard-template-name">Hardtekk Purple Mage</strong>
-                </div>
-                <div class="wiz-steps">
-                    <button type="button" id="wiz-btn-music" class="wiz-step-btn">1. 🎵 Music</button>
-                    <button type="button" id="wiz-btn-bg" class="wiz-step-btn">2. 🖼️ Backdrop</button>
-                    <button type="button" id="wiz-btn-logo" class="wiz-step-btn">3. ⭕ Logo</button>
-                    <button type="button" id="wiz-btn-export" class="wiz-step-btn wiz-export-cta">4. 🎬 Export</button>
-                </div>
-                <button type="button" id="wiz-btn-close" class="wiz-close" aria-label="Hide template bar" title="Hide template bar">✕</button>
-            </div>
-        </div>
-
-        <!-- MOBILE-FIRST ERGONOMIC BOTTOM TRANSPORT DOCK -->
-        <div class="dock-wrapper">
-            <div class="control-bar interactive" role="group" aria-label="Playback and visual controls">
-                <!-- Row 1: Touch-Swipeable 9-Mode Pill Ribbon -->
-                <div class="quick-mode-strip" id="quick-mode-strip" role="toolbar" aria-label="Quick mode switcher"></div>
-
-                <!-- Row 2: Precision Timeline Scrubber with Predicted Drop Markers & Hover Tooltip -->
-                <div class="scrubber-container">
-                    <span id="time-current" class="time-display">0:00</span>
-                    <div class="seek-wrap">
-                        <div class="seek-tooltip" id="seek-tooltip" aria-hidden="true">0:00</div>
-                        <div class="seek-markers" id="seek-markers" aria-hidden="true"></div>
-                        <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" aria-label="Seek position">
-                    </div>
-                    <span id="time-total" class="time-display">0:00</span>
-                </div>
-
-                <!-- Row 3: Single-Row Ergonomic Transport Controls -->
-                <div class="transport-controls">
-                    <div class="transport-group left-group">
-                        <button type="button" id="btn-upload" class="dock-btn" aria-label="Music: upload an audio file" title="Upload Audio File">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            <span class="dock-lbl">Music</span>
-                        </button>
-
-                        <button type="button" id="dock-btn-templates" class="dock-btn desktop-only-btn" aria-label="Templates: trending templates" title="16 Genre &amp; Mood Templates (T)">
-                            <span style="font-size:15px;line-height:1;" aria-hidden="true">🔥</span>
-                            <span class="dock-lbl">Templates</span>
-                        </button>
-
-                        <button type="button" id="btn-demo" class="dock-btn" aria-label="Load demo track" title="Analyze &amp; Play Demo Track">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                            <span class="dock-lbl">Demo</span>
-                        </button>
-
-                        <button type="button" id="btn-loop" class="icon-only-btn desktop-only-btn" aria-label="Toggle track loop" aria-pressed="false" title="Loop Track (L)">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-                        </button>
-
-                        <button type="button" id="btn-speed" class="speed-pill-btn desktop-only-btn" aria-label="Playback speed" title="Cycle Speed (Slowed / Normal / Sped Up)">1.0×</button>
-                    </div>
-
-                    <div class="transport-center">
-                        <button type="button" id="btn-play" class="play-hero-btn" aria-label="Play or pause" title="Play / Pause (Space)">
-                            <span class="icon" id="play-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L9.1 3.9c-.7-.4-1.6.1-1.6.9z"/></svg></span>
-                        </button>
-
-                        <button type="button" id="btn-stop" class="icon-only-btn desktop-only-btn" aria-label="Stop playback" title="Stop (S)">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-                        </button>
-                    </div>
-
-                    <div class="transport-group right-group">
-                        <button type="button" id="btn-mode" class="dock-btn" aria-label="Modes: change visualization mode" title="All 15 Pro Modes (M)">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                            <span class="dock-lbl">Modes</span>
-                        </button>
-
-                        <button type="button" id="btn-random" class="dock-btn" aria-label="Mix: randomize visual style" title="Randomize Mode &amp; Palette (R)">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-                            <span class="dock-lbl">Mix</span>
-                        </button>
-
-                        <button type="button" id="btn-mic" class="dock-btn desktop-only-btn" aria-label="Toggle microphone input" title="Live Microphone Input">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                            <span class="dock-lbl">Mic</span>
-                        </button>
-
-                        <div class="volume-control desktop-only-flex" title="Output Volume (↑ / ↓)">
-                            <button type="button" id="btn-mute" class="mute-icon-btn" aria-label="Mute or unmute audio" aria-pressed="false" title="Mute / Unmute">
-                                <svg id="icon-vol-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                                <svg id="icon-vol-off" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-                            </button>
-                            <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- TABBED STUDIO CONFIGURATION MODAL / MOBILE BOTTOM SHEET -->
-    <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-        <div class="modal interactive">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="modal-header">
-                <div>
-                    <span class="modal-eyebrow">STUDIO CONTROLS</span>
-                    <h2 id="settings-title">Configuration, Fonts &amp; EQ</h2>
-                </div>
-                <button type="button" id="btn-close-settings" class="close-icon-btn" aria-label="Close settings">✕</button>
-            </div>
-
-            <!-- 6-TAB CONTROL (vertical icon rail in the desktop editor, scrollable pills on phones) -->
-            <div class="settings-tabs" role="tablist" aria-label="Configuration sections">
-                <button type="button" class="settings-tab active" data-tab="tab-branding" role="tab" aria-selected="true"><span class="tab-ico" aria-hidden="true">Aa</span><span class="tab-txt">Style &amp; Text</span></button>
-                <button type="button" class="settings-tab" data-tab="tab-lyrics" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">♪</span><span class="tab-txt">Lyrics</span></button>
-                <button type="button" class="settings-tab" data-tab="tab-visuals" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">◎</span><span class="tab-txt">Visuals &amp; AI</span></button>
-                <button type="button" class="settings-tab" data-tab="tab-layers" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">❏</span><span class="tab-txt">Layers</span></button>
-                <button type="button" class="settings-tab" data-tab="tab-audio" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">≋</span><span class="tab-txt">Audio &amp; EQ</span></button>
-                <button type="button" class="settings-tab" data-tab="tab-system" role="tab" aria-selected="false"><span class="tab-ico" aria-hidden="true">▤</span><span class="tab-txt">Projects</span></button>
-            </div>
-
-            <!-- TAB 1: FONTS, LOGO & PHONK INTRO -->
-            <div class="settings-pane active" id="tab-branding" role="tabpanel">
-                <div class="settings-group">
-                    <h3>On-Canvas Trending Typography</h3>
-                    <div class="control-row">
-                        <label for="set-overlay-title">Track Title</label>
-                        <input type="text" id="set-overlay-title" class="text-input" placeholder="e.g. Midnight Rain (Lo-Fi Mix)" maxlength="60">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-overlay-artist">Artist / Producer Tag</label>
-                        <input type="text" id="set-overlay-artist" class="text-input" placeholder="e.g. @YourChannelName" maxlength="60">
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-cta">"Full Song" Arrow (points at the Shorts related-video link)</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-cta">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row" id="row-cta-text">
-                        <label for="set-cta-text">Arrow Text</label>
-                        <input type="text" id="set-cta-text" class="text-input" placeholder="listen to the full song" maxlength="40">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-overlay-font">Trending Font Style</label>
-                        <select id="set-overlay-font">
-                            <option value="New Rocker">😈 New Rocker (Gothic Phonk)</option>
-                            <option value="Anton">⚡ Anton (TikTok Funk Bold)</option>
-                            <option value="Orbitron">🩸 Orbitron (Cyber Drift)</option>
-                            <option value="Syne">❄️ Syne (Ultra Slowed Wide)</option>
-                            <option value="Cinzel">👑 Cinzel (24K Luxury Serif)</option>
-                            <option value="Bebas Neue">📺 Bebas Neue (Type-Beat)</option>
-                            <option value="Space Grotesk" selected>🎵 Space Grotesk (Studio)</option>
-                            <option value="Montserrat">💫 Montserrat Italic (Slowed Edit)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-overlay-pos">Typography Placement</label>
-                        <select id="set-overlay-pos">
-                            <option value="bottom-left" selected>Bottom Left (Lower Third)</option>
-                            <option value="bottom-center">Bottom Center</option>
-                            <option value="top-center">Top Center</option>
-                            <option value="center">Center Canvas</option>
-                        </select>
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-overlay-pulse">Beat-Reactive Text Scale</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-overlay-pulse" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="settings-group">
-                    <h3>Background Media (MP4 Video Loop or Image) &amp; Logo</h3>
-                    <div class="upload-btn-group" style="margin-bottom:10px;">
-                        <button type="button" class="upload-btn" id="btn-upload-bg">
-                            <span class="upload-icon" aria-hidden="true">🎬</span>
-                            <span id="bg-label">MP4 Video / Image BG</span>
-                        </button>
-                        <button type="button" class="upload-btn" id="btn-upload-logo">
-                            <span class="upload-icon" aria-hidden="true">⭕</span>
-                            <span id="logo-label">Upload Center Logo</span>
-                        </button>
-                    </div>
-                    <div id="clear-branding-row" class="hidden" style="margin-bottom:12px;">
-                        <button type="button" id="btn-clear-branding" style="width:100%;font-size:0.74rem;padding:6px 10px;">✕ Clear Custom Video / Image / Logo</button>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-bg-fit">Backdrop Framing</label>
-                        <select id="set-bg-fit">
-                            <option value="auto" selected>✨ Auto (keep faces in vertical videos)</option>
-                            <option value="cover">⬛ Fill frame (crop edges)</option>
-                            <option value="fit">🖼️ Fit whole image (blurred fill)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-bg-opacity">Background Media Opacity</label>
-                        <input type="range" id="set-bg-opacity" min="20" max="100" step="5" value="80" data-unit="%">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-bg-speed">Video BG Loop Speed</label>
-                        <input type="range" id="set-bg-speed" min="0.5" max="2.0" step="0.1" value="1.0" data-unit="×">
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-auto-color-art">Auto-Match Color to Cover Art</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-auto-color-art" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-fx-player-card">Glassmorphism Player Card Overlay</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-fx-player-card">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                <div id="logo-mode-notice" class="mode-notice-banner hidden">
-                    <p>Neon ring, backdrop theme, and AirPods intro controls apply to <strong>Hardtekk Phonk</strong> mode. (<strong>Vinyl Showcase</strong> also uses your uploaded Center Logo &amp; Background!)</p>
-                    <button type="button" id="btn-switch-phonk-mode" class="btn-studio-primary" style="padding:7px 12px;font-size:0.74rem;">😈 Switch to Hardtekk Phonk</button>
-                </div>
-
-                <div class="settings-group" id="logo-viz-settings">
-                    <h3>Hardtekk Phonk Ring Controls</h3>
-
-                    <div class="control-row">
-                        <label for="set-phonk-bg">Phonk Backdrop Style</label>
-                        <select id="set-phonk-bg">
-                            <option value="mage" selected>Dark Mage &amp; Arcane Halo</option>
-                            <option value="drift">Drift Shadow Silhouette</option>
-                            <option value="cyber">Cyber Neon Horizon Grid</option>
-                            <option value="none">Minimal Atmospheric Void</option>
-                        </select>
-                    </div>
-
-                    <div class="control-row toggle-row">
-                        <label for="set-phonk-intro">🎧 AirPods Volume Charge-Up Intro</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-phonk-intro" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row" id="row-phonk-intro-dur">
-                        <label for="set-phonk-intro-dur">Intro Beat-Drop Time</label>
-                        <input type="range" id="set-phonk-intro-dur" min="0" max="8" step="0.5" value="3.5" data-unit="s">
-                    </div>
-
-                    <div class="control-row toggle-row">
-                        <label for="set-handheld">📱 Handheld Phone Camera (moves with the song)</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-handheld" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row" id="row-handheld-int">
-                        <label for="set-handheld-int">Handheld Motion Strength</label>
-                        <input type="range" id="set-handheld-int" min="0" max="2" step="0.1" value="1" data-unit="×">
-                    </div>
-
-                    <div class="control-row toggle-row">
-                        <label for="set-wave-color">Neon Ring Color</label>
-                        <input type="color" id="set-wave-color" value="#a855f7" style="width:44px;height:32px;padding:2px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:transparent;cursor:pointer;">
-                    </div>
-                    <div class="color-swatch-row" role="group" aria-label="Quick ring color swatches" style="margin-bottom:12px;">
-                        <button type="button" class="color-swatch active" style="background:#a855f7;" data-color="#a855f7" aria-label="Electric Purple"></button>
-                        <button type="button" class="color-swatch" style="background:#00ff88;" data-color="#00ff88" aria-label="Toxic Green"></button>
-                        <button type="button" class="color-swatch" style="background:#00c4ff;" data-color="#00c4ff" aria-label="Glacier Cyan"></button>
-                        <button type="button" class="color-swatch" style="background:#ff0055;" data-color="#ff0055" aria-label="Blood Crimson"></button>
-                        <button type="button" class="color-swatch" style="background:#ff6600;" data-color="#ff6600" aria-label="Inferno Orange"></button>
-                        <button type="button" class="color-swatch" style="background:#fbbf24;" data-color="#fbbf24" aria-label="24K Gold"></button>
-                        <button type="button" class="color-swatch" style="background:#ffffff;" data-color="#ffffff" aria-label="Pure White"></button>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-shake">Kick-Drum Shake &amp; Zoom</label>
-                        <input type="range" id="set-shake" min="0" max="40" step="1" value="16" data-unit="px">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-glow-size">Neon Plasma Glow Size</label>
-                        <input type="range" id="set-glow-size" min="0" max="80" step="5" value="40" data-unit="px">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-ray-count">Ring Detail / Radial Rays</label>
-                        <input type="range" id="set-ray-count" min="32" max="256" step="16" value="128">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-line-thick">Ring / Ray Line Thickness</label>
-                        <input type="range" id="set-line-thick" min="1" max="6" step="0.5" value="2" data-unit="px">
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-logo-particles">Radial Hyperspace Sparks</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-logo-particles" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-logo-rotate">Orbital Ring Rotation</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-logo-rotate">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 2: VISUALS & PREDICTIVE CHOREOGRAPHY -->
-            <div class="settings-pane" id="tab-visuals" role="tabpanel">
-                <div class="settings-group">
-                    <h3>🧠 AI Auto-Director</h3>
-                    <div class="control-row toggle-row">
-                        <label for="set-auto-style">AI picks the look &amp; tunes every setting for each song</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-auto-style" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-ai-live">🎬 Live section direction (calm verses, bigger drops)</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-ai-live" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <button type="button" class="ai-report-open-btn" id="btn-open-ai-report" disabled>📊 Open AI Song Report</button>
-                    <p class="setting-hint ai-hint">Picking a template, style or visualizer yourself locks your look. The AI then only tunes timing and reactivity.</p>
-                    <div class="style-picker-grid" style="margin-top:8px;" role="group" aria-label="Switch music style preset">
-                        <button type="button" class="style-pill" data-style="sad-lofi">Sad Lo-Fi</button>
-                        <button type="button" class="style-pill" data-style="lofi">Vinyl Lo-Fi</button>
-                        <button type="button" class="style-pill" data-style="ambient">Aurora / Indie</button>
-                        <button type="button" class="style-pill" data-style="hiphop">Hip-Hop / Pop</button>
-                        <button type="button" class="style-pill" data-style="party">Party / Club</button>
-            <button type="button" class="style-pill" data-style="edm">3D Techno / EDM</button>
-                        <button type="button" class="style-pill" data-style="synthwave">Synthwave</button>
-                        <button type="button" class="style-pill" data-style="phonk">Phonk / Funk</button>
-                    </div>
-                </div>
-
-                <div class="settings-group">
-                    <h3>Predictive Lookahead Choreography</h3>
-                    <div class="control-row toggle-row">
-                        <label for="set-pred-enabled">🧠 Pre-Analyze &amp; Auto-Predict Drops</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-pred-enabled" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-shake-mode">Camera Shake Preset</label>
-                        <select id="set-shake-mode">
-                            <option value="off">Off (Zero Screen Shake)</option>
-                            <option value="gentle">Gentle (Subtle Drop Pulse)</option>
-                            <option value="punchy" selected>Punchy (Kick &amp; Drop Locked)</option>
-                            <option value="extreme">Extreme (Hardtekk / Club)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-atmosphere">Mood Atmosphere Layer</label>
-                        <select id="set-atmosphere">
-                            <option value="off" selected>Off (Clean)</option>
-                            <option value="rain">🌧️ Rain &amp; Glass Droplets (Sad / Lo-Fi)</option>
-                            <option value="storm">⛈️ Night Storm (heavy rain, window drops, mist, distant lightning)</option>
-                            <option value="dust">✨ Warm Lo-Fi Dust (Cozy / Vinyl)</option>
-                            <option value="embers">🔥 Rising Embers (Phonk / Dramatic)</option>
-                            <option value="haze">🌫️ Club Haze &amp; Glow (Party / EDM)</option>
-                            <option value="snow">❄️ Snowfall / Starlight (Ambient)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-color-grade">Color Grade</label>
-                        <select id="set-color-grade">
-                            <option value="off" selected>Off (original colours)</option>
-                            <option value="sad-blue">💙 Sad Blue (cold, faded, 2am)</option>
-                            <option value="noir">🖤 Noir (black &amp; white, soft contrast)</option>
-                            <option value="warm-fade">🧡 Warm Fade (nostalgic film)</option>
-                        </select>
-                    </div>
-                    <div class="control-row" id="row-pred-intensity">
-                        <label for="set-pred-intensity">Predictive Shake &amp; Drop Intensity</label>
-                        <input type="range" id="set-pred-intensity" min="0" max="2" step="0.1" value="1.1" data-unit="×">
-                    </div>
-                </div>
-
-                <div class="settings-group">
-                    <h3>Color &amp; Framing</h3>
-                    <div class="control-row">
-                        <label for="set-palette">Color Palette (13)</label>
-                        <select id="set-palette">
-                            <option value="synthwave">Synthwave (Purple / Cyan)</option>
-                            <option value="cyberpunk">Cyberpunk (Cyan / Pink)</option>
-                            <option value="trapneon">Trap Neon (Emerald / Crimson)</option>
-                            <option value="vaporwave">Vaporwave (Pastel Neon)</option>
-                            <option value="fire">Inferno (Red / Orange)</option>
-                            <option value="ocean">Oceanic (Blue / Teal)</option>
-                            <option value="matrix">Matrix (Phosphor Green)</option>
-                            <option value="rainbow">Spectrum (Full Rainbow)</option>
-                            <option value="gold">Luxury (24K Gold)</option>
-                            <option value="sunset">Sunset (Purple / Amber)</option>
-                            <option value="arctic">Arctic (Glacier Blue)</option>
-                            <option value="noir">Monochrome Noir</option>
-                            <option value="melancholy">Melancholy Rain (Sad Lo-Fi Blue)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-aspect">Aspect Ratio Guide</label>
-                        <select id="set-aspect">
-                            <option value="9:16" selected>9:16 Vertical (TikTok / Reels / Shorts)</option>
-                            <option value="16:9">16:9 Widescreen (YouTube)</option>
-                            <option value="1:1">1:1 Square (Spotify / Instagram)</option>
-                            <option value="4:5">4:5 Portrait (Instagram Feed)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-bloom">Glow Intensity</label>
-                        <input type="range" id="set-bloom" min="0" max="100" value="60" data-unit="%">
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-hue-cycle">Dynamic Hue Cycling</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-hue-cycle">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row" id="row-hue-speed">
-                        <label for="set-hue-speed">Hue Cycle Speed</label>
-                        <input type="range" id="set-hue-speed" min="3" max="60" step="1" value="15" data-unit="°/s">
-                    </div>
-                </div>
-
-                <div class="settings-group" id="vz-pro-group">
-                    <h3>🎛️ Visualizer Pro Controls <span class="shader-rack-badge">NEW v12.9</span></h3>
-                    <p class="setting-hint" style="margin-top:0">Fine-tune any of the 15 visualizers: move, resize, spin, mirror and change what it reacts to. Also applies to exports.</p>
-                    <div class="control-row"><label for="set-vz-scale">Size</label><input type="range" id="set-vz-scale" data-cfg="vzScale" min="40" max="200" step="1" value="100" data-unit="%"></div>
-                    <div class="control-row"><label for="set-vz-x">Position ← →</label><input type="range" id="set-vz-x" data-cfg="vzX" min="-50" max="50" step="1" value="0" data-unit="%" data-signed="true"></div>
-                    <div class="control-row"><label for="set-vz-y">Position ↑ ↓</label><input type="range" id="set-vz-y" data-cfg="vzY" min="-50" max="50" step="1" value="0" data-unit="%" data-signed="true"></div>
-                    <div class="control-row"><label for="set-vz-rotate">Rotation</label><input type="range" id="set-vz-rotate" data-cfg="vzRotate" min="-180" max="180" step="1" value="0" data-unit="°" data-signed="true"></div>
-                    <div class="control-row"><label for="set-vz-spin">Auto Spin</label><input type="range" id="set-vz-spin" data-cfg="vzSpin" min="-90" max="90" step="1" value="0" data-unit="°/s" data-signed="true"></div>
-                    <div class="control-row"><label for="set-vz-bounce">Beat Bounce</label><input type="range" id="set-vz-bounce" data-cfg="vzBounce" min="0" max="100" step="1" value="0" data-unit="%"></div>
-                    <div class="control-row"><label for="set-vz-opacity">Visualizer Opacity</label><input type="range" id="set-vz-opacity" data-cfg="vzOpacity" min="10" max="100" step="1" value="100" data-unit="%"></div>
-                    <div class="control-row">
-                        <label for="set-vz-mirror">Mirror / Kaleidoscope</label>
-                        <select id="set-vz-mirror" data-cfg="vzMirror">
-                            <option value="off" selected>Off</option>
-                            <option value="h">Mirror left ↔ right</option>
-                            <option value="v">Mirror top ↕ bottom</option>
-                            <option value="quad">4-way mirror</option>
-                            <option value="k6">Kaleidoscope (6 slices)</option>
-                            <option value="k8">Kaleidoscope (8 slices)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-radial-style">🌀 Radial Spectrum look</label>
-                        <select id="set-radial-style" data-cfg="radialStyle">
-                            <option value="bars" selected>Bars with peak caps</option>
-                            <option value="wave">Smooth wave</option>
-                            <option value="dots">Dots</option>
-                            <option value="blocks">LED blocks</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-orb-style">🔮 Orb Field look</label>
-                        <select id="set-orb-style" data-cfg="orbStyle">
-                            <option value="points" selected>Glowing points</option>
-                            <option value="rings">Points + latitude rings</option>
-                        </select>
-                    </div>
-                    <h3 style="margin-top:14px">Reacts to</h3>
-                    <div class="control-row"><label for="set-vz-bass">Bass</label><input type="range" id="set-vz-bass" data-cfg="vzBass" min="0" max="250" step="5" value="100" data-unit="%"></div>
-                    <div class="control-row"><label for="set-vz-mid">Mids (vocals)</label><input type="range" id="set-vz-mid" data-cfg="vzMid" min="0" max="250" step="5" value="100" data-unit="%"></div>
-                    <div class="control-row"><label for="set-vz-treble">Highs (hats / cymbals)</label><input type="range" id="set-vz-treble" data-cfg="vzTreble" min="0" max="250" step="5" value="100" data-unit="%"></div>
-                    <div class="control-row"><label for="set-vz-lo">Frequency Range Start</label><input type="range" id="set-vz-lo" data-cfg="vzRangeLo" min="0" max="80" step="1" value="0" data-unit="%"></div>
-                    <div class="control-row"><label for="set-vz-hi">Frequency Range End</label><input type="range" id="set-vz-hi" data-cfg="vzRangeHi" min="20" max="100" step="1" value="100" data-unit="%"></div>
-                    <div class="control-row"><label for="set-vz-release">Fall-off Smoothness</label><input type="range" id="set-vz-release" data-cfg="vzRelease" min="0" max="95" step="1" value="0" data-unit="%"></div>
-                    <button type="button" id="btn-vz-reset" style="width:100%;font-size:0.74rem;padding:6px 10px;">↺ Reset Visualizer Pro</button>
-                </div>
-
-                <div class="settings-group">
-                    <h3>WebGL2 GPU Beat-Synced Shaders <span class="shader-rack-badge">NEW v10</span></h3>
-                    <div class="control-row">
-                        <label for="set-fx-chromatic">Chromatic Aberration (RGB Split)</label>
-                        <input type="range" id="set-fx-chromatic" min="0" max="100" step="5" value="25" data-unit="%">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-fx-glitch">Digital Glitch Stutter (On Drops)</label>
-                        <input type="range" id="set-fx-glitch" min="0" max="100" step="5" value="0" data-unit="%">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-fx-vhs">VHS Analog Tape Drift &amp; Grain</label>
-                        <input type="range" id="set-fx-vhs" min="0" max="100" step="5" value="0" data-unit="%">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-fx-zoomblur">Radial Kick Zoom-Blur</label>
-                        <input type="range" id="set-fx-zoomblur" min="0" max="100" step="5" value="30" data-unit="%">
-                    </div>
-                </div>
-
-                <div class="settings-group">
-                    <h3>Post-Processing FX Rack</h3>
-                    <div class="control-row toggle-row">
-                        <label for="set-mirror">Stereo Mirror Reflection</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-mirror">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-fx-scanlines">CRT Scanlines Overlay</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-fx-scanlines">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-fx-vignette">Cinema Dark Vignette</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-fx-vignette" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-safe-zones">9:16 TikTok / Reels Safe-Zone Guide</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-safe-zones">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-fx-progress">Bottom Track Progress Bar</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-fx-progress" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <h3 style="margin-top:14px">Cinematic FX <span class="shader-rack-badge">NEW v12.10</span></h3>
-                    <div class="control-row"><label for="set-fx-rays">Light Rays (glow streams from the centre)</label><input type="range" id="set-fx-rays" data-cfg="fxRays" min="0" max="100" step="5" value="0" data-unit="%"></div>
-                    <div class="control-row"><label for="set-fx-trails">Echo Trails (motion blur)</label><input type="range" id="set-fx-trails" data-cfg="fxTrails" min="0" max="100" step="5" value="0" data-unit="%"></div>
-                    <div class="control-row"><label for="set-fx-lens">Beat Lens (fisheye swell on hits)</label><input type="range" id="set-fx-lens" data-cfg="fxLens" min="0" max="100" step="5" value="0" data-unit="%"></div>
-                    <div class="control-row"><label for="set-fx-grain">Film Grain</label><input type="range" id="set-fx-grain" data-cfg="fxGrain" min="0" max="100" step="5" value="0" data-unit="%"></div>
-                </div>
-            </div>
-
-            <!-- TAB 3: AUDIO & 3-BAND EQ -->
-            <div class="settings-pane" id="tab-audio" role="tabpanel">
-                <div class="settings-group">
-                    <h3>3-Band Hardware Equalizer</h3>
-                    <div class="eq-preset-row" id="eq-presets" role="group" aria-label="Quick EQ Presets">
-                        <button type="button" class="eq-preset-btn" data-eq="0,0,0">Flat</button>
-                        <button type="button" class="eq-preset-btn" data-eq="8,1,3">😈 Phonk Bass</button>
-                        <button type="button" class="eq-preset-btn" data-eq="10,-1,4">⚡ Hardtekk</button>
-                        <button type="button" class="eq-preset-btn" data-eq="13,-2,2">💥 Sub Destroyer</button>
-                        <button type="button" class="eq-preset-btn" data-eq="2,4,3">🎙️ Vocal</button>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-eq-bass">Low Shelf Bass (110 Hz)</label>
-                        <input type="range" id="set-eq-bass" min="-12" max="15" step="1" value="6" data-unit=" dB" data-signed="true">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-eq-mid">Mid Presence (1 kHz)</label>
-                        <input type="range" id="set-eq-mid" min="-12" max="12" step="1" value="0" data-unit=" dB" data-signed="true">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-eq-treble">High Shelf Air (4.2 kHz)</label>
-                        <input type="range" id="set-eq-treble" min="-12" max="12" step="1" value="2" data-unit=" dB" data-signed="true">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-playback-speed">Playback Speed (Preview)</label>
-                        <select id="set-playback-speed">
-                            <option value="0.75">0.75× (Ultra Slowed)</option>
-                            <option value="0.85">0.85× (Slowed)</option>
-                            <option value="1" selected>1.0× (Original)</option>
-                            <option value="1.15">1.15× (Sped Up)</option>
-                            <option value="1.25">1.25× (Nightcore)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="settings-group">
-                    <h3>Slowed + Reverb &amp; Export Mastering FX</h3>
-                    <button type="button" id="btn-slowed-reverb" style="width:100%;margin-bottom:10px;">1-Click Slowed + Reverb</button>
-                    <div class="control-row">
-                        <label for="set-fx-reverb">Hall Reverb Mix (Exportable)</label>
-                        <input type="range" id="set-fx-reverb" min="0" max="100" step="2" value="0" data-unit="%">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-fx-saturation">Bass Saturation / Analog Drive</label>
-                        <input type="range" id="set-fx-saturation" min="0" max="100" step="5" value="0" data-unit="%">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-audio-fadein">Export Audio Fade-In</label>
-                        <input type="range" id="set-audio-fadein" min="0" max="5" step="0.5" value="0" data-unit="s">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-audio-fadeout">Export Audio Fade-Out</label>
-                        <input type="range" id="set-audio-fadeout" min="0" max="5" step="0.5" value="0" data-unit="s">
-                    </div>
-                </div>
-
-                <div class="settings-group">
-                    <h3>Reactivity &amp; Smoothing</h3>
-                    <div class="control-row">
-                        <label for="set-smoothing">Temporal Smoothing</label>
-                        <input type="range" id="set-smoothing" min="0" max="0.99" step="0.01" value="0.85">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-sensitivity">Visual Gain Sensitivity</label>
-                        <input type="range" id="set-sensitivity" min="0.5" max="5.0" step="0.1" value="1.65" data-unit="×">
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="set-beat-enabled">Beat Detection Pulse</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-beat-enabled" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-row" id="row-beat-thresh">
-                        <label for="set-beat-thresh">Beat Trigger Threshold</label>
-                        <input type="range" id="set-beat-thresh" min="1.0" max="2.0" step="0.05" value="1.3" data-unit="×">
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB: LYRICS (v12.9) -->
-            <div class="settings-pane" id="tab-lyrics" role="tabpanel">
-                <div class="settings-group">
-                    <h3>Synced &amp; Automatic Lyrics (AI / .LRC / .SRT)</h3>
-                    <div class="button-group" style="margin-bottom:8px;">
-                        <button type="button" id="btn-auto-lyrics" class="btn-studio-primary" style="font-size:0.75rem;">Auto-Lyrics (AI)</button>
-                        <button type="button" id="btn-import-lyrics" style="font-size:0.75rem;">Import .LRC / .SRT</button>
-                    </div>
-                    <p class="setting-hint lyric-ai-tip"><strong>Best results:</strong> paste the real lyrics in the box below first (plain text, one line per row), then press <strong>Sync my lyrics (AI)</strong>. The AI only works out when each line is sung, so every word stays exactly as you wrote it.</p>
-                    <div class="control-row">
-                        <label for="set-lyric-ai-model">AI lyrics model</label>
-                        <select id="set-lyric-ai-model">
-                            <option value="small" selected>Accurate: Whisper Small (~240 MB)</option>
-                            <option value="turbo">Best: Whisper Large-v3 Turbo (~550–720 MB, laptop or PC)</option>
-                            <option value="base">Light: Whisper Base (~75 MB, older phones)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-ai-lang">Song language</label>
-                        <select id="set-lyric-ai-lang">
-                            <option value="auto" selected>Detect automatically</option>
-                            <option value="english">English</option>
-                            <option value="hindi">Hindi</option>
-                            <option value="punjabi">Punjabi</option>
-                            <option value="urdu">Urdu</option>
-                            <option value="spanish">Spanish</option>
-                            <option value="portuguese">Portuguese</option>
-                            <option value="french">French</option>
-                            <option value="german">German</option>
-                            <option value="italian">Italian</option>
-                            <option value="korean">Korean</option>
-                            <option value="japanese">Japanese</option>
-                            <option value="indonesian">Indonesian</option>
-                            <option value="turkish">Turkish</option>
-                            <option value="russian">Russian</option>
-                            <option value="arabic">Arabic</option>
-                        </select>
-                    </div>
-                    <div class="lyric-ai-progress hidden" id="lyric-ai-progress" aria-hidden="true"><span id="lyric-ai-bar"></span></div>
-                    <p id="lyrics-status" style="font-size:0.72rem;color:var(--text-muted);margin:0 0 8px;">No lyrics loaded — generate with AI, import .LRC/.SRT, or paste below.</p>
-                    <div class="control-row">
-                        <label for="set-lyric-style">Lyric Display Style</label>
-                        <select id="set-lyric-style">
-                            <option value="karaoke" selected>Karaoke Glow (Active + Next)</option>
-                            <option value="subtitle">Minimal Subtitle Box</option>
-                            <option value="kinetic">Kinetic Center Stage</option>
-                            <option value="cinematic">🎬 Cinematic Soft (word-by-word, sad / slowed)</option>
-                            <option value="cinematic-line">🎬 Cinematic Soft, full line (sad / slowed)</option>
-                            <option value="karaoke-fill">🎤 Karaoke Fill (words light up as they're sung)</option>
-                            <option value="pop">💥 Pop-In Words (bouncy, rap / phonk)</option>
-                            <option value="typewriter">⌨️ Typewriter (letters type in time)</option>
-                            <option value="stack">📜 Scrolling Stack (previous / current / next)</option>
-                            <option value="neon">🔆 Neon Sign (glowing tubes)</option>
-                            <option value="off">Hidden</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-pos">Lyric Position</label>
-                        <select id="set-lyric-pos">
-                            <option value="auto" selected>Auto (by style)</option>
-                            <option value="upper">Upper Third (open sky)</option>
-                            <option value="center">Center</option>
-                            <option value="lower">Lower Third</option>
-                            <option value="bottom">Bottom Third (just above Shorts UI)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-font">Lyric Font</label>
-                        <select id="set-lyric-font">
-                            <option value="match" selected>Same as title font</option>
-                            <option value="Cormorant Garamond">🥀 Cormorant Italic (sad / emotional)</option>
-                            <option value="Playfair Display">🎞️ Playfair Italic (cinematic)</option>
-                            <option value="Caveat">✍️ Caveat (handwritten diary)</option>
-                            <option value="Montserrat">Montserrat (clean bold)</option>
-                            <option value="Inter">Inter (minimal)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-case">Lyric Letter Case</label>
-                        <select id="set-lyric-case">
-                            <option value="normal" selected>As written</option>
-                            <option value="lower">all lowercase (aesthetic)</option>
-                        </select>
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-size">Lyric Size</label>
-                        <input type="range" id="set-lyric-size" data-cfg="lyricSize" min="60" max="160" step="5" value="100" data-unit="%">
-                    </div>
-                    <div class="control-row">
-                        <label for="set-lyric-offset">Lyric Timing Offset (all lines)</label>
-                        <input type="range" id="set-lyric-offset" data-cfg="lyricOffset" min="-2" max="2" step="0.05" value="0" data-unit="s" data-signed="true">
-                    </div>
-                    <textarea id="set-lyrics-text" class="lyrics-textarea" rows="4" aria-label="Lyrics (plain text or [mm:ss] timed lines)" placeholder="[00:02.00] First lyric line&#10;[00:06.50] Second lyric line&#10;Or paste plain text &amp; tap Stamp while playing..."></textarea>
-                    <div class="button-group" style="margin-top:6px;">
-                        <button type="button" id="btn-stamp-lyric" style="font-size:0.72rem;padding:6px 10px;">Stamp Current Time</button>
-                        <button type="button" id="btn-lyric-editor" class="btn-studio-primary" style="font-size:0.72rem;padding:6px 10px;">⏱ Timing Editor</button>
-                        <button type="button" id="btn-clear-lyrics" style="font-size:0.72rem;padding:6px 10px;">Clear Lyrics</button>
-                    </div>
-                    <div class="button-group" style="margin-top:6px;">
-                        <button type="button" id="btn-download-lrc" style="font-size:0.72rem;padding:6px 10px;">⬇ Download .LRC</button>
-                        <button type="button" id="btn-download-srt" style="font-size:0.72rem;padding:6px 10px;">⬇ Download .SRT</button>
-                    </div>
-                    <p class="setting-hint">Tip: the Timing Editor has <strong>Tap Sync</strong>. Play the song and tap (or press Enter) at the start of each line.</p>
-                </div>
-
-            </div>
-
-            <!-- TAB: LAYERS (v12.9) -->
-            <div class="settings-pane" id="tab-layers" role="tabpanel">
-                <div class="settings-group">
-                    <h3>Layers <span class="shader-rack-badge">NEW v12.9</span></h3>
-                    <p class="setting-hint" style="margin-top:0">Stack text, images, shapes and extra visualizers on top of your video. Each layer can react to the beat and appear only for part of the song. Drag a selected layer on the preview to move it.</p>
-                    <div class="layer-add-row">
-                        <button type="button" data-add-layer="text">＋ Text</button>
-                        <button type="button" data-add-layer="image">＋ Image</button>
-                        <button type="button" data-add-layer="shape">＋ Shape</button>
-                        <button type="button" data-add-layer="viz">＋ Visualizer</button>
-                    </div>
-                    <ul id="layer-list" class="layer-list" aria-label="Layers (top first)"></ul>
-                    <p id="layer-empty" class="setting-hint">No layers yet. Add one above.</p>
-                </div>
-                <div class="settings-group hidden" id="layer-props">
-                    <h3 id="layer-props-title">Layer</h3>
-                    <div id="layer-props-body"></div>
-                </div>
-                <input type="file" id="layer-img-input" accept="image/*" class="visually-hidden" tabindex="-1" aria-label="Choose an image for the layer">
-            </div>
-
-            <!-- TAB: PROJECTS, PRESETS & SNAPSHOTS -->
-            <div class="settings-pane" id="tab-system" role="tabpanel">
-                <div class="settings-group">
-                    <h3>💾 My Projects <span class="shader-rack-badge">NEW v12.9</span></h3>
-                    <p class="setting-hint" style="margin-top:0">Saved only in this browser on this device (nothing is uploaded). A project keeps your look, layers, lyrics, background, logo and, if you like, the song.</p>
-                    <div class="control-row">
-                        <label for="proj-name" class="visually-hidden">Project name</label>
-                        <input type="text" id="proj-name" class="text-input" maxlength="60" placeholder="Project name, e.g. Heat Waves slowed">
-                    </div>
-                    <div class="control-row toggle-row">
-                        <label for="proj-with-song">Include the song file</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="proj-with-song" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <div class="button-group">
-                        <button type="button" id="btn-proj-save" class="btn-studio-primary">💾 Save Project</button>
-                        <button type="button" id="btn-proj-new">＋ New</button>
-                    </div>
-                    <p id="proj-status" class="setting-hint" aria-live="polite"></p>
-                    <ul id="proj-list" class="proj-list" aria-label="Saved projects"></ul>
-                </div>
-                <div class="settings-group">
-                    <h3>Presets &amp; Snapshots</h3>
-                    <div class="button-group">
-                        <button type="button" id="btn-export-preset">💾 Save .wfpreset</button>
-                        <button type="button" id="btn-import-preset">📂 Load Preset</button>
-                        <button type="button" id="btn-screenshot">📷 Screenshot</button>
-                        <button type="button" id="btn-reset-settings" class="danger">↺ Reset</button>
-                    </div>
-                </div>
-
-                <div class="settings-group">
-                    <h3>⚡ Performance</h3>
-                    <div class="control-row toggle-row">
-                        <label for="set-lite-preview">Lite Preview Mode <span class="lite-state" id="lite-preview-state"></span></label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-lite-preview">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    <p class="setting-hint">Smoother live preview on phones and older laptops: 30 FPS preview at a lighter resolution. Turns on automatically on low-power devices. Your exported videos always render at full quality.</p>
-                </div>
-
-                <div class="settings-group">
-                    <h3>Export Options</h3>
-                    <div class="control-row toggle-row">
-                        <label for="set-watermark">Add “Made with WaveForge” badge</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="set-watermark">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="version-info">
-                WaveForge Studio v12.11 • Free All-Genre Music Visualizer • 15 Engines • 4K MP4<br>
-                <button type="button" id="btn-shortcuts" class="inline-link-btn">Keyboard Shortcuts (?)</button> •
-                <a href="index.html">Back to Home</a> •
-                <a href="about.html">About</a> •
-                <a href="https://www.youtube.com/@WaveForge_Official" target="_blank" rel="noopener me" title="Official WaveForge YouTube channel">▶ Official YouTube (@WaveForge_Official)</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- SHARE MODAL / MOBILE BOTTOM SHEET -->
-    <div id="share-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="share-title">
-        <div class="modal interactive">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="modal-header">
-                <div>
-                    <span class="modal-eyebrow">COLLABORATE &amp; SHARE</span>
-                    <h2 id="share-title">Share Studio Preset</h2>
-                </div>
-                <button type="button" id="btn-close-share" class="close-icon-btn" aria-label="Close share dialog">✕</button>
-            </div>
-            <p class="share-lead">Your custom preset link saves your active mode, color palette, font, sensitivity, aspect ratio, and title overlay in the URL.</p>
-            <div class="share-url-preview">
-                <input type="text" id="share-url-input" readonly aria-label="Shareable preset URL">
-            </div>
-            <div class="share-buttons" id="share-buttons">
-                <button type="button" class="share-btn share-native hidden" id="btn-native-share">
-                    <span class="share-icon">📤</span><span>Share via Device</span>
-                </button>
-                <a class="share-btn share-x" href="#" target="_blank" rel="noopener" data-share-network="x">
-                    <span class="share-icon">𝕏</span><span>Post on X</span>
-                </a>
-                <a class="share-btn share-reddit" href="#" target="_blank" rel="noopener" data-share-network="reddit">
-                    <span class="share-icon">🔺</span><span>Share on Reddit</span>
-                </a>
-                <a class="share-btn share-facebook" href="#" target="_blank" rel="noopener" data-share-network="facebook">
-                    <span class="share-icon">f</span><span>Share on Facebook</span>
-                </a>
-                <button class="share-btn share-copy" id="btn-copy-link" type="button">
-                    <span class="share-icon">🔗</span><span>Copy Preset Link</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- KEYBOARD SHORTCUTS MODAL -->
-    <div id="shortcuts-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
-        <div class="modal interactive">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="modal-header">
-                <div>
-                    <span class="modal-eyebrow">HOTKEYS</span>
-                    <h2 id="shortcuts-title">Keyboard Shortcuts</h2>
-                </div>
-                <button type="button" id="btn-close-shortcuts" class="close-icon-btn" aria-label="Close shortcuts">✕</button>
-            </div>
-            <div class="shortcut-list">
-                <div class="shortcut-row"><span>Play / Pause</span><kbd>Space</kbd></div>
-                <div class="shortcut-row"><span>Stop playback</span><kbd>S</kbd></div>
-                <div class="shortcut-row"><span>Open Trending Templates</span><kbd>T</kbd></div>
-                <div class="shortcut-row"><span>Choose visualization mode</span><kbd>M</kbd></div>
-                <div class="shortcut-row"><span>Randomize mode &amp; palette</span><kbd>R</kbd></div>
-                <div class="shortcut-row"><span>Toggle Loop</span><kbd>L</kbd></div>
-                <div class="shortcut-row"><span>Zen Mode (Hide / Show UI)</span><kbd>H</kbd></div>
-                <div class="shortcut-row"><span>Save PNG Screenshot</span><kbd>C</kbd></div>
-                <div class="shortcut-row"><span>Thumbnail Maker</span><kbd>B</kbd></div>
-                <div class="shortcut-row"><span>Toggle fullscreen</span><kbd>F</kbd></div>
-                <div class="shortcut-row"><span>Seek ±5 seconds</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
-                <div class="shortcut-row"><span>Adjust volume ±10%</span><span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
-                <div class="shortcut-row"><span>Show this shortcuts guide</span><kbd>?</kbd></div>
-                <div class="shortcut-row"><span>Close dialogs</span><kbd>Esc</kbd></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- WHAT'S NEW MODAL (v12.8.3), opened by visualizer.html?whatsnew=1 -->
-    <div id="whatsnew-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="whatsnew-title">
-        <div class="modal interactive">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="modal-header">
-                <div>
-                    <span class="modal-eyebrow">VERSION 12.11</span>
-                    <h2 id="whatsnew-title">What's new in the studio</h2>
-                </div>
-                <button type="button" id="btn-close-whatsnew" class="close-icon-btn" aria-label="Close what's new">✕</button>
-            </div>
-            <div class="wn-list">
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎤</span><div><strong>Much better AI lyrics</strong><p>New Whisper models, and the page no longer freezes while the AI listens (you can cancel it). Paste the real lyrics and press <b>Sync my lyrics</b>: the AI only finds the timing, so every word stays exactly yours.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-lyrics">Open</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🌀</span><div><strong>2 new visualizers</strong><p>Radial Spectrum (a mirrored ring around your cover art: bars, wave, dots or LED blocks) and Orb Field (a 3D sphere of glowing points).</p></div><button type="button" class="wiz-step-btn" data-wn-mode="13">Try it</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎞️</span><div><strong>Cinematic FX</strong><p>Light Rays, Echo Trails, a Beat Lens that swells on every hit, and Film Grain. They work on every device and in exports.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-visuals" data-wn-target="set-fx-rays">Open</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🧩</span><div><strong>Editor view on laptops</strong><p>Controls on the left, the live preview on the right, shown in the exact frame you'll export. Press E to switch views.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-branding">Show me</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">❏</span><div><strong>Layers</strong><p>Add text, images, shapes and a second visualizer. Make them pulse to the beat and appear only when you want.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-layers">Open</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎛️</span><div><strong>Visualizer Pro controls</strong><p>Move, resize, spin, mirror or kaleidoscope any visualizer and choose what it reacts to.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-visuals" data-wn-target="vz-pro-group">Open</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">🎤</span><div><strong>Word-synced lyrics</strong><p>AI lyrics now time every word. 5 new styles, a Timing Editor with Tap Sync, and .LRC / .SRT download.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-lyrics">Open</button></div>
-                <div class="wn-item"><span class="wn-ico" aria-hidden="true">💾</span><div><strong>My Projects &amp; short links</strong><p>Save whole projects in your browser and share your look with a much shorter link.</p></div><button type="button" class="wiz-step-btn" data-wn-tab="tab-system">Open</button></div>
-            </div>
-            <p class="setting-hint">From 12.8: <button type="button" class="inline-link-btn" id="wn-thumb">Thumbnail Maker</button>, <button type="button" class="inline-link-btn" id="wn-shorts">Auto Shorts</button>, <button type="button" class="inline-link-btn" id="wn-loop">Seamless Loop</button> and <button type="button" class="inline-link-btn" id="wn-lite">Lite Preview</button>.</p>
-        </div>
-    </div>
-
-    <!-- THUMBNAIL MAKER MODAL (v12.8.3) -->
-    <div id="thumb-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="thumb-title">
-        <div class="modal interactive thumb-modal">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="modal-header">
-                <div>
-                    <span class="modal-eyebrow">CREATOR TOOLS</span>
-                    <h2 id="thumb-title">Thumbnail Maker</h2>
-                </div>
-                <button type="button" id="btn-close-thumb" class="close-icon-btn" aria-label="Close thumbnail maker">✕</button>
-            </div>
-            <div class="thumb-stage" id="thumb-stage">
-                <canvas id="thumb-canvas" width="1280" height="720" aria-label="Thumbnail preview"></canvas>
-                <div class="thumb-busy hidden" id="thumb-busy">Rendering frame…</div>
-            </div>
-            <p class="setting-hint">Uses the frame at the current playback position. Pause on a moment you like, then press <b>Capture this moment</b>.</p>
-            <div class="thumb-grid">
-                <div class="control-row">
-                    <label for="thumb-text">Big text</label>
-                    <input type="text" id="thumb-text" class="text-input" maxlength="48" placeholder="Song title">
-                </div>
-                <div class="control-row">
-                    <label for="thumb-sub">Small text</label>
-                    <input type="text" id="thumb-sub" class="text-input" maxlength="48" placeholder="slowed + reverb">
-                </div>
-                <div class="control-row">
-                    <label for="thumb-style">Style</label>
-                    <select id="thumb-style">
-                        <option value="bold">Bold (big title, high contrast)</option>
-                        <option value="cinematic">Cinematic (letterbox, elegant)</option>
-                        <option value="neon">Neon glow (centered)</option>
-                        <option value="clean">Clean (no text)</option>
-                    </select>
-                </div>
-                <div class="control-row">
-                    <label for="thumb-size">Size</label>
-                    <select id="thumb-size">
-                        <option value="1280x720">YouTube video · 1280×720</option>
-                        <option value="1080x1920">Shorts / Reels / TikTok cover · 1080×1920</option>
-                        <option value="1080x1080">Square · 1080×1080</option>
-                    </select>
-                </div>
-                <div class="control-row toggle-row">
-                    <label for="thumb-pop">Punchy colors (brighter, more contrast)</label>
-                    <label class="toggle-switch"><input type="checkbox" id="thumb-pop" checked><span class="toggle-slider"></span></label>
-                </div>
-                <div class="control-row toggle-row">
-                    <label for="thumb-hide-overlays">Hide the video's own title &amp; lyrics</label>
-                    <label class="toggle-switch"><input type="checkbox" id="thumb-hide-overlays" checked><span class="toggle-slider"></span></label>
-                </div>
-            </div>
-            <div class="button-group thumb-actions">
-                <button type="button" id="btn-thumb-capture" class="wiz-step-btn">📸 Capture this moment</button>
-                <button type="button" id="btn-thumb-download" class="btn-studio-primary"><span>⬇️ Download JPG</span></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- EXPORT VIDEO MODAL + 8-SECOND AD-UNLOCK GATE -->
-    <div id="export-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="export-title">
-        <div class="modal interactive">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="modal-header">
-                <div>
-                    <span class="modal-eyebrow">FAST RENDER ENGINE</span>
-                    <h2 id="export-title">Export Video</h2>
-                </div>
-                <button type="button" id="btn-close-export" class="close-icon-btn" aria-label="Close export dialog">✕</button>
-            </div>
-
-            <div class="settings-group">
-                <h3>Resolution Preset</h3>
-                <div class="export-options" id="quality-options">
-                    <label class="export-option">
-                        <input type="radio" name="export-quality" value="720">
-                        <div class="export-option-info">
-                            <div class="export-option-title">720p HD</div>
-                            <div class="export-option-desc">Fastest mobile encode</div>
-                        </div>
-                    </label>
-                    <label class="export-option selected">
-                        <input type="radio" name="export-quality" value="1080" checked>
-                        <div class="export-option-info">
-                            <div class="export-option-title">1080p Full HD <span class="rec-tag">Best</span></div>
-                            <div class="export-option-desc">Crisp TikTok &amp; YouTube</div>
-                        </div>
-                    </label>
-                    <label class="export-option">
-                        <input type="radio" name="export-quality" value="1440">
-                        <div class="export-option-info">
-                            <div class="export-option-title">1440p 2K QHD</div>
-                            <div class="export-option-desc">Studio master quality</div>
-                        </div>
-                    </label>
-                    <label class="export-option">
-                        <input type="radio" name="export-quality" value="2160">
-                        <div class="export-option-info">
-                            <div class="export-option-title">4K Ultra HD</div>
-                            <div class="export-option-desc">Maximum cinema detail</div>
-                        </div>
-                    </label>
-                </div>
-            </div>
-
-            <div class="settings-group">
-                <h3>Format &amp; Aspect Ratio</h3>
-                <div class="control-row">
-                    <label for="export-aspect">Aspect Ratio</label>
-                    <select id="export-aspect">
-                        <option value="9:16" selected>9:16 Vertical (TikTok / Reels / Shorts)</option>
-                        <option value="16:9">16:9 Widescreen (YouTube)</option>
-                        <option value="1:1">1:1 Square (Spotify / Instagram)</option>
-                        <option value="4:5">4:5 Portrait (Instagram Feed)</option>
-                    </select>
-                </div>
-                <div class="spotify-canvas-bar">
-                    <button type="button" id="btn-spotify-canvas-preset" class="btn-spotify-canvas">
-                        <span>🟢 1-Click Spotify Canvas (8s Silent 9:16)</span>
-                    </button>
-                    <button type="button" id="btn-canvas-mute-test" class="btn-canvas-mute" title="Test how your loop looks muted like on Spotify">
-                        <span>🔇 Test Muted</span>
-                    </button>
-                </div>
-                <div class="control-row">
-                    <label for="export-duration">Clip Duration</label>
-                    <select id="export-duration">
-                        <option value="5">5 seconds (Spotify Canvas Loop)</option>
-                        <option value="8">8 seconds (Spotify Canvas Max)</option>
-                        <option value="15">15 seconds (TikTok / Reels Drop)</option>
-                        <option value="30" selected>30 seconds (Viral Edit Length)</option>
-                        <option value="60">1 minute</option>
-                        <option value="120">2 minutes</option>
-                        <option value="180">3 minutes</option>
-                        <option value="full">Full Track</option>
-                    </select>
-                </div>
-                <div class="control-row">
-                    <label for="export-start-time">Clip Start Time (sec)</label>
-                    <div class="export-start-row">
-                        <input type="number" id="export-start-time" class="text-input" min="0" step="0.5" value="0" style="min-width:86px;width:90px;">
-                        <button type="button" id="btn-export-drop1" class="wiz-step-btn" title="Start right before your predicted Drop #1">⚡ Drop #1</button>
-                        <button type="button" id="btn-export-autoshort" class="wiz-step-btn autoshort-btn" title="Find the most energetic hook of your song and set up a vertical Short">🎯 Auto Shorts</button>
-                    </div>
-                </div>
-                <div class="control-row toggle-row">
-                    <label for="export-outro" title="Adds an 8-second WaveForge ending with your website link and a voice call-to-action">🎬 Add Ending CTA (+8s · “link in the description”)</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="export-outro">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="control-row toggle-row">
-                    <label for="export-loop" title="The last frame and sound flow straight back into the first, so the video can repeat forever without a jump">🔁 Seamless Loop (Spotify Canvas, lofi &amp; study loops)</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="export-loop">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <p class="setting-hint autoshort-note hidden" id="autoshort-note" aria-live="polite"></p>
-                <div class="control-row toggle-row">
-                    <label for="export-silent">🔇 Silent Export (No Audio — Spotify Canvas)</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="export-silent">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="control-row">
-                    <label for="export-fps">Frame Rate</label>
-                    <select id="export-fps">
-                        <option value="30">30 FPS (Fastest on Mobile)</option>
-                        <option value="60" selected>60 FPS (Ultra Smooth)</option>
-                    </select>
-                </div>
-                <div class="control-row">
-                    <label for="export-mode">Visualization Engine</label>
-                    <select id="export-mode"></select>
-                </div>
-            </div>
-
-            <!-- RENDER PROGRESS BAR -->
-            <div class="progress-container" id="export-progress">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progress-fill"></div>
-                </div>
-                <div class="progress-text">
-                    <span id="progress-status">Preparing...</span>
-                    <span id="progress-percent">0%</span>
-                </div>
-            </div>
-
-            <!-- INSTANT WATERMARK-FREE DOWNLOAD READY CARD -->
-            <div id="export-unlock-gate" class="export-unlock-gate hidden">
-                <div class="unlock-gate-title" id="unlock-gate-summary">✅ Your video is rendered and ready!</div>
-                <p class="unlock-gate-sub">100% free, zero watermarks, rendered locally in your browser. Click below to save your video immediately.</p>
-                <p class="setting-hint format-note hidden" id="export-format-note" role="status"></p>
-                <div class="unlock-gate-actions">
-                    <button type="button" id="btn-download-ready" class="btn-unlock-timer">
-                        <span>⬇️ Download Video Now</span>
-                    </button>
-                    <button type="button" id="btn-ready-thumbnail" class="btn-ready-thumb">
-                        <span>🖼️ Make a Matching Thumbnail</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="button-group" style="margin-top: 14px;">
-                <button type="button" id="btn-start-export" class="btn-studio-primary" style="padding:12px 20px;font-size:0.9rem;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    <span>Render Video</span>
-                </button>
-                <button type="button" id="btn-cancel-export" class="danger" style="display: none;">
-                    <span>⏹ Cancel Render</span>
-                </button>
-            </div>
-
-            <p id="export-engine-note" class="engine-note">
-                ⚡ Checking hardware encoder support…
-            </p>
-        </div>
-    </div>
+</div></div>
 
     <!-- VISUALIZER MODE REGISTRY (15 Emotion & Genre Pro Modes) -->
     <script src="Visualizers/bars.js?v=12.11.0" defer></script>
@@ -1484,11 +785,13 @@
     <script src="Visualizers/radial.js?v=12.11.0" defer></script>
     <script src="Visualizers/orb.js?v=12.11.0" defer></script>
 
-    <!-- SMART MONETIZATION ENGINE & APPLICATION SCRIPT -->
-    <script src="assets/js/ads.js?v=12.11.0" defer></script>
+    <!-- STUDIO -->
     <script src="assets/js/webgl-fx.js?v=12.11.0" defer></script>
     <script src="assets/js/lyrics.js?v=12.11.0" defer></script>
+    <script src="assets/js/presets.js?v=12.11.0" defer></script>
     <script src="assets/js/app.js?v=12.11.0" defer></script>
     <script src="assets/js/studio-pro.js?v=12.11.0" defer></script>
+    <script src="assets/js/timeline.js?v=12.11.0" defer></script>
+    <script src="assets/js/studio-ui.js?v=12.11.0" defer></script>
 </body>
 </html>

@@ -81,70 +81,65 @@
     };
 
     // =====================================================================
-    // DESKTOP EDITOR LAYOUT
+    // LAYOUT (v12.12): one studio for every screen. The preview is always the export frame, fitted into
+    // the stage. Wide screens dock the panel on the left; tall screens (phones) open it below the preview.
     // =====================================================================
     const ASPECTS = { '16:9': 16 / 9, '9:16': 9 / 16, '1:1': 1, '4:5': 4 / 5 };
     const Layout = {
-        KEY: 'wf-layout',
-        on: false,
-        collapsed: false,
-        pref() { try { return localStorage.getItem(this.KEY) || 'editor'; } catch (e) { return 'editor'; } },
-        fits() { return window.innerWidth >= 1100 && window.innerHeight >= 560; },
+        KEY: 'wf-panel',
+        side: false,
+        open: false,
+        fitsSide() { return window.innerWidth >= 760 && window.innerWidth > window.innerHeight; },
+        pref() { try { return localStorage.getItem(this.KEY) !== 'closed'; } catch (e) { return true; } },
         apply() {
-            const want = this.pref() !== 'full' && this.fits();
-            const was = this.on;
-            this.on = want;
-            document.body.classList.toggle('wf-editor', want);
-            document.body.classList.toggle('wf-panel-collapsed', want && this.collapsed);
-            const modal = $('settings-modal');
-            const ui = W() && W().UI;
-            if (want) {
-                if (modal) modal.classList.add('open');
-                if (ui) { ui.settingsOpen = true; try { ui.updateSliderLabels(); ui.syncAllRangeTracks(); } catch (e) {} }
-                if (W() && W().UI && W().UI.els && W().UI.els.uiLayer) W().UI.els.uiLayer.style.opacity = '1';
-            } else if (was && modal) {
-                modal.classList.remove('open');
-                if (ui) ui.settingsOpen = false;
+            const side = this.fitsSide();
+            if (side !== this.side || !this._ready) {
+                this.side = side;
+                this.open = side ? (this.pref() && window.innerHeight >= 520) : false;
+                this._ready = true;
             }
-            const btn = $('btn-layout');
-            if (btn) btn.setAttribute('aria-pressed', want ? 'true' : 'false');
+            const b = document.body.classList;
+            b.toggle('wf-side', side);
+            b.toggle('wf-stack', !side);
+            b.toggle('wf-panel-open', this.open);
             const bar = $('preview-bar');
-            if (bar) bar.hidden = !want;
-            this.measure();
+            if (bar) {
+                const home = side ? document.querySelector('.st-hist') : null;
+                if (home) { if (bar.previousElementSibling !== home) home.after(bar); }
+                else if (bar.parentElement !== $('stage')) $('stage').appendChild(bar);
+                bar.classList.remove('open');
+            }
+            document.dispatchEvent(new CustomEvent('wf-panel', { detail: this.open }));
             if (W() && W().viz) W().viz.resize();
-            if (!want) this.clearCanvasBox();
         },
-        measure() {
-            if (!this.on) return;
-            const top = document.querySelector('.top-cluster');
-            const tb = top ? top.getBoundingClientRect().bottom : 60;
-            document.body.style.setProperty('--ed-top', Math.round(tb + 8) + 'px');
+        toggle(show) {
+            const next = typeof show === 'boolean' ? show : !this.open;
+            if (next === this.open) return;
+            this.open = next;
+            if (this.side) { try { localStorage.setItem(this.KEY, next ? 'open' : 'closed'); } catch (e) {} }
+            this.apply();
         },
-        clearCanvasBox() {
-            const c = $('viz-canvas');
-            if (c) { c.style.left = c.style.top = c.style.width = c.style.height = ''; }
-        },
-        // Called by VisualizerEngine.resize(): the preview is the export frame, fitted into the free area
+        // Called by VisualizerEngine.resize()
         previewRect() {
-            if (!this.on) return null;
-            const c = $('viz-canvas');
-            const panel = document.querySelector('#settings-modal .modal');
-            const top = document.querySelector('.top-cluster');
-            const dock = document.querySelector('.control-bar');
-            const left = (this.collapsed || !panel) ? 16 : panel.getBoundingClientRect().right + 20;
-            const t = (top ? top.getBoundingClientRect().bottom : 60) + 50;
-            const bottom = (dock ? dock.getBoundingClientRect().top : window.innerHeight) - 16;
-            const right = window.innerWidth - 20;
-            const aw = Math.max(160, right - left), ah = Math.max(120, bottom - t);
+            const c = $('viz-canvas'), stage = $('stage');
+            if (!c || !stage) return null;
+            const s = stage.getBoundingClientRect();
+            const zen = W().APP_STATE.isZenMode;
+            const pad = zen ? 0 : this.side ? 14 : 8;
+            const aw = Math.max(80, s.width - pad * 2), ah = Math.max(80, s.height - pad * 2);
             const r = ASPECTS[W().CONFIG.aspectRatio] || 16 / 9;
             let w = aw, h = aw / r;
             if (h > ah) { h = ah; w = ah * r; }
             w = Math.floor(w); h = Math.floor(h);
-            const x = Math.round(left + (aw - w) / 2), y = Math.round(t + (ah - h) / 2);
-            if (c) { c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px'; }
-            const bar = $('preview-bar');
-            if (bar) { bar.style.left = x + 'px'; bar.style.top = (y - 42) + 'px'; bar.style.width = Math.max(w, 330) + 'px'; }
+            c.style.left = Math.round((s.width - w) / 2) + 'px';
+            c.style.top = Math.round((s.height - h) / 2) + 'px';
+            c.style.width = w + 'px';
+            c.style.height = h + 'px';
             this._aspect = W().CONFIG.aspectRatio;
+            // messages sit at the bottom edge of the preview area
+            const rs = document.documentElement.style;
+            rs.setProperty('--toast-x', Math.round(s.left + s.width / 2) + 'px');
+            rs.setProperty('--toast-b', Math.round(window.innerHeight - s.bottom + 12) + 'px');
             this.syncBar();
             return { w, h };
         },
@@ -153,92 +148,57 @@
             if (!bar) return;
             const a = W().CONFIG.aspectRatio;
             bar.querySelectorAll('[data-aspect]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.aspect === a ? 'true' : 'false'));
-            const info = bar.querySelector('.pv-info');
-            const dims = { '16:9': '1920×1080', '9:16': '1080×1920', '1:1': '1080×1080', '4:5': '1080×1350' };
-            if (info) info.textContent = 'Export frame ' + (dims[a] || '') + ' and up to 4K';
             const sz = $('pv-safe');
-            if (sz) sz.setAttribute('aria-pressed', W().CONFIG.showSafeZones ? 'true' : 'false');
+            if (sz) { sz.setAttribute('aria-pressed', W().CONFIG.showSafeZones ? 'true' : 'false'); sz.hidden = a !== '9:16'; }
         },
         setAspect(a) {
             const C = W().CONFIG;
             if (!ASPECTS[a]) return;
             C.aspectRatio = a;
-            ['set-aspect', 'export-aspect'].forEach((id) => { const el = $(id); if (el) el.value = a; });
+            const el = $('export-aspect');
+            if (el) el.value = a;
             W().persistConfig();
             if (W().viz) W().viz.resize();
-        },
-        toggleCollapse(force) {
-            this.collapsed = typeof force === 'boolean' ? force : !this.collapsed;
-            document.body.classList.toggle('wf-panel-collapsed', this.collapsed);
-            setTimeout(() => { if (W().viz) W().viz.resize(); }, 30);
         },
         buildBar() {
             const bar = document.createElement('div');
             bar.id = 'preview-bar';
             bar.className = 'preview-bar';
-            bar.hidden = true;
-            bar.setAttribute('role', 'toolbar');
-            bar.setAttribute('aria-label', 'Preview frame');
-            bar.innerHTML = '<span class="pv-label">Preview</span>' +
-                Object.keys(ASPECTS).map((a) => `<button type="button" class="pv-btn" data-aspect="${a}" aria-pressed="false" title="${a} frame">${a}</button>`).join('') +
-                '<button type="button" class="pv-btn" id="pv-safe" aria-pressed="false" title="Show the TikTok / Reels / Shorts safe zones">Safe zones</button>' +
-                '<span class="pv-info"></span>';
-            document.body.appendChild(bar);
+            bar.setAttribute('role', 'group');
+            bar.setAttribute('aria-label', 'Video frame');
+            const what = { '16:9': 'YouTube, widescreen', '9:16': 'TikTok, Reels, Shorts', '1:1': 'Square', '4:5': 'Instagram feed' };
+            bar.innerHTML = Object.keys(ASPECTS).map((a) => `<button type="button" class="pv-btn" data-aspect="${a}" aria-pressed="false" title="${a}: ${what[a]}"><i class="pv-shape" style="aspect-ratio:${a.replace(':', '/')}" aria-hidden="true"></i>${a}</button>`).join('') +
+                '<button type="button" class="pv-btn" id="pv-safe" aria-pressed="false" title="Show what TikTok, Reels and Shorts cover with their buttons">Safe area</button>';
+            $('stage').appendChild(bar);
             bar.addEventListener('click', (e) => {
                 const b = e.target.closest('button');
                 if (!b) return;
-                if (b.dataset.aspect) this.setAspect(b.dataset.aspect);
+                // phones show only the current frame; a tap opens the choices
+                if (!this.side && !bar.classList.contains('open')) { bar.classList.add('open'); return; }
+                if (b.dataset.aspect) { this.setAspect(b.dataset.aspect); bar.classList.remove('open'); }
                 if (b.id === 'pv-safe') {
-                    const C = W().CONFIG;
-                    C.showSafeZones = !C.showSafeZones;
-                    const el = $('set-safe-zones');
-                    if (el) el.checked = C.showSafeZones;
+                    W().CONFIG.showSafeZones = !W().CONFIG.showSafeZones;
                     W().persistConfig();
                     this.syncBar();
                 }
             });
+            document.addEventListener('pointerdown', (e) => { if (!bar.contains(e.target)) bar.classList.remove('open'); });
         },
         init() {
             this.buildBar();
-            // Settings / close buttons collapse or expand the docked panel instead of opening a modal
-            window.addEventListener('click', (e) => {
-                if (!this.on) return;
-                const b = e.target.closest && e.target.closest('#btn-settings, #btn-close-settings');
-                if (!b) return;
-                e.stopPropagation();
-                e.preventDefault();
-                this.toggleCollapse(b.id === 'btn-close-settings' ? true : undefined);
-            }, true);
-            const ui = W().UI;
-            const origToggle = ui.toggleSettings.bind(ui);
-            ui.toggleSettings = (show) => {
-                if (this.on) {
-                    if (show) { this.toggleCollapse(false); try { ui.updateSliderLabels(); ui.syncAllRangeTracks(); } catch (e) {} }
-                    return;   // Escape never hides the docked panel
-                }
-                origToggle(show);
-            };
-            const btn = $('btn-layout');
-            if (btn) btn.addEventListener('click', () => this.toggleLayout());
-            let rt = null;
-            window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => this.apply(), 140); });
-            // The aspect ratio can change from many places (templates, export dialog, presets)
-            setInterval(() => {
-                if (this.on && this._aspect !== W().CONFIG.aspectRatio && W().viz) W().viz.resize();
-                if (this.on) this.syncBar();
-            }, 300);
-            const tc = document.querySelector('.top-cluster');
-            if (tc && window.ResizeObserver) new ResizeObserver(() => { if (this.on) { this.measure(); W().viz && W().viz.resize(); } }).observe(tc);
+            let rt = 0;
+            const soon = () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { if (W().viz && !W().APP_STATE.isFastExporting) W().viz.resize(); }); };
+            window.addEventListener('resize', () => { if (this.fitsSide() !== this.side) this.apply(); });
+            if (window.ResizeObserver) new ResizeObserver(soon).observe($('stage'));
+            else window.addEventListener('resize', soon);
+            // The aspect ratio can change from many places (presets, the export window, undo)
+            setInterval(() => { if (this._aspect !== W().CONFIG.aspectRatio && W().viz) W().viz.resize(); }, 250);
             this.apply();
-        },
-        toggleLayout() {
-            const next = this.on ? 'full' : 'editor';
-            try { localStorage.setItem(this.KEY, next); } catch (e) {}
-            this.apply();
-            toast(this.on ? '🧩 Editor view: controls on the left, live preview on the right' : '⛶ Full-screen view', 'info');
         }
     };
     Pro.previewRect = () => (W() ? Layout.previewRect() : null);
+    Pro.togglePanel = (show) => Layout.toggle(show);
+    Pro.panel = () => ({ side: Layout.side, open: Layout.open });
 
     // =====================================================================
     // VISUALIZER PRO (data shaping + transform + mirror)
@@ -586,7 +546,8 @@
         shape: { name: 'Shape', shape: 'ring', color: '#ffffff', w: 0.32, h: 0.32, thick: 6, filled: false, glow: 40 },
         viz: { name: 'Visualizer', mode: 0, w: 0.6, h: 0.4, blend: 'screen' }
     };
-    const TYPE_ICON = { text: 'T', image: '🖼', shape: '◯', viz: '≋' };
+    const TYPE_ICON = { text: 'text', image: 'image', shape: 'logo', viz: 'viz' };
+    const icon = (n, s) => `<svg class="ic" width="${s || 15}" height="${s || 15}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
     const images = new Map();   // assetId -> HTMLImageElement
 
     const Layers = {
@@ -631,6 +592,7 @@
         },
         remove(id) {
             const C = W().CONFIG;
+            Object.keys(C.anim).forEach((k) => { if (k.startsWith('L:' + id + ':')) delete C.anim[k]; });
             C.layers = C.layers.filter((x) => x.id !== id);   // its picture is kept until the next visit, so Undo can bring it back
             this.boxes.delete(id);
             if (this.selected === id) this.selected = null;
@@ -656,6 +618,8 @@
             c.x = clamp(l.x + 0.03, 0, 1); c.y = clamp(l.y + 0.03, 0, 1);
             const arr = this.list();
             arr.splice(arr.indexOf(l), 0, c);
+            const A = W().CONFIG.anim;
+            Object.keys(A).forEach((k) => { if (k.startsWith('L:' + id + ':')) A[k.replace('L:' + id, 'L:' + c.id)] = JSON.parse(JSON.stringify(A[k])); });
             this.selected = c.id;
             persistSoon();
             UIL.refresh();
@@ -963,13 +927,13 @@
             const arr = Layers.list();
             $('layer-empty').hidden = arr.length > 0;
             ul.innerHTML = arr.map((l, i) => `
-                <li class="layer-item${l.id === Layers.selected ? ' selected' : ''}" data-id="${esc(l.id)}">
-                    <button type="button" class="ly-eye" data-act="eye" aria-pressed="${l.visible ? 'true' : 'false'}" aria-label="${l.visible ? 'Hide' : 'Show'} ${esc(l.name)}" title="Show / hide">${l.visible ? '👁' : '◌'}</button>
-                    <button type="button" class="ly-name" data-act="select" aria-label="Edit ${esc(l.name)}"><span class="ly-ico" aria-hidden="true">${TYPE_ICON[l.type]}</span>${esc(l.name)}</button>
-                    <button type="button" data-act="up" aria-label="Move ${esc(l.name)} up" title="Bring forward" ${i === 0 ? 'disabled' : ''}>▲</button>
-                    <button type="button" data-act="down" aria-label="Move ${esc(l.name)} down" title="Send backward" ${i === arr.length - 1 ? 'disabled' : ''}>▼</button>
-                    <button type="button" data-act="dup" aria-label="Duplicate ${esc(l.name)}" title="Duplicate">⧉</button>
-                    <button type="button" data-act="del" class="ly-del" aria-label="Delete ${esc(l.name)}" title="Delete">✕</button>
+                <li class="layer-item${l.id === Layers.selected ? ' selected' : ''}${l.visible ? '' : ' is-hidden'}" data-id="${esc(l.id)}">
+                    <button type="button" class="ly-eye" data-act="eye" aria-pressed="${l.visible ? 'true' : 'false'}" aria-label="${l.visible ? 'Hide' : 'Show'} ${esc(l.name)}" title="Show / hide">${icon('eye')}</button>
+                    <button type="button" class="ly-name" data-act="select" aria-label="Edit ${esc(l.name)}"><span class="ly-ico" aria-hidden="true">${icon(TYPE_ICON[l.type], 13)}</span><span class="ly-label">${esc(l.name)}</span></button>
+                    <button type="button" data-act="up" aria-label="Move ${esc(l.name)} up" title="Bring forward" class="ly-up" ${i === 0 ? 'disabled' : ''}>${icon('chev')}</button>
+                    <button type="button" data-act="down" aria-label="Move ${esc(l.name)} down" title="Send backward" ${i === arr.length - 1 ? 'disabled' : ''}>${icon('chev')}</button>
+                    <button type="button" data-act="dup" aria-label="Duplicate ${esc(l.name)}" title="Duplicate">${icon('copy')}</button>
+                    <button type="button" data-act="del" class="ly-del" aria-label="Delete ${esc(l.name)}" title="Delete">${icon('trash')}</button>
                 </li>`).join('');
             this.renderProps();
         },
@@ -1003,24 +967,25 @@
                 h += sel('shape', 'Shape', { ring: 'Ring', circle: 'Circle', rect: 'Rectangle', frame: 'Frame', line: 'Line', 'spectrum-ring': 'Spectrum ring (reacts to music)' })
                     + col('color', 'Color') + rng('w', 'Width', 1, 120, 1, '%', 100) + rng('h', 'Height', 1, 120, 1, '%', 100) + rng('thick', 'Line thickness', 1, 40, 1, '') + chk('filled', 'Filled') + rng('glow', 'Glow', 0, 100, 1, '%');
             } else if (l.type === 'viz') {
-                const modes = {}; Object.keys(W().VIS_MODS).forEach((k) => { modes[k] = (W().VIS_MODS[k].icon ? W().VIS_MODS[k].icon + ' ' : '') + W().VIS_MODS[k].name + (Number(k) === W().APP_STATE.mode ? ' (main visualizer, pick another)' : ''); });
+                const modes = {}; Object.keys(W().VIS_MODS).forEach((k) => { modes[k] = W().VIS_MODS[k].name + (Number(k) === W().APP_STATE.mode ? ' (main visualizer, pick another)' : ''); });
                 h += sel('mode', 'Visualizer', modes) + rng('w', 'Box width', 5, 100, 1, '%', 100) + rng('h', 'Box height', 5, 100, 1, '%', 100);
             }
-            h += '<h3 style="margin-top:14px">Position &amp; look</h3>'
-                + rng('x', 'Position ← →', -20, 120, 0.5, '%', 100) + rng('y', 'Position ↑ ↓', -20, 120, 0.5, '%', 100)
+            h += '<h3>Position &amp; look</h3>'
+                + rng('x', 'Left / right', -20, 120, 0.5, '%', 100) + rng('y', 'Up / down', -20, 120, 0.5, '%', 100)
                 + rng('scale', 'Scale', 5, 400, 1, '%', 100) + rng('rot', 'Rotation', -180, 180, 1, '°') + rng('opacity', 'Opacity', 0, 100, 1, '%', 100)
                 + sel('blend', 'Blend mode', BLENDS);
-            h += '<h3 style="margin-top:14px">React to the music</h3>'
+            h += '<h3>React to the music</h3>'
                 + sel('react', 'Reacts to', { none: 'Nothing (static)', beat: 'Beat hits', bass: 'Bass', mid: 'Mids / vocals', treble: 'Highs', volume: 'Overall loudness' })
                 + sel('reactTo', 'Effect', { scale: 'Pulse size', opacity: 'Flash opacity', glow: 'Glow', shake: 'Shake', rotate: 'Wobble' })
                 + rng('reactAmt', 'Strength', 0, 150, 1, '%');
-            h += '<h3 style="margin-top:14px">Timing</h3>'
+            h += '<h3>Timing</h3>'
                 + `<div class="control-row"><label for="lp-tIn">Appears at (s)</label><input type="number" class="text-input num-input" id="lp-tIn" data-prop="tIn" min="0" step="0.1" value="${l.tIn}"><button type="button" data-act="tin-now" title="Use the current song time">Now</button></div>`
                 + `<div class="control-row"><label for="lp-tOut">Disappears at (s, 0 = end)</label><input type="number" class="text-input num-input" id="lp-tOut" data-prop="tOut" min="0" step="0.1" value="${l.tOut}"><button type="button" data-act="tout-now" title="Use the current song time">Now</button></div>`
                 + sel('anim', 'In / out animation', l.type === 'text' ? { none: 'None', fade: 'Fade', slide: 'Slide up', pop: 'Pop', type: 'Typewriter' } : { none: 'None', fade: 'Fade', slide: 'Slide up', pop: 'Pop' })
                 + rng('animDur', 'Animation length', 0.1, 3, 0.1, 's');
             body.innerHTML = h;
             body.querySelectorAll('input[type="range"]').forEach((el) => { this.label(el); try { W().UI.syncRangeTrack(el); } catch (e) {} });
+            document.dispatchEvent(new CustomEvent('wf-layer-props', { detail: l.id }));
         },
         label(el) {
             const lab = el.parentElement.querySelector('.slider-value');
@@ -1077,7 +1042,7 @@
                 l[p] = v;
                 l.preset = false;   // edited: it is your layer now, and stays when you try other presets
                 if (el.type === 'range') { this.label(el); try { W().UI.syncRangeTrack(el); } catch (er) {} }
-                if (p === 'name') { const n = document.querySelector(`#layer-list li[data-id="${l.id}"] .ly-name`); if (n) n.lastChild.textContent = v; $('layer-props-title').textContent = 'Edit: ' + v; }
+                if (p === 'name') { const n = document.querySelector(`#layer-list li[data-id="${l.id}"] .ly-label`); if (n) n.textContent = v; $('layer-props-title').textContent = 'Edit: ' + v; }
                 if (p === 'mode' || p === 'shape') this.renderProps();
                 persistSoon();
             };
@@ -1117,7 +1082,8 @@
                 if (Layers.selected !== hit.id) { Layers.selected = hit.id; this.refresh(); }
                 const v = W().viz;
                 const fb = v.getActiveFrameBounds(v.width, v.height, false);
-                drag = { id: hit.id, sx: p.x, sy: p.y, ox: hit.x, oy: hit.y, fw: fb.fw, fh: fb.fh };
+                const at = (k) => { const v = window.__wfKF ? window.__wfKF.valueNow('L:' + hit.id + ':' + k) : undefined; return v === undefined ? hit[k] : v; };
+                drag = { id: hit.id, sx: p.x, sy: p.y, ox: at('x'), oy: at('y'), fw: fb.fw, fh: fb.fh };
                 try { c.setPointerCapture(e.pointerId); } catch (er) {}
                 e.preventDefault();
             });
@@ -1129,6 +1095,7 @@
                 l.x = clamp(drag.ox + (p.x - drag.sx) / drag.fw, -0.2, 1.2);
                 l.y = clamp(drag.oy + (p.y - drag.sy) / drag.fh, -0.2, 1.2);
                 l.preset = false;
+                if (window.__wfKF) ['x', 'y'].forEach((k) => window.__wfKF.edited('L:' + l.id + ':' + k, l[k]));
                 ['x', 'y'].forEach((k) => { const el = $('lp-' + k); if (el) { el.value = Math.round(l[k] * 1000) / 10; this.label(el); try { W().UI.syncRangeTrack(el); } catch (er) {} } });
             });
             const end = () => { if (drag) { drag = null; persistSoon(); } };
@@ -1140,6 +1107,7 @@
                 if (!l) return;
                 e.preventDefault();
                 l.scale = clamp(l.scale * (e.deltaY < 0 ? 1.06 : 1 / 1.06), 0.05, 4);
+                if (window.__wfKF) window.__wfKF.edited('L:' + l.id + ':scale', l.scale);
                 const el = $('lp-scale');
                 if (el) { el.value = Math.round(l.scale * 100); this.label(el); try { W().UI.syncRangeTrack(el); } catch (er) {} }
                 persistSoon();
@@ -1217,7 +1185,7 @@
         const out = {};
         if (tb) out.tpl = tb.id;
         Object.keys(C).forEach((k) => {
-            if (k === 'layers') return;
+            if (k === 'layers' || k === 'anim') return;
             if (JSON.stringify(C[k]) !== JSON.stringify(D[k])) out[k] = C[k];
         });
         // image layers need the picture itself, which never leaves this device
@@ -1225,6 +1193,7 @@
         const ly = (C.layers || []).filter((l) => l.type !== 'image').map((l) => {
             const d = Object.assign({}, LAYER_DEFAULTS.common, LAYER_DEFAULTS[l.type]);
             const o = { type: l.type };
+            if (Object.keys(C.anim || {}).some((k) => k.startsWith('L:' + l.id + ':'))) o.id = l.id;   // keyframes point at it
             Object.keys(d).forEach((k) => {
                 let v = l[k];
                 if (typeof v === 'number') v = Math.round(v * 1000) / 1000;
@@ -1233,6 +1202,13 @@
             return o;
         });
         if (ly.length) out.layers = ly;
+        // keyframes, packed: { setting: [time, value, curve, time, value, curve, …] }
+        const an = {};
+        Object.keys(C.anim || {}).forEach((k) => {
+            an[k] = [];
+            C.anim[k].forEach((f) => an[k].push(Math.round(f.t * 100) / 100, typeof f.v === 'number' ? Math.round(f.v * 1000) / 1000 : f.v, f.e === 'custom' ? f.c.map((x) => Math.round(x * 100) / 100) : W().EASES.indexOf(f.e)));
+        });
+        if (Object.keys(an).length) out.ka = an;
         out.mode = W().APP_STATE.mode;
         if ((W().APP_STATE.playbackSpeed || 1) !== 1) out.playbackSpeed = W().APP_STATE.playbackSpeed;
         return out;
@@ -1261,6 +1237,14 @@
                 bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
             }
             let obj = JSON.parse(new TextDecoder().decode(bytes));
+            if (obj.ka && typeof obj.ka === 'object') {
+                obj.anim = {};
+                Object.keys(obj.ka).forEach((k) => {
+                    const a = Array.isArray(obj.ka[k]) ? obj.ka[k] : [];
+                    obj.anim[k] = [];
+                    for (let i = 0; i + 2 < a.length; i += 3) obj.anim[k].push(Array.isArray(a[i + 2]) ? { t: a[i], v: a[i + 1], e: 'custom', c: a[i + 2] } : { t: a[i], v: a[i + 1], e: W().EASES[a[i + 2]] });
+                });
+            }
             const t = W().findLook(obj.tpl);
             if (t) obj = Object.assign({}, t.settings, obj);
             W().UI.applyPresetObject(obj, { fromDefaults: true });
@@ -1390,10 +1374,10 @@
             const fmt = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
             ul.innerHTML = all.length ? all.map((r) => `
                 <li class="proj-item${r.id === this.current ? ' current' : ''}" data-id="${esc(r.id)}">
-                    ${r.thumb ? `<img src="${esc(r.thumb)}" alt="" width="64" height="40" loading="lazy">` : '<span class="proj-noimg" aria-hidden="true">♪</span>'}
+                    ${r.thumb ? `<img src="${esc(r.thumb)}" alt="" width="64" height="40" loading="lazy">` : `<span class="proj-noimg" aria-hidden="true">${icon('music')}</span>`}
                     <span class="proj-meta"><strong>${esc(r.name)}</strong><small>${new Date(r.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${fmt(size(r) + 2048)}${r.audio && r.audio.blob ? ' · with song' : ''}</small></span>
                     <button type="button" data-act="open" aria-label="Open ${esc(r.name)}">Open</button>
-                    <button type="button" data-act="del" class="ly-del" aria-label="Delete ${esc(r.name)}" title="Delete">✕</button>
+                    <button type="button" data-act="del" class="ly-del" aria-label="Delete ${esc(r.name)}" title="Delete">${icon('trash')}</button>
                 </li>`).join('') : '';
             let usage = '';
             if (navigator.storage && navigator.storage.estimate) {
@@ -1401,14 +1385,15 @@
             }
             this.status(all.length ? `${all.length} saved project${all.length > 1 ? 's' : ''}.${usage}` : 'No saved projects yet.');
             const save = $('btn-proj-save');
-            if (save) save.textContent = this.current ? '💾 Save changes' : '💾 Save Project';
+            if (save) save.textContent = this.current ? 'Save changes' : 'Save project';
+            const top = $('st-project-name'), cur = all.find((r) => r.id === this.current);
+            if (top) top.textContent = cur ? cur.name : 'My project';
         },
         bind() {
             const s = $('btn-proj-save');
             if (s) s.addEventListener('click', () => this.save(false));
             const n = $('btn-proj-new');
             if (n) {
-                n.textContent = '＋ Save as new';
                 n.addEventListener('click', () => this.save(true));
             }
             const ul = $('proj-list');
@@ -1416,7 +1401,7 @@
                 const b = e.target.closest('button');
                 const li = e.target.closest('li');
                 if (!b || !li) return;
-                if (b.dataset.act === 'open') this.open(li.dataset.id);
+                if (b.dataset.act === 'open') { this.open(li.dataset.id); const m = $('projects-modal'); if (m) m.classList.remove('open'); }
                 if (b.dataset.act === 'del') this.remove(li.dataset.id);
             });
             this.refresh();
@@ -1443,16 +1428,16 @@
                 <div class="modal interactive le-modal">
                     <div class="sheet-handle" aria-hidden="true"></div>
                     <div class="modal-header">
-                        <div><span class="modal-eyebrow">LYRICS</span><h2 id="le-title">Timing Editor</h2></div>
-                        <button type="button" class="close-icon-btn" id="le-close" aria-label="Close timing editor">✕</button>
+                        <h2 id="le-title">Lyric timing</h2>
+                        <button type="button" class="close-icon-btn" id="le-close" aria-label="Close timing editor">${icon('close', 16)}</button>
                     </div>
                     <div class="le-tools">
-                        <button type="button" id="le-tap" class="btn-studio-primary">👆 Tap Sync</button>
+                        <button type="button" id="le-tap" class="btn-studio-primary">Tap Sync</button>
                         <button type="button" id="le-shift-m" title="Move every line 0.1 s earlier">All −0.1s</button>
                         <button type="button" id="le-shift-p" title="Move every line 0.1 s later">All +0.1s</button>
-                        <button type="button" id="le-add">＋ Line</button>
+                        <button type="button" id="le-add">Add a line</button>
                     </div>
-                    <p class="setting-hint" id="le-hint">Click ▶ to hear a line, ⏱ to set its start to the current song time, or use Tap Sync: play the song and tap the big button (or press Enter) as each line starts.</p>
+                    <p class="setting-hint" id="le-hint">Tap Sync is the fastest way: play the song and tap the big button (or press Enter) as each line starts. You can also play a line, set it to the current song time, or nudge it.</p>
                     <div class="le-tapbar hidden" id="le-tapbar">
                         <button type="button" id="le-tap-hit" class="le-tap-hit">TAP at the start of: <strong id="le-tap-next"></strong></button>
                         <button type="button" id="le-tap-stop">Done</button>
@@ -1541,13 +1526,13 @@
             }
             list.innerHTML = L.lines.length ? L.lines.map((l, i) => `
                 <li data-i="${i}">
-                    <button type="button" data-act="play" aria-label="Play from line ${i + 1}" title="Play from here">▶</button>
+                    <button type="button" data-act="play" aria-label="Play from line ${i + 1}" title="Play from here">${icon('play', 13)}</button>
                     <input type="text" class="text-input le-time" data-f="time" value="${L.formatLrcTime(l.start)}" aria-label="Start time of line ${i + 1}">
                     <input type="text" class="text-input le-text" data-f="text" value="${esc(l.text)}" aria-label="Text of line ${i + 1}">
                     <button type="button" data-act="m" aria-label="Line ${i + 1} 0.1 seconds earlier" title="0.1 s earlier">−</button>
                     <button type="button" data-act="p" aria-label="Line ${i + 1} 0.1 seconds later" title="0.1 s later">+</button>
-                    <button type="button" data-act="now" aria-label="Set line ${i + 1} to the current time" title="Start at the current song time">⏱</button>
-                    <button type="button" data-act="del" class="ly-del" aria-label="Delete line ${i + 1}" title="Delete line">✕</button>
+                    <button type="button" data-act="now" aria-label="Set line ${i + 1} to the current time" title="Start at the current song time">Now</button>
+                    <button type="button" data-act="del" class="ly-del" aria-label="Delete line ${i + 1}" title="Delete line">${icon('trash')}</button>
                 </li>`).join('') : '<li class="le-empty">No lyrics yet. Paste lyrics in the Lyrics tab, import an .LRC / .SRT file or use Auto-Lyrics (AI).</li>';
             this.highlight(true);
         },
@@ -1657,31 +1642,10 @@
             bindLyricExtras();
             Layout.init();
             readShortLink();
-            // refresh layer selection outline / list when switching tabs
-            document.querySelectorAll('.settings-tab').forEach((b) => b.addEventListener('click', () => {
-                if (b.dataset.tab === 'tab-system') Projects.refresh();
-            }));
-            // What's new (v12.9) buttons jump straight to the right tab
-            document.querySelectorAll('[data-wn-tab]').forEach((b) => b.addEventListener('click', () => {
-                const m = $('whatsnew-modal');
-                if (m) m.classList.remove('open');
-                W().UI.toggleSettings(true);
-                const tab = document.querySelector(`.settings-tab[data-tab="${b.dataset.wnTab}"]`);
-                if (tab) tab.click();
-                let target = b.dataset.wnTarget && $(b.dataset.wnTarget);
-                if (target && target.closest('.control-row')) target = target.closest('.control-row');
-                if (target) setTimeout(() => { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); target.classList.add('wn-highlight'); setTimeout(() => target.classList.remove('wn-highlight'), 2600); }, 300);
-            }));
-            document.querySelectorAll('[data-wn-mode]').forEach((b) => b.addEventListener('click', () => {
-                const m = $('whatsnew-modal');
-                if (m) m.classList.remove('open');
-                const pill = document.querySelector(`.qmode-pill[data-mode="${b.dataset.wnMode}"]`);
-                if (pill) pill.click();
-            }));
             document.addEventListener('keydown', (e) => {
                 const tag = e.target.tagName;
                 if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey || W().Exporter.busy() || W().UI.isAnyModalOpen()) return;
-                if (e.code === 'KeyE' && Layout.fits()) Layout.toggleLayout();
+                if (e.code === 'KeyE') Layout.toggle();
                 if ((e.code === 'Delete' || e.code === 'Backspace') && Layers.selected && UIL.isLayersTabVisible()) { e.preventDefault(); Layers.remove(Layers.selected); }
             });
         } catch (e) {
@@ -1689,5 +1653,5 @@
         }
     });
 
-    Pro._debug = { Layout, Layers, Projects, LyricEditor, DB };
+    Pro._debug = { Layout, UIL, Layers, Projects, LyricEditor, DB };
 })();
