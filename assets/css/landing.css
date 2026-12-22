@@ -552,3 +552,15 @@ a:focus-visible, button:focus-visible {
     .compare-table .highlight-col { background: transparent; }
     .compare-table td.highlight-col strong { color: var(--accent-text, #a5b4fc); }
 }
+
+/* v12.12: preset selection, "And more" card, mood links */
+.tpl-more-card { position: relative; display: flex; align-items: flex-end; min-height: 260px; border-radius: 18px; overflow: hidden; text-decoration: none; color: #fff; border: 1px solid var(--border, rgba(255, 255, 255, 0.12)); background: #0b0b10; }
+.tpl-more-mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px; opacity: 0.8; transition: opacity 0.25s; }
+.tpl-more-mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 0; }
+.tpl-more-card:hover .tpl-more-mosaic { opacity: 1; }
+.tpl-more-text { position: relative; width: 100%; padding: 90px 22px 20px; background: linear-gradient(transparent, rgba(6, 6, 10, 0.94) 55%); display: grid; gap: 6px; font-size: 0.92rem; line-height: 1.5; color: #d4d4d8; }
+.tpl-more-text strong { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.02em; color: #fff; }
+.mood-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; font-size: 0.92rem; }
+.mood-links > span { margin-right: 6px; opacity: 0.75; }
+.mood-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; border-radius: 99px; text-decoration: none; color: inherit; font-weight: 600; border: 1px solid rgba(128, 128, 145, 0.35); }
+.mood-links a:hover { border-color: #818cf8; }

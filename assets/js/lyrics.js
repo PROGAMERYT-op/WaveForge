@@ -408,7 +408,7 @@
     function runWorker(pcm, opts, onProgress) {
         return new Promise((resolve, reject) => {
             let w;
-            try { w = new Worker('assets/js/lyrics-worker.js?v=12.11.0', { type: 'module' }); }
+            try { w = new Worker('assets/js/lyrics-worker.js?v=12.12.0', { type: 'module' }); }
             catch (e) { reject(new Error('This browser cannot run Auto-Lyrics. Please update it, or import an .LRC / .SRT file.')); return; }
             state._worker = w;
             state._reject = reject;

@@ -1,10 +1,23 @@
-# WaveForge Studio v12.11.0 — Emotion Studio
+# WaveForge Studio v12.12.0
 
 **Free, browser-based, emotion-driven 4K music visualizer and video exporter for every genre. No watermarks, no sign-up, and everything runs in your browser.**
 
 Live site: **[waveforgestudio.in](https://waveforgestudio.in/)**
 
 ---
+
+## What's New in v12.12.0 — Keyframes, 98 presets by mood, a new studio, undo, 40+ fixes
+- **Keyframes (`assets/js/timeline.js`):** a diamond next to almost every setting (Visualizer Pro, effects, sizes, colours, layer properties) adds a keyframe at the playhead. Once a setting is animated, moving its slider writes a keyframe. Curves: steady, start slow, end slow, smooth, jump, bounce, custom. Snapping to beats, drops and sections; ready-made animations (slow zoom, punch on drops, fade in, new colours per section, glitch on drops).
+  - `CONFIG.anim = { "vzScale": [{ t, v, e }], "L:<layer id>:x": [...] }`. Before a frame is drawn `KF.enter(t)` puts every animated setting to its value at that song time and puts it back right after, in the preview and in the export, so both match and saved settings never hold a half-way value.
+  - Saved in the browser, projects, preset files and short links (`ka`, packed).
+  - Not animated: EQ, reverb, speed, and switching the visualizer.
+- **Preset library (`assets/js/presets.js`):** 82 new looks + the 16 classic templates = 98, tagged by mood (12), genre (20) and platform. Browser in the studio: search, mood chips, filters, favourites, recent, Surprise me, live try with Keep / Undo. Links: `visualizer.html?presets=1`, `?presets=sad`, `?template=<id>`. Pictures: `assets/previews/p/<id>.webp`, rendered by the export engine without the WebGL shaders.
+- **New studio (`visualizer.html`, `assets/js/studio-ui.js`, `app.css`):** one top bar, six sections named by task (Presets, Visualizer, Text & Lyrics, Media & Layers, Effects, Audio), essentials first, find a setting, a dot on changed settings (double-click the name to put it back), waveform timeline with sections, drops and export range. The preview is always the export frame. Phones get the same studio with the preview above a half-height panel. Projects and studio options are in the project window.
+- **Undo / redo** (Ctrl Z, Ctrl Shift Z) for every change to the look, also the AI's.
+- **Looks start clean:** a template or preset starts from the defaults; your texts, pictures, own layers and keyframes stay. The AI never overwrites a setting you changed by hand, and never re-tunes an opened project.
+- **Export = preview:** same spectrum resolution (2048, was 1024), trails and motion measured in seconds instead of frames, glow scaled with the frame, slowed songs drop in pitch in the preview too. Seamless loops render the tail with its own visualizer memory and on the right canvas.
+- **Fixes:** Tap Sync scrambled the lines; Tunnel, Laser and Synthwave jittered with the bass; keyboard shortcuts hijacked Ctrl+R / Ctrl+C and worked during a render; double-click started two exports; Escape threw a finished video away; the downloaded lyrics AI was deleted on every site update; image backgrounds did not replace video backgrounds; shared links undid later edits on reload; `?template=` ignored `&palette=` and `&mode=`; the microphone was played through the speakers; broken files failed silently; the realtime recorder froze the AI camera and never ended with Loop on; Night Storm broke after Rainy Window; dialogs did not take the keyboard focus; and more.
+- Version, service-worker cache (`waveforge-v12.12.0`), asset query strings, JSON-LD `softwareVersion` and console banner moved to `12.12.0`.
 
 ## What's New in v12.11.0 — Auto-Lyrics rebuilt: no more freezing, much better models, Sync my lyrics
 - **The page no longer freezes.** Whisper used to run on the page's main thread, so the whole studio locked up until it finished (148 s in a row on a 2:40 song in our test). It now runs in a background worker (`assets/js/lyrics-worker.js`): the longest pause in the same test is 0.1 s, a progress bar shows real progress (30-second windows), and the button turns into **Cancel**. The worker is closed when it finishes, so the model's memory is given back.
@@ -504,7 +517,7 @@ Open a template directly with `visualizer.html?template=<template-id>`.
 - **Branding:** Title/artist overlay with trending fonts, custom background image/video, logo, and an album-art player card.
 - **Shareable presets:** Share links (`#p=…`) and `.json` / `.wfpreset` export/import. Every loaded preset is validated before it's applied.
 - **Creator tools:** Thumbnail Maker, Auto Shorts and Seamless Loop export (v12.8.0).
-- **Offline-ready PWA:** The service worker (`waveforge-v12.11.0`) caches the studio, all 15 visualizers and the muxer libraries for offline use.
+- **Offline-ready PWA:** The service worker (`waveforge-v12.12.0`) caches the studio, all 15 visualizers and the muxer libraries for offline use.
 
 ## Keyboard Shortcuts
 
@@ -545,7 +558,10 @@ favicon.ico
 sw.js                 Service worker (offline cache)
 assets/
   js/app.js           Studio engine: audio, emotion AI, beat detection, export, UI
-  js/studio-pro.js    Editor view, Layers, Visualizer Pro, cinematic FX, My Projects, short links, lyric Timing Editor (v12.9–12.10)
+  js/studio-ui.js     Studio shell: sections, find a setting, preset browser, menu (v12.12)
+  js/timeline.js      Keyframe engine, waveform timeline, lanes (v12.12)
+  js/presets.js       82 presets with mood / genre / platform tags (v12.12)
+  js/studio-pro.js    Layout, Layers, Visualizer Pro, cinematic FX, My Projects, short links, lyric Timing Editor (v12.9–12.10)
   js/lyrics.js        Synced lyrics (word timing, 10 styles), Auto-Lyrics and Sync my lyrics
   js/lyrics-worker.js Whisper speech recognition in a background worker (v12.11)
   js/showcase.js      Click-to-load YouTube players for the showcase page
@@ -558,7 +574,7 @@ assets/
   manifest.json       PWA manifest
   audio/demo-track.wav
   audio/outro-cta.mp3 Voice + music for the export Ending CTA
-  previews/           Hover-preview clips + stills for the homepage (<template-id>.mp4 / .webp)
+  previews/           Hover-preview clips + stills for the homepage (<template-id>.mp4 / .webp); p/ = preset pictures
   img/                Icons, logo, social cards, wave-divider.svg + eq-bars.svg (homepage effect masks)
 Visualizers/          One file per visualization mode (see Visualizers/README.md)
 deploy.sh             1-command commit & push to GitHub Pages

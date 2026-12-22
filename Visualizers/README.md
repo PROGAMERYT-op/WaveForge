@@ -1,4 +1,4 @@
-# WaveForge Visualizers — Mode Registry (v12.10.0)
+# WaveForge Visualizers — Mode Registry (v12.12.0)
 
 Each file in this folder implements **one** visualization mode and registers it
 into the shared `window.WaveForgeVisualizers` registry, keyed by mode number.
@@ -44,3 +44,9 @@ window.WaveForgeVisualizers[MODE_NUMBER] = {
     renderExport(engine, ctx, w, h, cx, cy, data, isBeat) { ... } // optional, falls back to render()
 };
 ```
+
+## Motion and memory (v12.12)
+- Keep everything a mode remembers between frames on `engine.state` (or an object stored there), never in a module variable. The preview, an export and the tail of a seamless loop each get their own copy of that state.
+- Move things by time: `x += speed * dt`. Never use `time * speed` when `speed` follows the music (the whole scene jumps on every bass change), and never add a fixed amount per frame (30 fps and 60 fps would differ).
+- Draw into the given `w × h`: a mode can also be a small layer.
+- Add the mode's picture id to `PIC` in `UI.buildModeGrid()` (app.js).

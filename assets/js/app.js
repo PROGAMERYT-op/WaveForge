@@ -1,5 +1,5 @@
 /**
- * WaveForge Music Visualizer Studio v12.11.0
+ * WaveForge Music Visualizer Studio v12.12.0
  * Features:
  *  - 15 Visualization Modes + Emotion AI Auto-Director & Mood Atmosphere layers
  *  - 1-Click Templates Hub (15 emotion & genre presets + 3-step guided workflow bar)
@@ -1076,7 +1076,7 @@
     function applyUrlParams(params) {
         if (params.has('mode')) {
             const m = parseInt(params.get('mode'), 10);
-            if (VIS_MODS[m]) APP_STATE.mode = m;
+            if (VIS_MODS[m]) { APP_STATE.mode = m; APP_STATE.userLockedLook = true; }   // you asked for this visualizer: the AI keeps it
         }
         if (params.has('palette') && PALETTES[params.get('palette')]) {
             CONFIG.palette = params.get('palette');
@@ -2351,7 +2351,7 @@
     // (beats, bars, key, loudness, structure, mood, genre)
     // ============================================
     const SongAI = {
-        SRC: 'assets/js/song-analyzer.js?v=12.11.0',
+        SRC: 'assets/js/song-analyzer.js?v=12.12.0',
         _seq: 0,
 
         _mono(buf) {
@@ -7513,7 +7513,7 @@
             history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + hash);
         } catch (e) {}
 
-        console.log('%c🧠 WaveForge Studio v12.11.0 — Emotion Studio', 'color: #a855f7; font-size: 20px; font-weight: bold;');
+        console.log('%cWaveForge Studio v12.12.0', 'color: #a855f7; font-size: 20px; font-weight: bold;');
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

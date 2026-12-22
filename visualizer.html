@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <script>
         (function () {
-            var VER = '12.11.0';
+            var VER = '12.12.0';
             try {
                 if (localStorage.getItem('wf_app_ver') !== VER) {
                     localStorage.setItem('wf_app_ver', VER);
@@ -47,7 +47,7 @@
     <meta name="google-adsense-account" content="ca-pub-3069890543088675">
 
     <title>WaveForge Studio | Free Online Music Visualizer &amp; 4K MP4 Exporter</title>
-    <meta name="description" content="Free online music visualizer for Lo-Fi, Hip-Hop, EDM, Synthwave, Pop, Indie, Phonk &amp; Podcasts. 15 audio-reactive visualizers, 16 emotion &amp; genre templates, 3-band EQ, Spotify Canvas, and watermark-free 4K MP4 export.">
+    <meta name="description" content="Free online music visualizer studio: 98 presets by mood, keyframes, synced lyrics, layers and 4K MP4 export. No watermark, no sign-up, nothing uploaded.">
     <meta name="keywords" content="free music visualizer, online audio visualizer, music video maker, lo-fi visualizer, spotify canvas maker, phonk visualizer, edm visualizer, 4k mp4 audio visualizer, tiktok music visualizer, 9:16 audio visualizer">
     <meta name="author" content="WaveForge">
     <meta name="theme-color" content="#09090b">
@@ -64,7 +64,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://waveforgestudio.in/visualizer.html">
     <meta property="og:title" content="WaveForge Studio — Free 4K Online Music Visualizer">
-    <meta property="og:description" content="Pre-analyzes your music to predict drops, shakes &amp; flashes automatically. 16 emotion &amp; genre templates, trending fonts &amp; 4K MP4 export.">
+    <meta property="og:description" content="98 presets by mood, keyframes that follow your song, synced lyrics and layers. Free 4K MP4 export, no watermark.">
     <meta property="og:site_name" content="WaveForge Studio">
     <meta property="og:locale" content="en_IN">
     <meta property="og:image:width" content="1200">
@@ -72,7 +72,7 @@
     <meta property="og:image:alt" content="WaveForge Studio — free online 4K music visualizer">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="WaveForge Studio — Free 4K Online Music Visualizer">
-    <meta name="twitter:description" content="15 audio-reactive visualizers, 16 emotion &amp; genre templates and watermark-free 4K MP4 export, right in your browser.">
+    <meta name="twitter:description" content="15 visualizers, 98 presets by mood, keyframes and watermark-free 4K MP4 export, right in your browser.">
     <meta name="twitter:image" content="https://waveforgestudio.in/assets/img/twitter-card.png">
     <meta property="og:image" content="https://waveforgestudio.in/assets/img/og-image.png">
 
@@ -95,7 +95,7 @@
             "url": "https://waveforgestudio.in/visualizer.html",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any modern web browser",
-            "softwareVersion": "12.11.0",
+            "softwareVersion": "12.12.0",
             "isAccessibleForFree": true,
             "image": "https://waveforgestudio.in/assets/img/og-image.png",
             "offers": {
@@ -131,7 +131,7 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/img/icon-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="assets/css/app.css?v=12.11.0">
+    <link rel="stylesheet" href="assets/css/app.css?v=12.12.0">
 
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The MP4 / WebM muxers for fast export are loaded on demand by app.js when you export (v12.8.3) -->
@@ -243,7 +243,7 @@
 <option value="cyber">Cyber Neon Horizon Grid</option>
 <option value="none">Minimal Atmospheric Void</option>
 </select></div>
-<div class="control-row toggle-row"><label for="set-phonk-intro">Earbuds volume intro</label><label class="toggle-switch"><input checked="" id="set-phonk-intro" type="checkbox"/><span class="toggle-slider"></span></label></div>
+<div class="control-row toggle-row"><label for="set-phonk-intro">AirPods volume intro</label><label class="toggle-switch"><input checked="" id="set-phonk-intro" type="checkbox"/><span class="toggle-slider"></span></label></div>
 <div class="control-row" id="row-phonk-intro-dur"><label for="set-phonk-intro-dur">Intro ends at</label><input data-unit="s" id="set-phonk-intro-dur" max="8" min="0" step="0.5" type="range" value="3.5"/></div>
 <div class="control-row toggle-row"><label for="set-handheld">Handheld phone camera</label><label class="toggle-switch"><input checked="" id="set-handheld" type="checkbox"/><span class="toggle-slider"></span></label></div>
 <div class="control-row" id="row-handheld-int"><label for="set-handheld-int">Camera movement</label><input data-unit="×" id="set-handheld-int" max="2" min="0" step="0.1" type="range" value="1"/></div>
@@ -670,7 +670,7 @@ Or paste plain text &amp; tap Stamp while playing..." rows="5"></textarea>
 </select>
 </div>
 <div class="spotify-canvas-bar">
-<button class="btn-spotify-canvas" id="btn-spotify-canvas-preset" type="button">Spotify Canvas (8 s, silent, vertical)</button>
+<button class="btn-spotify-canvas" id="btn-spotify-canvas-preset" type="button">1-Click Spotify Canvas (8 s, silent, 9:16)</button>
 <button class="btn-canvas-mute" id="btn-canvas-mute-test" title="Test how your loop looks muted like on Spotify" type="button">Test muted</button>
 </div>
 <div class="control-row">
@@ -769,29 +769,29 @@ Or paste plain text &amp; tap Stamp while playing..." rows="5"></textarea>
 </div></div>
 
     <!-- VISUALIZER MODE REGISTRY (15 Emotion & Genre Pro Modes) -->
-    <script src="Visualizers/bars.js?v=12.11.0" defer></script>
-    <script src="Visualizers/wave.js?v=12.11.0" defer></script>
-    <script src="Visualizers/vinyl.js?v=12.11.0" defer></script>
-    <script src="Visualizers/particles.js?v=12.11.0" defer></script>
-    <script src="Visualizers/edge.js?v=12.11.0" defer></script>
-    <script src="Visualizers/rainy.js?v=12.11.0" defer></script>
-    <script src="Visualizers/cassette.js?v=12.11.0" defer></script>
-    <script src="Visualizers/lasers.js?v=12.11.0" defer></script>
-    <script src="Visualizers/terrain.js?v=12.11.0" defer></script>
-    <script src="Visualizers/tunnel.js?v=12.11.0" defer></script>
-    <script src="Visualizers/aurora.js?v=12.11.0" defer></script>
-    <script src="Visualizers/synthwave.js?v=12.11.0" defer></script>
-    <script src="Visualizers/phonk.js?v=12.11.0" defer></script>
-    <script src="Visualizers/radial.js?v=12.11.0" defer></script>
-    <script src="Visualizers/orb.js?v=12.11.0" defer></script>
+    <script src="Visualizers/bars.js?v=12.12.0" defer></script>
+    <script src="Visualizers/wave.js?v=12.12.0" defer></script>
+    <script src="Visualizers/vinyl.js?v=12.12.0" defer></script>
+    <script src="Visualizers/particles.js?v=12.12.0" defer></script>
+    <script src="Visualizers/edge.js?v=12.12.0" defer></script>
+    <script src="Visualizers/rainy.js?v=12.12.0" defer></script>
+    <script src="Visualizers/cassette.js?v=12.12.0" defer></script>
+    <script src="Visualizers/lasers.js?v=12.12.0" defer></script>
+    <script src="Visualizers/terrain.js?v=12.12.0" defer></script>
+    <script src="Visualizers/tunnel.js?v=12.12.0" defer></script>
+    <script src="Visualizers/aurora.js?v=12.12.0" defer></script>
+    <script src="Visualizers/synthwave.js?v=12.12.0" defer></script>
+    <script src="Visualizers/phonk.js?v=12.12.0" defer></script>
+    <script src="Visualizers/radial.js?v=12.12.0" defer></script>
+    <script src="Visualizers/orb.js?v=12.12.0" defer></script>
 
     <!-- STUDIO -->
-    <script src="assets/js/webgl-fx.js?v=12.11.0" defer></script>
-    <script src="assets/js/lyrics.js?v=12.11.0" defer></script>
-    <script src="assets/js/presets.js?v=12.11.0" defer></script>
-    <script src="assets/js/app.js?v=12.11.0" defer></script>
-    <script src="assets/js/studio-pro.js?v=12.11.0" defer></script>
-    <script src="assets/js/timeline.js?v=12.11.0" defer></script>
-    <script src="assets/js/studio-ui.js?v=12.11.0" defer></script>
+    <script src="assets/js/webgl-fx.js?v=12.12.0" defer></script>
+    <script src="assets/js/lyrics.js?v=12.12.0" defer></script>
+    <script src="assets/js/presets.js?v=12.12.0" defer></script>
+    <script src="assets/js/app.js?v=12.12.0" defer></script>
+    <script src="assets/js/studio-pro.js?v=12.12.0" defer></script>
+    <script src="assets/js/timeline.js?v=12.12.0" defer></script>
+    <script src="assets/js/studio-ui.js?v=12.12.0" defer></script>
 </body>
 </html>

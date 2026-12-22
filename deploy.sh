@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================================
-# WaveForge Studio v12.10.0 Emotion Studio — 1-Command GitHub Pages Deploy
+# WaveForge Studio v12.12.0 Emotion Studio — 1-Command GitHub Pages Deploy
 # Usage (inside your cloned WaveForge repo, e.g. GitHub Codespaces):
-#   unzip -o WaveForge-v12.10.0-EmotionStudio.zip && bash deploy.sh
+#   unzip -o WaveForge-v12.12.0-EmotionStudio.zip && bash deploy.sh
 # ============================================================================
 set -euo pipefail
 
-VERSION="v12.10.0"
+VERSION="v12.12.0"
 echo "🎵 Starting WaveForge Studio $VERSION deployment..."
 
 # If the ZIP was extracted into a sub-folder of the repo, copy files up to the repo root
@@ -39,7 +39,7 @@ REQUIRED=(
     index.html visualizer.html privacy.html terms.html sw.js sitemap.xml robots.txt CNAME ads.txt
     assets/manifest.json
     assets/css/app.css assets/css/landing.css assets/css/landing-fx.css assets/css/legal.css
-    assets/js/app.js assets/js/song-analyzer.js assets/js/ads.js assets/js/lyrics.js assets/js/lyrics-worker.js assets/js/webgl-fx.js assets/js/landing.js assets/js/landing-fx.js assets/js/legal.js assets/js/studio-pro.js assets/js/showcase.js made-with-waveforge.html
+    assets/js/app.js assets/js/song-analyzer.js assets/js/ads.js assets/js/lyrics.js assets/js/lyrics-worker.js assets/js/webgl-fx.js assets/js/landing.js assets/js/landing-fx.js assets/js/legal.js assets/js/studio-pro.js assets/js/studio-ui.js assets/js/timeline.js assets/js/presets.js assets/js/showcase.js made-with-waveforge.html
     Visualizers/bars.js Visualizers/wave.js Visualizers/vinyl.js Visualizers/particles.js Visualizers/edge.js
     Visualizers/rainy.js Visualizers/cassette.js Visualizers/lasers.js Visualizers/terrain.js
     Visualizers/tunnel.js Visualizers/aurora.js Visualizers/synthwave.js Visualizers/phonk.js Visualizers/radial.js Visualizers/orb.js
@@ -62,7 +62,7 @@ git add -A
 if git diff --cached --quiet; then
     echo "ℹ️ No file changes detected to commit."
 else
-    COMMIT_MSG="feat($VERSION): Google AdSense live (Auto ads tag on landing/privacy/terms, ads.txt, verification meta; studio ad-free); Adsterra removed; custom domain waveforgestudio.in"
+    COMMIT_MSG="WaveForge Studio $VERSION"
     echo "📝 Committing: $COMMIT_MSG"
     git commit -m "$COMMIT_MSG"
     BRANCH=$(git rev-parse --abbrev-ref HEAD)
